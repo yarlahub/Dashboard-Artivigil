@@ -268,7 +268,7 @@
     }
 
     @media print {
-      #sidebar, #top-controls, #mobile-bottom-nav, .no-print, #access-modal, #detail-drawer-backdrop, #detail-drawer, #toast-container, #auth-screen {
+      #sidebar, #top-controls, #mobile-bottom-nav, .no-print, #detail-drawer-backdrop, #detail-drawer, #toast-container, #auth-screen {
         display: none !important;
       }
       #main-wrapper { margin-left: 0 !important; padding: 0 !important; }
@@ -1879,9 +1879,16 @@
       lang: 'id', role: 'DIRECTOR', user: null, authMode: 'login', activeTab: 'overview', datasetKey: 'PLN_SIMULASI',
       timelineWindow: 'all', visibleSeries: { fused: true, ae: false, lstm: false, tf: false },
       calibration: { threshold: 50, ae: 35, lstm: 30, tf: 35, isCustom: false },
-      triageMap: {}, auditLog: [], customDataset: null, selectedIncidentId: null, portalSeen: false,
+      triageMap: {}, auditLog: [], customDataset: null, selectedIncidentId: null,
       calendarDate: new Date(2026, 11, 14), selectedDay: 14,
     };
+
+    const escapeHtml = (str) => String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
 
     const isEn = () => state.lang === 'en';
     const L = (idText, enText) => (state.lang === 'en' ? enText : idText);
@@ -1917,7 +1924,6 @@
           state.user = parsed.user || null;
           state.triageMap = parsed.triageMap || {};
           state.auditLog = Array.isArray(parsed.auditLog) ? parsed.auditLog : [];
-          state.portalSeen = Boolean(parsed.portalSeen);
         }
       } catch (e) { console.error(e); }
       if (state.auditLog.length === 0) addAudit('Sistem', 'Inisialisasi sesi ARTIVIGIL dengan kalibrasi PyTorch Google Colab', false);
@@ -1927,7 +1933,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           role: state.role, user: state.user, triageMap: state.triageMap,
-          auditLog: state.auditLog.slice(0, 100), portalSeen: state.portalSeen,
+          auditLog: state.auditLog.slice(0, 100),
         }));
       } catch (e) { console.error(e); }
     }
@@ -1969,7 +1975,6 @@
     function enterDashboardAs(userObj, entityKey) {
       state.user = userObj;
       state.role = userObj.role || 'DIRECTOR';
-      state.portalSeen = true;
       if (entityKey && BUILTIN_DATASETS[entityKey]) {
         state.datasetKey = entityKey;
         document.getElementById('dataset-selector').value = entityKey;
@@ -2188,6 +2193,11 @@
         const el = document.getElementById(id);
         if (el) { el.disabled = isViewer; el.classList.toggle('opacity-50', isViewer); el.classList.toggle('cursor-not-allowed', isViewer); }
       });
+      document.querySelectorAll('#csv-feature-mapping-body input, #csv-feature-mapping-body select').forEach((el) => {
+        el.disabled = isViewer;
+        el.classList.toggle('opacity-50', isViewer);
+        el.classList.toggle('cursor-not-allowed', isViewer);
+      });
       const ro = document.getElementById('drawer-readonly-notice'), ac = document.getElementById('drawer-action-controls');
       if (ro && ac) { ro.classList.toggle('hidden', !isViewer); ac.classList.toggle('hidden', isViewer); }
     }
@@ -2293,11 +2303,11 @@
           <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[10px] font-bold tracking-wider uppercase text-violetBrand-600">${fm.domain || fm.tag || 'SIGNAL'}</span>
-                <span class="text-[10px] text-slate-400 font-medium">${fm.unit}</span>
+                <span class="text-[10px] font-bold tracking-wider uppercase text-violetBrand-600">${escapeHtml(fm.domain || fm.tag || 'SIGNAL')}</span>
+                <span class="text-[10px] text-slate-400 font-medium">${escapeHtml(fm.unit)}</span>
               </div>
-              <div class="font-display font-bold text-ink text-xs sm:text-[13px] leading-snug truncate" title="${fm.label}">${fm.label}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${L('Batas normal:', 'Normal range:')} ${fm.baseline}</div>
+              <div class="font-display font-bold text-ink text-xs sm:text-[13px] leading-snug truncate" title="${escapeHtml(fm.label)}">${escapeHtml(fm.label)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${L('Batas normal:', 'Normal range:')} ${escapeHtml(fm.baseline)}</div>
             </div>
             <div>
               <div class="flex items-center justify-between text-[11px] mb-1.5 gap-2">
@@ -2324,9 +2334,9 @@
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full ${r.severity === 'Critical' ? 'bg-rose-500' : 'bg-amber-500'} shrink-0"></span>
               <div class="min-w-0">
-                <div class="font-display font-bold text-ink text-xs sm:text-[13px] truncate">${r.rootCause}</div>
+                <div class="font-display font-bold text-ink text-xs sm:text-[13px] truncate">${escapeHtml(r.rootCause)}</div>
                 <div class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
-                  <span>${r.timestamp}</span><span>•</span><span>${r.unit}</span><span>•</span>
+                  <span>${escapeHtml(r.timestamp)}</span><span>•</span><span>${escapeHtml(r.unit)}</span><span>•</span>
                   <span class="font-semibold text-violetBrand-600">${L('Skor', 'Score')} ${fmtDec(r.fused_risk_score, 1)}</span>
                 </div>
               </div>
@@ -2365,10 +2375,10 @@
           <div class="w-11 text-[11px] font-semibold text-slate-400 pt-2.5 shrink-0">${ev.timestamp.split(' ')[1] || '09:00'}</div>
           <button type="button" onclick="openIncidentDrawer('${ev.id}')" class="flex-1 text-left p-3 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] hover:border-violetBrand-300 transition">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-ink truncate">${ev.unit}</span>
+              <span class="text-xs font-bold text-ink truncate">${escapeHtml(ev.unit)}</span>
               <span class="text-xs font-extrabold text-rose-600">${fmtDec(ev.fused_risk_score, 1)}</span>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">${ev.rootCause}</p>
+            <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">${escapeHtml(ev.rootCause)}</p>
           </button>
         </div>
       `).join('');
@@ -2463,11 +2473,11 @@
         const statusClass = tr.status === 'Resolved' ? 'text-violetBrand-600 font-semibold' : tr.status === 'Open' ? 'text-ink font-semibold' : 'text-slate-500 font-medium';
         return `
           <tr class="hover:bg-[#FAF9FF] transition">
-            <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${r.timestamp}</td>
-            <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap">${r.unit}</td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(r.timestamp)}</td>
+            <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap">${escapeHtml(r.unit)}</td>
             <td class="py-3.5 px-4 whitespace-nowrap"><div class="flex items-center gap-2"><span class="font-bold text-ink w-10">${fmtDec(r.fused_risk_score, 1)}</span><div class="w-16 h-1.5 rounded-full bg-[#ECEEF6] overflow-hidden"><div class="h-full ${barColor}" style="width: ${Math.min(100, r.fused_risk_score)}%"></div></div></div></td>
             <td class="py-3.5 px-4 text-xs ${sevClass}">${SEV_LABELS[r.severity] || r.severity}</td>
-            <td class="py-3.5 px-4 text-slate-600 max-w-[220px] truncate" title="${r.rootCause}">${r.rootCause}</td>
+            <td class="py-3.5 px-4 text-slate-600 max-w-[220px] truncate" title="${escapeHtml(r.rootCause)}">${escapeHtml(r.rootCause)}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">${ruleBadge}</td>
             <td class="py-3.5 px-4 whitespace-nowrap text-xs ${statusClass}">${STATUS_LABELS[tr.status] || tr.status}</td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap"><button type="button" onclick="openIncidentDrawer('${r.id}')" class="text-xs font-bold text-violetBrand-600 hover:text-violetBrand-800 hover:underline transition">${L('Periksa', 'Inspect')}</button></td>
@@ -2499,10 +2509,10 @@
           <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F8F8FD] border border-[#ECEEF6]">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="font-semibold text-ink truncate">${fm.label}</span>
-                ${domainText ? `<span class="text-[10px] font-bold uppercase text-violetBrand-600 shrink-0">${domainText}</span>` : ''}
+                <span class="font-semibold text-ink truncate">${escapeHtml(fm.label)}</span>
+                ${domainText ? `<span class="text-[10px] font-bold uppercase text-violetBrand-600 shrink-0">${escapeHtml(domainText)}</span>` : ''}
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${L('Batas normal:', 'Normal range:')} ${fm.baseline}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${L('Batas normal:', 'Normal range:')} ${escapeHtml(fm.baseline)}</div>
             </div>
             <div class="text-right shrink-0">
               <div class="font-bold text-ink">${formatFeatureValue(rawVal, fm.format)}</div>
@@ -2541,7 +2551,7 @@
     function renderDrawerNotes(notes) {
       const el = document.getElementById('drawer-notes-list');
       if (!notes || notes.length === 0) { el.innerHTML = `<div class="text-[11px] text-slate-400">${L('Belum ada catatan investigasi.', 'No investigation notes yet.')}</div>`; return; }
-      el.innerHTML = notes.map((n) => `<div class="p-3 rounded-xl bg-[#F8F8FD] border border-[#ECEEF6] text-xs"><div class="flex justify-between text-[10px] text-slate-400 mb-1"><span class="font-semibold text-violetBrand-700">${n.role}</span><span>${n.time}</span></div><p class="text-slate-700">${n.text}</p></div>`).join('');
+      el.innerHTML = notes.map((n) => `<div class="p-3 rounded-xl bg-[#F8F8FD] border border-[#ECEEF6] text-xs"><div class="flex justify-between text-[10px] text-slate-400 mb-1"><span class="font-semibold text-violetBrand-700">${escapeHtml(n.role)}</span><span>${escapeHtml(n.time)}</span></div><p class="text-slate-700">${escapeHtml(n.text)}</p></div>`).join('');
     }
 
     function updateIncidentStatus(newStatus) {
@@ -2881,26 +2891,29 @@
       const adv = state.lastAiAdvisory || generateAiAdvisory(viewData);
       const sc = adv.suggested_calibration;
       const plainText = [
-        `RINGKASAN & SARAN AI — ARTIVIGIL (${viewData.ds.name})`,
-        `Status Model: ${adv.status}`,
+        L(`RINGKASAN & SARAN AI — ARTIVIGIL (${viewData.ds.name})`, `AI SUMMARY & RECOMMENDATIONS — ARTIVIGIL (${viewData.ds.name})`),
+        `${L('Status Model:', 'Model Status:')} ${adv.status}`,
         '',
-        '1. Ringkasan Utama:',
+        L('1. Ringkasan Utama:', '1. Executive Summary:'),
         adv.executive_summary,
         '',
-        '2. Tindakan untuk Tim Keuangan & Audit:',
+        L('2. Tindakan untuk Tim Keuangan & Audit:', '2. Actions for Finance & Audit:'),
         ...adv.financial_recommendations.map((x) => `- ${x}`),
         '',
-        '3. Penyetelan Model AI:',
+        L('3. Penyetelan Model AI:', '3. AI Model Tuning:'),
         ...adv.calibration_recommendation.map((x) => `- ${x}`),
-        `Rekomendasi Pengaturan: Batas Peringatan ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`,
+        L(
+          `Rekomendasi Pengaturan: Batas Peringatan ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`,
+          `Suggested Calibration: Threshold ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`
+        ),
         '',
-        '4. Prioritas Kerja Tim:',
+        L('4. Prioritas Kerja Tim:', '4. Team Priorities:'),
         ...adv.governance_recommendations.map((x) => `- ${x}`),
       ].join('\n');
 
       const done = () => {
         addAudit('Evaluasi AI', `Menyalin Ringkasan Saran AI untuk ${viewData.ds.name} (${adv.status})`);
-        showToast('Ringkasan saran AI berhasil disalin ke clipboard.', 'success');
+        showToast(L('Ringkasan saran AI berhasil disalin ke clipboard.', 'AI summary copied to clipboard.'), 'success');
       };
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3202,8 +3215,8 @@
 
     function populateCsvSelect(selectId, options, selectedVal, allowNoneLabel) {
       const sel = document.getElementById(selectId);
-      let html = allowNoneLabel ? `<option value="">${allowNoneLabel}</option>` : '';
-      html += options.map((o) => `<option value="${o.name}" ${o.name === selectedVal ? 'selected' : ''}>${o.name} (${o.type})</option>`).join('');
+      let html = allowNoneLabel ? `<option value="">${escapeHtml(allowNoneLabel)}</option>` : '';
+      html += options.map((o) => `<option value="${escapeHtml(o.name)}" ${o.name === selectedVal ? 'selected' : ''}>${escapeHtml(o.name)} (${escapeHtml(o.type)})</option>`).join('');
       sel.innerHTML = html;
       sel.value = selectedVal || '';
     }
@@ -3244,18 +3257,19 @@
 
     function renderCsvFeatureMappingTable() {
       const activeCount = csvPipeline.mapping.features.filter((f) => f.enabled).length;
+      const isViewer = state.role === 'VIEWER';
       document.getElementById('csv-active-feature-count').textContent = `${activeCount} dari ${csvPipeline.mapping.features.length} fitur aktif`;
 
       const tbody = document.getElementById('csv-feature-mapping-body');
       tbody.innerHTML = csvPipeline.mapping.features.map((f, idx) => `
         <tr class="${f.enabled ? 'bg-white' : 'bg-slate-50/70 opacity-60'} hover:bg-[#FAF9FF] transition">
           <td class="py-3 px-3.5">
-            <input type="checkbox" ${f.enabled ? 'checked' : ''} onchange="toggleCsvFeature(${idx}, this.checked)" aria-label="Aktifkan ${f.name}" class="w-4 h-4 rounded border-slate-300 text-violetBrand-600 focus:ring-violetBrand-500 cursor-pointer" />
+            <input type="checkbox" ${f.enabled ? 'checked' : ''} ${isViewer ? 'disabled' : ''} onchange="toggleCsvFeature(${idx}, this.checked)" aria-label="Aktifkan ${escapeHtml(f.name)}" class="w-4 h-4 rounded border-slate-300 text-violetBrand-600 focus:ring-violetBrand-500 ${isViewer ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}" />
           </td>
-          <td class="py-3 px-3.5 font-mono font-semibold text-ink whitespace-nowrap">${f.name}</td>
+          <td class="py-3 px-3.5 font-mono font-semibold text-ink whitespace-nowrap">${escapeHtml(f.name)}</td>
           <td class="py-3 px-3.5">
-            <select onchange="changeCsvFeatureDomain(${idx}, this.value)" aria-label="Domain ${f.name}" class="px-2.5 py-1.5 rounded-lg border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs text-ink">
-              ${CSV_DOMAINS.map((d) => `<option value="${d}" ${f.domain === d ? 'selected' : ''}>${d}</option>`).join('')}
+            <select ${isViewer ? 'disabled' : ''} onchange="changeCsvFeatureDomain(${idx}, this.value)" aria-label="Domain ${escapeHtml(f.name)}" class="px-2.5 py-1.5 rounded-lg border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs text-ink ${isViewer ? 'opacity-50 cursor-not-allowed' : ''}">
+              ${CSV_DOMAINS.map((d) => `<option value="${escapeHtml(d)}" ${f.domain === d ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}
             </select>
           </td>
           <td class="py-3 px-3.5 text-right font-mono whitespace-nowrap ${f.missing > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">
@@ -3269,9 +3283,10 @@
     }
 
     function toggleCsvFeature(idx, checked) {
+      if (state.role === 'VIEWER') return;
       const activeCount = csvPipeline.mapping.features.filter((f) => f.enabled).length;
       if (!checked && activeCount <= 1) {
-        showToast('Minimal 1 fitur numerik harus aktif untuk skoring.', 'warn');
+        showToast(L('Minimal 1 fitur numerik harus aktif untuk skoring.', 'At least 1 numeric feature must stay active for scoring.'), 'warn');
         renderCsvFeatureMappingTable();
         return;
       }
@@ -3281,6 +3296,7 @@
     }
 
     function changeCsvFeatureDomain(idx, domain) {
+      if (state.role === 'VIEWER') return;
       csvPipeline.mapping.features[idx].domain = domain;
       csvPipeline.normalized = null;
     }
@@ -3441,8 +3457,8 @@
           const st = norm.statsMap[f.name];
           return `
             <tr class="hover:bg-[#FAF9FF]">
-              <td class="py-3 px-4 font-mono font-semibold text-ink whitespace-nowrap">${f.name}</td>
-              <td class="py-3 px-4 text-violetBrand-600 font-semibold whitespace-nowrap">${st.domain}</td>
+              <td class="py-3 px-4 font-mono font-semibold text-ink whitespace-nowrap">${escapeHtml(f.name)}</td>
+              <td class="py-3 px-4 text-violetBrand-600 font-semibold whitespace-nowrap">${escapeHtml(st.domain)}</td>
               <td class="py-3 px-4 text-right font-mono ${st.missing > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${fmtInt(st.missing)}</td>
               <td class="py-3 px-4 text-right font-mono text-slate-600">${fmtDec(st.min, 2)}</td>
               <td class="py-3 px-4 text-right font-mono text-slate-600">${fmtDec(st.max, 2)}</td>
@@ -3457,8 +3473,8 @@
       thead.innerHTML = `
         <tr class="bg-[#F8F8FD] text-slate-500 border-b border-[#ECEEF6] text-[11px] uppercase tracking-wider">
           <th scope="col" class="py-3 px-3.5 font-semibold">Baris</th>
-          <th scope="col" class="py-3 px-3.5 font-semibold">${timeCol}</th>
-          ${cols.map((c) => `<th scope="col" class="py-3 px-3.5 font-semibold text-right">${c}</th>`).join('')}
+          <th scope="col" class="py-3 px-3.5 font-semibold">${escapeHtml(timeCol)}</th>
+          ${cols.map((c) => `<th scope="col" class="py-3 px-3.5 font-semibold text-right">${escapeHtml(c)}</th>`).join('')}
         </tr>`;
 
       tbody.innerHTML = norm.sampleIndices.map((rowIdx) => {
@@ -3466,7 +3482,7 @@
         return `
           <tr class="hover:bg-[#FAF9FF]">
             <td class="py-3 px-3.5 font-mono text-slate-400 whitespace-nowrap">#${rowIdx + 1}</td>
-            <td class="py-3 px-3.5 font-mono text-slate-600 whitespace-nowrap">${ts}</td>
+            <td class="py-3 px-3.5 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(ts)}</td>
             ${cols.map((c) => {
               const wasMissing = norm.imputedFlags[c].has(rowIdx);
               if (isBefore) {
@@ -3497,6 +3513,7 @@
       const { imputation, scaling, baselineRatio } = csvPipeline.config;
       const n = csvPipeline.rawRows.length;
       const defaultUnit = csvPipeline.fileName.replace(/\.[^.]+$/, '');
+      const csvBatchId = Date.now().toString(36);
 
       // Compute baseline center for normalized space (0 for robust, 0.5 for minmax)
       const scoredRows = csvPipeline.rawRows.map((o, i) => {
@@ -3546,7 +3563,7 @@
           : `Deviasi ${topFeature.domain}: ${topFeature.name} (${scaling === 'minmax' ? fmtDec(normMatrix[topFeature.name][i], 2) : fmtDec(topDev, 1) + 'σ'})`;
 
         return {
-          id: `CSV-${i}`,
+          id: `CSV-${csvBatchId}-${i}`,
           timestamp: o[timeCol] || `Row ${i + 1}`,
           unit: unitName,
           // Keep legacy keys populated with first 3 features for any fallback
@@ -3681,10 +3698,10 @@
     function renderAuditTable() {
       document.getElementById('audit-table-body').innerHTML = state.auditLog.map((item) => `
         <tr class="hover:bg-[#FAF9FF]">
-          <td class="py-3.5 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">${item.timestamp}</td>
-          <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap">${item.role}</td>
-          <td class="py-3.5 px-4 whitespace-nowrap text-xs font-semibold text-violetBrand-600">${item.category}</td>
-          <td class="py-3.5 px-4 text-slate-600">${item.detail}</td>
+          <td class="py-3.5 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
+          <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap">${escapeHtml(item.role)}</td>
+          <td class="py-3.5 px-4 whitespace-nowrap text-xs font-semibold text-violetBrand-600">${escapeHtml(item.category)}</td>
+          <td class="py-3.5 px-4 text-slate-600">${escapeHtml(item.detail)}</td>
         </tr>
       `).join('');
     }
@@ -3746,9 +3763,9 @@
     function printExecutiveReport() { addAudit('Cetak Laporan', 'Membuka pratinjau cetak Laporan Eksekutif ARTIVIGIL'); window.print(); }
     function resetDemoData() {
       localStorage.removeItem(STORAGE_KEY);
-      state.triageMap = {}; state.auditLog = []; state.portalSeen = false;
+      state.triageMap = {}; state.auditLog = [];
       addAudit('Reset Demo', 'Seluruh status triage dan audit log telah diatur ulang', true);
-      showToast('Data demo berhasil diatur ulang.', 'info');
+      showToast(L('Data demo berhasil diatur ulang.', 'Demo data has been reset.'), 'info');
       renderAll();
     }
 
@@ -3835,7 +3852,6 @@
 
       // Overview Tab
       'Buka Peringatan': 'Open Alerts',
-      'Evaluasi AI': 'AI Evaluation',
       'Daya Tangkap AI': 'AI Recall Rate',
       'Akurasi AI (F1)': 'AI Accuracy (F1)',
       'Peringatan Aktif': 'Active Alerts',
@@ -3910,7 +3926,6 @@
       'Data kosong diisi dan skalanya disamakan': 'Missing values imputed and scales normalized',
       '3 Model AI': '3 AI Models',
       'Autoencoder, LSTM, dan Transformer menilai bersama': 'Autoencoder, LSTM, and Transformer score together',
-      'Skor Risiko': 'Risk Score',
       'Hasil digabung ke skala 0 sampai 100': 'Outputs fused onto a 0 to 100 scale',
       'Lacak Penyebab': 'Root-Cause Trace',
       'Menunjuk data yang paling menyimpang': 'Pinpoints the most deviant metrics',
@@ -4022,6 +4037,7 @@
 
     const _origTextMap = new WeakMap();
     const _origPlaceholderMap = new WeakMap();
+    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label']);
 
     function applyStaticI18n() {
       const toEn = state.lang === 'en';
@@ -4029,7 +4045,7 @@
       let node;
       while ((node = walker.nextNode())) {
         const parent = node.parentElement;
-        if (!parent || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') continue;
+        if (!parent || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE' || DYNAMIC_I18N_SKIP_IDS.has(parent.id)) continue;
         if (!_origTextMap.has(node)) {
           const raw = node.nodeValue;
           const trimmed = raw.replace(/\s+/g, ' ').trim();
@@ -4082,6 +4098,10 @@
         document.getElementById('header-page-subtitle').textContent = TAB_META[state.activeTab].sub();
       }
       renderAll();
+      const openDrawer = document.getElementById('detail-drawer');
+      if (openDrawer && !openDrawer.classList.contains('slide-over-enter') && state.selectedIncidentId) {
+        openIncidentDrawer(state.selectedIncidentId);
+      }
       if (!silent) {
         showToast(state.lang === 'en' ? 'Language switched to English.' : 'Bahasa diubah ke Bahasa Indonesia.', 'info');
       }
