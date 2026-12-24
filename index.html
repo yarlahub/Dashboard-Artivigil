@@ -922,87 +922,278 @@
         </div>
       </section>
 
-      <!-- VIEW 4: CSV -->
-      <section id="view-csv" class="tab-view hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2 bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 class="font-display font-bold text-ink text-base">Unggah &amp; Skoring CSV Langsung di Peramban</h2>
-                <p class="text-xs text-slate-500">Mendukung berkas CSV hasil ekspor Google Colab maupun CSV operasional mentah</p>
+      <!-- VIEW 4: INTERACTIVE MULTI-BUMN CSV NORMALIZATION & PRE-PROCESSING PIPELINE -->
+      <section id="view-csv" class="tab-view hidden space-y-5">
+        <!-- 3-Stage Interactive Stepper -->
+        <div class="bg-white rounded-3xl border border-[#ECEEF6] p-4 sm:p-5 shadow-card">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-display font-bold text-ink text-base">Multi-BUMN Data Normalization &amp; Pre-processing Pipeline</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Normalisasi skema dinamis (N fitur) untuk berbagai format CSV operasional &amp; keuangan BUMN</p>
+            </div>
+            <button type="button" id="csv-reset-pipeline-btn" onclick="resetCsvPipeline()" class="hidden text-xs font-semibold text-slate-500 hover:text-violetBrand-600 self-start sm:self-center transition">
+              Mulai Ulang Pipeline
+            </button>
+          </div>
+          <div id="csv-stepper" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" onclick="goToCsvStep(1)" data-csv-step="1" class="csv-step-btn text-left p-3 rounded-2xl border border-violetBrand-500 bg-violetBrand-50/70 transition flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-violetBrand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-ink truncate">Unggah &amp; Auto-Profiling</div>
+                <div class="text-[11px] text-slate-500 truncate">Delimiter, tipe &amp; missing values</div>
               </div>
-              <button type="button" onclick="downloadTemplateCSV()" class="px-4 py-2 rounded-full bg-violetBrand-50 hover:bg-violetBrand-100 text-xs font-semibold text-violetBrand-700 transition inline-flex items-center gap-2 self-start">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" />
-                </svg>
-                <span>Unduh Template CSV</span>
-              </button>
+            </button>
+            <button type="button" onclick="goToCsvStep(2)" data-csv-step="2" class="csv-step-btn text-left p-3 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] opacity-60 transition flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-ink truncate">Schema Mapping &amp; Scaling</div>
+                <div class="text-[11px] text-slate-500 truncate">Pilih N fitur, domain &amp; baseline</div>
+              </div>
+            </button>
+            <button type="button" onclick="goToCsvStep(3)" data-csv-step="3" class="csv-step-btn text-left p-3 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] opacity-60 transition flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-ink truncate">Pratinjau &amp; Skoring AI</div>
+                <div class="text-[11px] text-slate-500 truncate">Before vs After &amp; muat dasbor</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 1: UPLOAD & AUTO-PROFILING -->
+        <div id="csv-step-1" class="csv-step-panel space-y-5">
+          <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display font-bold text-ink text-sm sm:text-base">Langkah 1: Unggah Berkas CSV Operasional</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Mendukung auto-detect Delimiter koma (<code class="font-mono">,</code>) atau titik koma (<code class="font-mono">;</code>), angka dalam tanda kutip, serta CSV pre-scored Google Colab</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="downloadTemplateCSV()" class="px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F8F8FD] hover:border-violetBrand-300 text-xs font-semibold text-ink transition inline-flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-violetBrand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" />
+                  </svg>
+                  <span>Template Standar (3 Fitur, Koma)</span>
+                </button>
+                <button type="button" onclick="downloadMultiBumnTemplateCSV()" class="px-3.5 py-2 rounded-full bg-violetBrand-50 hover:bg-violetBrand-100 text-xs font-semibold text-violetBrand-700 transition inline-flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" />
+                  </svg>
+                  <span>Template Multi-BUMN (6 Fitur, Titik Koma)</span>
+                </button>
+              </div>
             </div>
 
-            <div id="csv-dropzone" class="border-2 border-dashed border-violetBrand-200 hover:border-violetBrand-500 rounded-3xl p-10 text-center transition bg-violetBrand-50/40 cursor-pointer" onclick="triggerCsvInput()">
-              <input id="csv-file-input" type="file" accept=".csv" class="hidden" onchange="handleCsvFile(this.files[0])" />
+            <div id="csv-dropzone" class="border-2 border-dashed border-violetBrand-200 hover:border-violetBrand-500 rounded-3xl p-8 sm:p-10 text-center transition bg-violetBrand-50/35 cursor-pointer" onclick="triggerCsvInput()">
+              <input id="csv-file-input" type="file" accept=".csv,.txt" class="hidden" onchange="handleCsvFile(this.files[0])" />
               <svg class="w-8 h-8 text-violetBrand-600 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
               </svg>
               <p class="text-sm font-bold text-ink">Tarik &amp; lepaskan berkas .csv di sini, atau klik untuk memilih</p>
               <p class="text-xs text-slate-500 mt-1.5">
-                Kolom: <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">timestamp</code>, <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">erp_cost_idr</code>, <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">it_log_events</code>, <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">sensor_metric</code>
+                Fleksibel untuk N kolom fitur (ERP, IT System Log, Sensor, maupun indikator keuangan BUMN lainnya)
               </p>
-              <p id="csv-rbac-hint" class="hidden text-xs text-amber-700 font-semibold mt-3">Mode Komisaris (Read-Only): Unggah CSV dinonaktifkan.</p>
+              <p id="csv-rbac-hint" class="hidden text-xs text-rose-600 font-semibold mt-3">Mode Komisaris (Read-Only): Unggah &amp; eksekusi pipeline CSV dinonaktifkan.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
-                <div class="font-bold text-ink">1. Cleaning Otomatis</div>
-                <p class="text-slate-500 mt-1">Interpolasi linier otomatis untuk sel kosong (missing values).</p>
+                <div class="font-bold text-ink">1. Smart Parser &amp; Auto-Profiling</div>
+                <p class="text-slate-500 mt-1">Auto-detect Delimiter (<code class="font-mono">,</code> / <code class="font-mono">;</code>), tanda kutip, tipe kolom, dan Missing Values.</p>
               </div>
               <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
-                <div class="font-bold text-ink">2. Baseline 40% Normal</div>
-                <p class="text-slate-500 mt-1">Kalibrasi robust z-score &amp; sliding window tanpa data leakage.</p>
+                <div class="font-bold text-ink">2. Dynamic Schema Mapping</div>
+                <p class="text-slate-500 mt-1">Pilih N fitur aktif, domain sinyal, metode Linear Interpolation, dan Feature Scaling.</p>
               </div>
               <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
-                <div class="font-bold text-ink">3. Skoring 3 Kanal</div>
-                <p class="text-slate-500 mt-1">Menghasilkan Fused Risk Score &amp; evaluasi instan di semua tab.</p>
+                <div class="font-bold text-ink">3. Zero Data Leakage</div>
+                <p class="text-slate-500 mt-1">Parameter Robust Z-Score / Min-Max Scaling dihitung ketat hanya dari porsi Baseline Normal.</p>
               </div>
             </div>
           </div>
+        </div>
 
-          <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card flex flex-col justify-between">
-            <div>
-              <h3 class="font-display font-bold text-ink text-base mb-1">Verifikasi Pre-processing</h3>
-              <p class="text-xs text-slate-500 mb-4">Ringkasan berkas CSV terakhir yang diunggah</p>
+        <!-- STEP 2: SCHEMA MAPPING & PRE-PROCESSING CONFIG -->
+        <div id="csv-step-2" class="csv-step-panel hidden space-y-5">
+          <!-- File Profile Strip -->
+          <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 id="csv-p2-filename" class="font-display font-bold text-ink text-sm sm:text-base">-</h3>
+                <span id="csv-p2-mode-label" class="text-xs font-semibold text-violetBrand-600">Client-Side Normalization</span>
+              </div>
+              <p id="csv-p2-meta" class="text-xs text-slate-500">-</p>
+            </div>
+            <button type="button" onclick="goToCsvStep(1)" class="px-4 py-2 rounded-full border border-[#ECEEF6] hover:border-violetBrand-300 text-xs font-semibold text-slate-600 hover:text-ink transition self-start">
+              Ganti Berkas CSV
+            </button>
+          </div>
 
-              <div id="csv-verify-empty" class="py-12 px-4 text-center text-xs text-slate-400 border border-dashed border-[#ECEEF6] rounded-2xl bg-[#F8F8FD]">
-                Belum ada berkas CSV kustom yang diunggah. Unggah berkas atau unduh template simulasi untuk mencoba.
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <!-- Left 8 Cols: Metadata + N-Feature Mapping Table -->
+            <div class="xl:col-span-8 space-y-5">
+              <!-- Metadata Column Mapping -->
+              <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card space-y-4">
+                <div>
+                  <h4 class="font-display font-bold text-ink text-sm">Pemetaan Kolom Metadata</h4>
+                  <p class="text-xs text-slate-500 mt-0.5">Sesuaikan kolom waktu, entitas unit, serta label evaluasi (opsional)</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                  <div>
+                    <label for="csv-map-time" class="block font-semibold text-ink mb-1">Kolom Timestamp</label>
+                    <select id="csv-map-time" onchange="onCsvMappingChange()" class="w-full px-3 py-2 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs text-ink"></select>
+                  </div>
+                  <div>
+                    <label for="csv-map-unit" class="block font-semibold text-ink mb-1">Kolom Unit / Entitas</label>
+                    <select id="csv-map-unit" onchange="onCsvMappingChange()" class="w-full px-3 py-2 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs text-ink"></select>
+                  </div>
+                  <div>
+                    <label for="csv-map-actual" class="block font-semibold text-ink mb-1">Ground Truth (Opsional)</label>
+                    <select id="csv-map-actual" onchange="onCsvMappingChange()" class="w-full px-3 py-2 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs text-ink"></select>
+                  </div>
+                  <div>
+                    <label for="csv-map-rule" class="block font-semibold text-ink mb-1">Rule-Based (Opsional)</label>
+                    <select id="csv-map-rule" onchange="onCsvMappingChange()" class="w-full px-3 py-2 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs text-ink"></select>
+                  </div>
+                </div>
               </div>
 
-              <div id="csv-verify-card" class="hidden space-y-3 text-xs">
-                <div class="flex justify-between py-2 border-b border-[#F1F2F9]">
-                  <span class="text-slate-500">Nama Berkas</span>
-                  <span id="csv-v-name" class="font-semibold text-ink truncate max-w-[160px]">-</span>
+              <!-- Dynamic N-Feature Mapping Table -->
+              <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 class="font-display font-bold text-ink text-sm">Pemetaan Fitur Numerik (N Fitur Dinamis)</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">Centang fitur yang ingin dimasukkan ke model AI dan tentukan Domain Sinyalnya</p>
+                  </div>
+                  <span id="csv-active-feature-count" class="text-xs font-bold text-violetBrand-600">0 fitur aktif</span>
                 </div>
-                <div class="flex justify-between py-2 border-b border-[#F1F2F9]">
-                  <span class="text-slate-500">Total Baris</span>
-                  <span id="csv-v-rows" class="font-bold text-ink">0</span>
-                </div>
-                <div class="flex justify-between py-2 border-b border-[#F1F2F9]">
-                  <span class="text-slate-500">Missing Values</span>
-                  <span id="csv-v-missing" class="font-bold text-emerald-600">0 &rarr; 0</span>
-                </div>
-                <div class="flex justify-between py-2 border-b border-[#F1F2F9]">
-                  <span class="text-slate-500">Mode Skoring</span>
-                  <span id="csv-v-mode" class="font-semibold text-violetBrand-600">-</span>
-                </div>
-                <div class="py-2">
-                  <span class="text-slate-500 block mb-2">Kolom Fitur Terdeteksi</span>
-                  <div id="csv-v-cols" class="flex flex-wrap gap-1.5"></div>
+
+                <div tabindex="0" role="region" aria-label="Tabel Pemetaan Fitur CSV" class="table-wrapper border border-[#ECEEF6] rounded-2xl max-h-[360px]">
+                  <table class="w-full text-left text-xs">
+                    <thead>
+                      <tr class="bg-[#F8F8FD] text-slate-500 border-b border-[#ECEEF6] text-[11px] uppercase tracking-wider">
+                        <th scope="col" class="py-3 px-3.5 font-semibold w-10">Aktif</th>
+                        <th scope="col" class="py-3 px-3.5 font-semibold">Nama Kolom</th>
+                        <th scope="col" class="py-3 px-3.5 font-semibold">Domain Sinyal</th>
+                        <th scope="col" class="py-3 px-3.5 font-semibold text-right">Missing</th>
+                        <th scope="col" class="py-3 px-3.5 font-semibold text-right">Rentang Mentah (Min–Max)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="csv-feature-mapping-body" class="divide-y divide-[#F1F2F9] bg-white"></tbody>
+                  </table>
                 </div>
               </div>
             </div>
 
-            <button type="button" id="btn-view-csv-results" onclick="switchTab('overview')" class="hidden mt-4 w-full py-2.5 px-4 rounded-full hero-gradient text-white text-xs font-bold transition shadow-glow">
-              Lihat Hasil di Dashboard &rarr;
-            </button>
+            <!-- Right 4 Cols: Cleaning & Normalization Config -->
+            <div class="xl:col-span-4 bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card space-y-5">
+              <div>
+                <h4 class="font-display font-bold text-ink text-sm">Konfigurasi Cleaning &amp; Normalisasi</h4>
+                <p class="text-xs text-slate-500 mt-0.5">Atur metode imputasi dan skala sebelum masuk ke 3 kanal AI</p>
+              </div>
+
+              <div class="space-y-4 text-xs">
+                <div>
+                  <label for="csv-imputation-method" class="block font-semibold text-ink mb-1.5">Metode Imputation (Missing Values)</label>
+                  <select id="csv-imputation-method" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs font-medium text-ink">
+                    <option value="linear" selected>Linear Interpolation (Default)</option>
+                    <option value="median">Median Imputation (Baseline)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="csv-scaling-method" class="block font-semibold text-ink mb-1.5">Metode Normalisasi (Feature Scaling)</label>
+                  <select id="csv-scaling-method" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs font-medium text-ink">
+                    <option value="robust" selected>Robust Scaling (Median &amp; IQR — Tahan Outlier)</option>
+                    <option value="minmax">Min-Max Scaling (0–1)</option>
+                  </select>
+                </div>
+
+                <div class="pt-1">
+                  <div class="flex items-center justify-between font-semibold mb-1.5">
+                    <label for="csv-baseline-ratio" class="text-ink">Porsi Baseline Normal</label>
+                    <span id="csv-baseline-ratio-val" class="font-bold text-violetBrand-700">40%</span>
+                  </div>
+                  <input id="csv-baseline-ratio" type="range" min="20" max="60" step="5" value="40" oninput="updateBaselineRatioLabel()" class="w-full violet-slider cursor-pointer" />
+                  <p id="csv-baseline-hint" class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                    No Data Leakage: Parameter scaling hanya dihitung dari 40% baris awal operasi normal.
+                  </p>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-[#ECEEF6] space-y-2.5">
+                <button type="button" id="btn-preview-normalization" onclick="runCsvNormalizationPreview()" class="w-full py-3 px-4 rounded-full hero-gradient hover:opacity-95 text-white text-xs font-bold transition shadow-glow">
+                  Proses &amp; Lihat Pratinjau Normalisasi &rarr;
+                </button>
+                <button type="button" onclick="goToCsvStep(1)" class="w-full py-2.5 px-4 rounded-full border border-[#ECEEF6] hover:bg-[#F8F8FD] text-slate-600 text-xs font-semibold transition">
+                  &larr; Kembali ke Langkah 1
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: NORMALIZATION PREVIEW (BEFORE VS AFTER) & SCORING EXECUTION -->
+        <div id="csv-step-3" class="csv-step-panel hidden space-y-5">
+          <!-- Summary Metric Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card">
+              <div class="text-xs font-semibold text-slate-500">Fitur Aktif</div>
+              <div id="csv-s3-features" class="font-display text-xl font-extrabold text-ink mt-1.5">0 Fitur</div>
+              <div id="csv-s3-rows" class="text-[11px] text-slate-400 mt-1">0 baris dievaluasi</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card">
+              <div class="text-xs font-semibold text-slate-500">Delimiter Terdeteksi</div>
+              <div id="csv-s3-delimiter" class="font-display text-xl font-extrabold text-ink mt-1.5">Koma (,)</div>
+              <div id="csv-s3-imputation" class="text-[11px] text-slate-400 mt-1">Linear Interpolation</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card">
+              <div class="text-xs font-semibold text-slate-500">Missing Values</div>
+              <div id="csv-s3-missing" class="font-display text-xl font-extrabold text-violetBrand-600 mt-1.5">0 &rarr; 0</div>
+              <div class="text-[11px] text-slate-400 mt-1">Berhasil diimputasi</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card">
+              <div class="text-xs font-semibold text-slate-500">Scaling &amp; Baseline</div>
+              <div id="csv-s3-scaling" class="font-display text-lg font-extrabold text-ink mt-1.5 truncate">Robust Z-Score</div>
+              <div id="csv-s3-baseline" class="text-[11px] text-slate-400 mt-1">40% awal (No Data Leakage)</div>
+            </div>
+          </div>
+
+          <!-- Before vs After Preview Card -->
+          <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display font-bold text-ink text-sm sm:text-base">Pratinjau Normalisasi (Before vs After)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Menampilkan hingga 8 baris sampel (memprioritaskan baris dengan Missing Values agar hasil imputasi terlihat jelas)</p>
+              </div>
+              <div class="inline-flex rounded-full bg-[#F5F6FB] p-1 text-xs font-semibold self-start">
+                <button type="button" onclick="setCsvPreviewTab('before')" data-csv-ptab="before" class="csv-ptab-btn px-3 py-1.5 rounded-full transition text-slate-500">Data Mentah (Before)</button>
+                <button type="button" onclick="setCsvPreviewTab('after')" data-csv-ptab="after" class="csv-ptab-btn px-3 py-1.5 rounded-full transition bg-white text-violetBrand-700 shadow-card">Ternormalisasi (After)</button>
+                <button type="button" onclick="setCsvPreviewTab('stats')" data-csv-ptab="stats" class="csv-ptab-btn px-3 py-1.5 rounded-full transition text-slate-500">Statistik Baseline</button>
+              </div>
+            </div>
+
+            <div tabindex="0" role="region" aria-label="Tabel Pratinjau Normalisasi CSV" class="table-wrapper border border-[#ECEEF6] rounded-2xl max-h-[380px]">
+              <table id="csv-preview-table" class="w-full text-left text-xs">
+                <thead id="csv-preview-thead"></thead>
+                <tbody id="csv-preview-tbody" class="divide-y divide-[#F1F2F9] bg-white"></tbody>
+              </table>
+            </div>
+
+            <!-- Execution Action Bar -->
+            <div class="pt-3 border-t border-[#ECEEF6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <button type="button" onclick="goToCsvStep(2)" class="px-5 py-2.5 rounded-full border border-[#ECEEF6] hover:bg-[#F8F8FD] text-xs font-semibold text-slate-600 transition">
+                &larr; Ubah Schema Mapping &amp; Scaling
+              </button>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" id="btn-view-csv-results" onclick="switchTab('overview')" class="hidden px-5 py-2.5 rounded-full border border-violetBrand-200 bg-violetBrand-50 hover:bg-violetBrand-100 text-violetBrand-700 text-xs font-bold transition">
+                  Buka Dashboard &rarr;
+                </button>
+                <button type="button" id="btn-run-csv-scoring" onclick="executeCsvScoringAndLoad()" class="px-6 py-2.5 rounded-full hero-gradient hover:opacity-95 text-white text-xs font-bold transition shadow-glow">
+                  Jalankan Skoring ARTIVIGIL &amp; Muat ke Dasbor
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1725,6 +1916,10 @@
       document.getElementById('calib-lock-badge').classList.toggle('hidden', isDirector);
       const dz = document.getElementById('csv-dropzone'), hint = document.getElementById('csv-rbac-hint');
       if (dz && hint) { dz.classList.toggle('opacity-60', isViewer); hint.classList.toggle('hidden', !isViewer); }
+      ['btn-preview-normalization', 'btn-run-csv-scoring', 'csv-imputation-method', 'csv-scaling-method', 'csv-baseline-ratio', 'csv-map-time', 'csv-map-unit', 'csv-map-actual', 'csv-map-rule'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) { el.disabled = isViewer; el.classList.toggle('opacity-50', isViewer); el.classList.toggle('cursor-not-allowed', isViewer); }
+      });
       const ro = document.getElementById('drawer-readonly-notice'), ac = document.getElementById('drawer-action-controls');
       if (ro && ac) { ro.classList.toggle('hidden', !isViewer); ac.classList.toggle('hidden', isViewer); }
     }
@@ -1798,27 +1993,32 @@
       return fmtInt(val);
     }
 
+    function getRowFeatureValue(row, key) {
+      if (row && row.features && Object.prototype.hasOwnProperty.call(row.features, key)) return row.features[key];
+      return row ? row[key] : undefined;
+    }
+
     function renderCrossSourceCards(ds, rows) {
       const anomRows = rows.filter((r) => r.actual_anomaly === 1 || r.fused_risk_score >= 70);
       const sampleAnom = anomRows.length ? anomRows[0] : rows[rows.length - 1];
       document.getElementById('cross-source-grid').innerHTML = ds.featureMeta.map((fm) => {
-        const vals = rows.map((r) => r[fm.key]).filter((v) => typeof v === 'number' && !isNaN(v));
+        const vals = rows.map((r) => getRowFeatureValue(r, fm.key)).filter((v) => typeof v === 'number' && !isNaN(v));
         const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
-        const peak = sampleAnom ? sampleAnom[fm.key] : avg;
+        const peak = sampleAnom ? getRowFeatureValue(sampleAnom, fm.key) : avg;
         return `
           <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[10px] font-bold tracking-wider uppercase text-violetBrand-600">${fm.tag || 'SIGNAL'}</span>
+                <span class="text-[10px] font-bold tracking-wider uppercase text-violetBrand-600">${fm.domain || fm.tag || 'SIGNAL'}</span>
                 <span class="text-[10px] text-slate-400 font-medium">${fm.unit}</span>
               </div>
-              <div class="font-display font-bold text-ink text-xs sm:text-[13px] leading-snug">${fm.label}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">Baseline: ${fm.baseline}</div>
+              <div class="font-display font-bold text-ink text-xs sm:text-[13px] leading-snug truncate" title="${fm.label}">${fm.label}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">Baseline: ${fm.baseline}</div>
             </div>
             <div>
-              <div class="flex items-center justify-between text-[11px] mb-1.5">
-                <span class="text-slate-500">Avg: <strong class="text-ink">${formatFeatureValue(avg, fm.format)}</strong></span>
-                <span class="text-rose-600 font-bold">Peak: ${formatFeatureValue(peak, fm.format)}</span>
+              <div class="flex items-center justify-between text-[11px] mb-1.5 gap-2">
+                <span class="text-slate-500 truncate">Avg: <strong class="text-ink">${formatFeatureValue(avg, fm.format)}</strong></span>
+                <span class="text-rose-600 font-bold whitespace-nowrap">Peak: ${formatFeatureValue(peak, fm.format)}</span>
               </div>
               <div class="w-full h-1.5 rounded-full bg-[#F1F0FA] overflow-hidden">
                 <div class="h-full rounded-full hero-gradient" style="width: ${fm.progress || 80}%"></div>
@@ -2000,7 +2200,26 @@
       badge.textContent = row.severity;
       badge.className = row.severity === 'Critical' ? 'text-xs font-bold text-rose-600' : row.severity === 'Medium' ? 'text-xs font-bold text-ink' : 'text-xs font-semibold text-slate-400';
       document.getElementById('drawer-status-pill').textContent = tr.status;
-      document.getElementById('drawer-features').innerHTML = ds.featureMeta.map((fm) => `<div class="flex items-center justify-between p-3 rounded-xl bg-[#F8F8FD] border border-[#ECEEF6]"><div><div class="font-semibold text-ink">${fm.label}</div><div class="text-[11px] text-slate-400">Baseline: ${fm.baseline}</div></div><div class="font-bold text-ink">${formatFeatureValue(row[fm.key], fm.format)}</div></div>`).join('');
+      document.getElementById('drawer-features').innerHTML = ds.featureMeta.map((fm) => {
+        const rawVal = getRowFeatureValue(row, fm.key);
+        const normVal = row.normFeatures && Object.prototype.hasOwnProperty.call(row.normFeatures, fm.key) ? row.normFeatures[fm.key] : null;
+        const domainText = fm.domain || fm.tag || '';
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F8F8FD] border border-[#ECEEF6]">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-ink truncate">${fm.label}</span>
+                ${domainText ? `<span class="text-[10px] font-bold uppercase text-violetBrand-600 shrink-0">${domainText}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Baseline: ${fm.baseline}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-bold text-ink">${formatFeatureValue(rawVal, fm.format)}</div>
+              ${normVal !== null ? `<div class="text-[10px] font-mono ${Math.abs(normVal) >= 2.5 ? 'text-rose-600 font-bold' : 'text-slate-400'}">Scaled: ${fmtDec(normVal, 2)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
       document.getElementById('drawer-recommendation').textContent = row.severity === 'Critical' ? 'Lakukan verifikasi silang tiket pengadaan ERP dengan log akses IT dan inspeksi lapangan sensor dalam < 2 jam. Eskalasikan ke Kepala SPI bila deviasi biaya melebihi toleransi RKAP.' : row.severity === 'Medium' ? 'Pantau tren 6 jam ke depan melalui kanal LSTM & Transformer. Jadwalkan pemeriksaan preventif pada unit terkait.' : 'Operasi dalam batas normal. Tidak diperlukan tindakan mitigasi segera.';
       renderDrawerNotes(tr.notes);
       applyRBAC();
@@ -2102,96 +2321,702 @@
       }).join('');
     }
 
-    function triggerCsvInput() { if (state.role === 'VIEWER') { showToast('Mode Komisaris (Read-Only) tidak dapat mengunggah CSV.', 'warn'); return; } document.getElementById('csv-file-input').click(); }
+    // =========================================================================
+    // 9. INTERACTIVE MULTI-BUMN CSV NORMALIZATION & PRE-PROCESSING PIPELINE
+    // =========================================================================
+    let csvPipeline = {
+      step: 1,
+      previewTab: 'after',
+      fileName: '',
+      delimiter: ',',
+      headers: [],
+      rawRows: [],
+      profiles: [],
+      hasPreScored: false,
+      mapping: {
+        timeCol: '',
+        unitCol: '',
+        actualCol: '',
+        ruleCol: '',
+        features: [], // [{ name, enabled, domain, missing, min, max }]
+      },
+      config: {
+        imputation: 'linear',
+        scaling: 'robust',
+        baselineRatio: 40,
+      },
+      normalized: null, // Computed in Step 3 preview
+    };
+
+    const CSV_RESERVED_SCORES = new Set(['score_autoencoder', 'score_lstm', 'score_transformer', 'fused_risk_score', 'severity', 'artix_pred', 'artivigil_pred']);
+    const CSV_DOMAINS = ['Keuangan / ERP', 'IT System Log', 'Sensor / Operasional', 'Umum'];
+
+    function triggerCsvInput() {
+      if (state.role === 'VIEWER') { showToast('Mode Komisaris (Read-Only) tidak dapat mengunggah CSV.', 'warn'); return; }
+      const inp = document.getElementById('csv-file-input');
+      inp.value = '';
+      inp.click();
+    }
+
     const dropzone = document.getElementById('csv-dropzone');
     ['dragenter', 'dragover'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); if (state.role !== 'VIEWER') dropzone.classList.add('border-violetBrand-500', 'bg-violetBrand-50'); }));
     ['dragleave', 'drop'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('border-violetBrand-500', 'bg-violetBrand-50'); }));
-    dropzone.addEventListener('drop', (e) => { if (state.role === 'VIEWER') { showToast('Mode Komisaris (Read-Only) tidak dapat mengunggah CSV.', 'warn'); return; } if (e.dataTransfer.files && e.dataTransfer.files[0]) handleCsvFile(e.dataTransfer.files[0]); });
-    function handleCsvFile(file) { if (!file) return; const reader = new FileReader(); reader.onload = (e) => { try { processUploadedCSV(file.name, e.target.result); } catch { showToast('Gagal memproses CSV.', 'warn'); } }; reader.readAsText(file); }
+    dropzone.addEventListener('drop', (e) => {
+      if (state.role === 'VIEWER') { showToast('Mode Komisaris (Read-Only) tidak dapat mengunggah CSV.', 'warn'); return; }
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleCsvFile(e.dataTransfer.files[0]);
+    });
 
-    function processUploadedCSV(fileName, text) {
-      const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-      if (lines.length < 10) { showToast('CSV minimal memiliki 10 baris data.', 'warn'); return; }
-      const headers = lines[0].split(',').map((h) => h.trim());
-      const rawObjects = lines.slice(1).map((line) => { const vals = line.split(','), obj = {}; headers.forEach((h, idx) => { obj[h] = (vals[idx] || '').trim(); }); return obj; });
+    function handleCsvFile(file) {
+      if (!file) return;
+      if (state.role === 'VIEWER') { showToast('Mode Komisaris (Read-Only) tidak dapat mengunggah CSV.', 'warn'); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          ingestAndProfileCSV(file.name, e.target.result);
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca berkas CSV. Pastikan format valid.', 'warn');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Quote-aware CSV parser with auto-delimiter detection (comma vs semicolon)
+    function detectCsvDelimiter(headerLine) {
+      let commas = 0, semis = 0, inQ = false;
+      for (let i = 0; i < headerLine.length; i++) {
+        const ch = headerLine[i];
+        if (ch === '"') inQ = !inQ;
+        else if (!inQ) {
+          if (ch === ',') commas++;
+          else if (ch === ';') semis++;
+        }
+      }
+      return semis > commas ? ';' : ',';
+    }
+
+    function parseCsvLine(line, delimiter) {
+      const cells = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === delimiter && !inQ) {
+          cells.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cells.push(cur.trim());
+      return cells;
+    }
+
+    function parseNumericCell(raw) {
+      if (raw === null || raw === undefined) return NaN;
+      let s = String(raw).trim();
+      if (s === '' || s.toLowerCase() === 'null' || s.toLowerCase() === 'nan' || s === '-') return NaN;
+      s = s.replace(/^rp\.?\s*/i, '').replace(/%$/, '').trim();
+      // Handle thousands separators like "195,000,000" or "195.000.000"
+      if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+      else if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+      else if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.');
+      const v = Number(s);
+      return Number.isFinite(v) ? v : NaN;
+    }
+
+    function inferSignalDomain(colName) {
+      const c = colName.toLowerCase();
+      if (/erp|biaya|cost|idr|rupiah|pendapatan|revenue|maint|bbm|anggaran|trx|transaksi/.test(c)) return 'Keuangan / ERP';
+      if (/log|it_|login|api|auth|error|latency|req|server|cpu|mem/.test(c)) return 'IT System Log';
+      if (/sensor|suhu|temp|tekanan|bar|turbin|torque|wear|rpm|pipa|boiler|vibrasi|arus|daya/.test(c)) return 'Sensor / Operasional';
+      return 'Umum';
+    }
+
+    function goToCsvStep(step) {
+      if (step > 1 && csvPipeline.rawRows.length === 0) {
+        showToast('Unggah berkas CSV pada Langkah 1 terlebih dahulu.', 'warn');
+        return;
+      }
+      if (step === 3 && !csvPipeline.normalized) {
+        runCsvNormalizationPreview();
+        return;
+      }
+      csvPipeline.step = step;
+      document.querySelectorAll('.csv-step-panel').forEach((el, idx) => {
+        el.classList.toggle('hidden', idx + 1 !== step);
+      });
+      document.querySelectorAll('.csv-step-btn').forEach((btn) => {
+        const s = Number(btn.dataset.csvStep);
+        const circle = btn.querySelector('span');
+        const unlocked = s === 1 || (s === 2 && csvPipeline.rawRows.length > 0) || (s === 3 && Boolean(csvPipeline.normalized));
+        btn.className = s === step
+          ? 'csv-step-btn text-left p-3 rounded-2xl border-2 border-violetBrand-500 bg-violetBrand-50/70 transition flex items-center gap-3'
+          : unlocked
+          ? 'csv-step-btn text-left p-3 rounded-2xl border border-[#ECEEF6] bg-white hover:border-violetBrand-300 transition flex items-center gap-3'
+          : 'csv-step-btn text-left p-3 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] opacity-60 transition flex items-center gap-3';
+        if (circle) {
+          circle.className = s <= step
+            ? 'w-7 h-7 rounded-full bg-violetBrand-600 text-white text-xs font-bold flex items-center justify-center shrink-0'
+            : 'w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0';
+        }
+      });
+      document.getElementById('csv-reset-pipeline-btn').classList.toggle('hidden', csvPipeline.rawRows.length === 0);
+    }
+
+    function resetCsvPipeline() {
+      csvPipeline.rawRows = [];
+      csvPipeline.headers = [];
+      csvPipeline.profiles = [];
+      csvPipeline.normalized = null;
+      document.getElementById('btn-view-csv-results').classList.add('hidden');
+      goToCsvStep(1);
+    }
+
+    function ingestAndProfileCSV(fileName, text) {
+      const cleanText = text.replace(/^\uFEFF/, '');
+      const lines = cleanText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 10) {
+        showToast('CSV minimal memiliki 10 baris data.', 'warn');
+        return;
+      }
+
+      const delimiter = detectCsvDelimiter(lines[0]);
+      const headers = parseCsvLine(lines[0], delimiter).map((h, idx) => h || `kolom_${idx + 1}`);
+      const rawRows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const vals = parseCsvLine(lines[i], delimiter);
+        if (vals.every((v) => v === '')) continue;
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = vals[idx] !== undefined ? vals[idx] : ''; });
+        rawRows.push(obj);
+      }
+
+      if (rawRows.length < 8) {
+        showToast('Jumlah baris data valid terlalu sedikit.', 'warn');
+        return;
+      }
+
       const hasPreScored = headers.includes('fused_risk_score') && headers.includes('score_autoencoder');
-      const timeCol = headers.find((h) => h.toLowerCase().includes('time') || h.toLowerCase().includes('date')) || headers[0];
-      const excludeCols = new Set([timeCol, 'actual_anomaly', 'rule_flag', 'score_autoencoder', 'score_lstm', 'score_transformer', 'fused_risk_score', 'severity', 'artix_pred', 'artivigil_pred']);
-      const featureCols = headers.filter((h) => !excludeCols.has(h)).slice(0, 3);
-      if (featureCols.length === 0) { showToast('Tidak ditemukan kolom fitur numerik.', 'warn'); return; }
 
-      let missingCount = 0;
-      const matrix = featureCols.map((col) => {
-        const arr = rawObjects.map((o) => { const v = parseFloat(o[col]); if (isNaN(v)) { missingCount++; return null; } return v; });
-        for (let i = 0; i < arr.length; i++) {
-          if (arr[i] === null) {
-            let prev = i - 1; while (prev >= 0 && arr[prev] === null) prev--;
-            let next = i + 1; while (next < arr.length && arr[next] === null) next++;
-            arr[i] = (prev >= 0 && next < arr.length) ? (arr[prev] + arr[next]) / 2 : (prev >= 0 ? arr[prev] : (next < arr.length ? arr[next] : 0));
+      // Profile every column
+      const profiles = headers.map((col) => {
+        let missing = 0, numericCount = 0, binaryCount = 0, dateCount = 0;
+        let min = Infinity, max = -Infinity;
+        rawRows.forEach((r) => {
+          const raw = (r[col] || '').trim();
+          if (raw === '' || raw.toLowerCase() === 'null' || raw.toLowerCase() === 'nan') {
+            missing++;
+            return;
+          }
+          const num = parseNumericCell(raw);
+          if (!isNaN(num)) {
+            numericCount++;
+            if (num === 0 || num === 1) binaryCount++;
+            if (num < min) min = num;
+            if (num > max) max = num;
+          } else if (/\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(raw) || /\d{1,2}:\d{2}/.test(raw)) {
+            dateCount++;
+          }
+        });
+        const nonEmpty = rawRows.length - missing;
+        let type = 'Text / ID';
+        if (/time|date|tgl|waktu/i.test(col) || (nonEmpty > 0 && dateCount / nonEmpty >= 0.7)) type = 'Timestamp';
+        else if (nonEmpty > 0 && numericCount / nonEmpty >= 0.8) {
+          type = (/actual|anomaly|label|flag|rule/i.test(col) && binaryCount === numericCount) ? 'Binary Label' : 'Numeric';
+        }
+        return {
+          name: col,
+          type,
+          missing,
+          missingPct: (missing / rawRows.length) * 100,
+          min: Number.isFinite(min) ? min : null,
+          max: Number.isFinite(max) ? max : null,
+        };
+      });
+
+      // Auto-select metadata columns
+      const timeCol = (profiles.find((p) => p.type === 'Timestamp') || profiles[0]).name;
+      const unitColObj = profiles.find((p) => p.name !== timeCol && p.type === 'Text / ID');
+      const actualColObj = profiles.find((p) => /actual_anomaly|ground_truth|is_anomaly|anomaly_label/i.test(p.name)) || profiles.find((p) => p.type === 'Binary Label' && !/rule/i.test(p.name));
+      const ruleColObj = profiles.find((p) => /rule_flag|rule_based|baseline_flag/i.test(p.name));
+
+      const metaUsed = new Set([timeCol, unitColObj ? unitColObj.name : '', actualColObj ? actualColObj.name : '', ruleColObj ? ruleColObj.name : '']);
+      const featureProfiles = profiles.filter((p) => p.type === 'Numeric' && !metaUsed.has(p.name) && !CSV_RESERVED_SCORES.has(p.name));
+
+      if (featureProfiles.length === 0) {
+        showToast('Tidak ditemukan kolom fitur numerik pada CSV.', 'warn');
+        return;
+      }
+
+      csvPipeline.fileName = fileName;
+      csvPipeline.delimiter = delimiter;
+      csvPipeline.headers = headers;
+      csvPipeline.rawRows = rawRows;
+      csvPipeline.profiles = profiles;
+      csvPipeline.hasPreScored = hasPreScored;
+      csvPipeline.normalized = null;
+      csvPipeline.mapping = {
+        timeCol,
+        unitCol: unitColObj ? unitColObj.name : '',
+        actualCol: actualColObj ? actualColObj.name : '',
+        ruleCol: ruleColObj ? ruleColObj.name : '',
+        features: featureProfiles.map((p) => ({
+          name: p.name,
+          enabled: true,
+          domain: inferSignalDomain(p.name),
+          missing: p.missing,
+          missingPct: p.missingPct,
+          min: p.min,
+          max: p.max,
+        })),
+      };
+
+      renderCsvStep2();
+      goToCsvStep(2);
+      showToast(`Auto-profiling selesai: ${rawRows.length} baris, ${featureProfiles.length} fitur numerik terdeteksi.`, 'success');
+    }
+
+    function populateCsvSelect(selectId, options, selectedVal, allowNoneLabel) {
+      const sel = document.getElementById(selectId);
+      let html = allowNoneLabel ? `<option value="">${allowNoneLabel}</option>` : '';
+      html += options.map((o) => `<option value="${o.name}" ${o.name === selectedVal ? 'selected' : ''}>${o.name} (${o.type})</option>`).join('');
+      sel.innerHTML = html;
+      sel.value = selectedVal || '';
+    }
+
+    function renderCsvStep2() {
+      const totalMissing = csvPipeline.profiles.reduce((a, p) => a + p.missing, 0);
+      const delimLabel = csvPipeline.delimiter === ';' ? 'Titik Koma (;)' : 'Koma (,)';
+      document.getElementById('csv-p2-filename').textContent = csvPipeline.fileName;
+      document.getElementById('csv-p2-mode-label').textContent = csvPipeline.hasPreScored ? 'Colab Pre-Scored Terdeteksi' : 'Multi-BUMN Client-Side Normalization';
+      document.getElementById('csv-p2-meta').textContent = `${fmtInt(csvPipeline.rawRows.length)} baris • ${csvPipeline.headers.length} kolom • Delimiter ${delimLabel} • ${fmtInt(totalMissing)} sel kosong terdeteksi`;
+
+      populateCsvSelect('csv-map-time', csvPipeline.profiles, csvPipeline.mapping.timeCol, null);
+      populateCsvSelect('csv-map-unit', csvPipeline.profiles, csvPipeline.mapping.unitCol, '— Gunakan Nama Berkas —');
+      populateCsvSelect('csv-map-actual', csvPipeline.profiles, csvPipeline.mapping.actualCol, '— Tidak Ada —');
+      populateCsvSelect('csv-map-rule', csvPipeline.profiles, csvPipeline.mapping.ruleCol, '— Tidak Ada —');
+
+      renderCsvFeatureMappingTable();
+      updateBaselineRatioLabel();
+      applyRBAC();
+    }
+
+    function onCsvMappingChange() {
+      csvPipeline.mapping.timeCol = document.getElementById('csv-map-time').value;
+      csvPipeline.mapping.unitCol = document.getElementById('csv-map-unit').value;
+      csvPipeline.mapping.actualCol = document.getElementById('csv-map-actual').value;
+      csvPipeline.mapping.ruleCol = document.getElementById('csv-map-rule').value;
+      const used = new Set([csvPipeline.mapping.timeCol, csvPipeline.mapping.unitCol, csvPipeline.mapping.actualCol, csvPipeline.mapping.ruleCol]);
+      const prevMap = new Map(csvPipeline.mapping.features.map((f) => [f.name, f]));
+      csvPipeline.mapping.features = csvPipeline.profiles
+        .filter((p) => (p.type === 'Numeric' || p.type === 'Binary Label') && !used.has(p.name) && !CSV_RESERVED_SCORES.has(p.name))
+        .map((p) => {
+          const existing = prevMap.get(p.name);
+          return existing || { name: p.name, enabled: p.type === 'Numeric', domain: inferSignalDomain(p.name), missing: p.missing, missingPct: p.missingPct, min: p.min, max: p.max };
+        });
+      csvPipeline.normalized = null;
+      renderCsvFeatureMappingTable();
+    }
+
+    function renderCsvFeatureMappingTable() {
+      const activeCount = csvPipeline.mapping.features.filter((f) => f.enabled).length;
+      document.getElementById('csv-active-feature-count').textContent = `${activeCount} dari ${csvPipeline.mapping.features.length} fitur aktif`;
+
+      const tbody = document.getElementById('csv-feature-mapping-body');
+      tbody.innerHTML = csvPipeline.mapping.features.map((f, idx) => `
+        <tr class="${f.enabled ? 'bg-white' : 'bg-slate-50/70 opacity-60'} hover:bg-[#FAF9FF] transition">
+          <td class="py-3 px-3.5">
+            <input type="checkbox" ${f.enabled ? 'checked' : ''} onchange="toggleCsvFeature(${idx}, this.checked)" aria-label="Aktifkan ${f.name}" class="w-4 h-4 rounded border-slate-300 text-violetBrand-600 focus:ring-violetBrand-500 cursor-pointer" />
+          </td>
+          <td class="py-3 px-3.5 font-mono font-semibold text-ink whitespace-nowrap">${f.name}</td>
+          <td class="py-3 px-3.5">
+            <select onchange="changeCsvFeatureDomain(${idx}, this.value)" aria-label="Domain ${f.name}" class="px-2.5 py-1.5 rounded-lg border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs text-ink">
+              ${CSV_DOMAINS.map((d) => `<option value="${d}" ${f.domain === d ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-3 px-3.5 text-right font-mono whitespace-nowrap ${f.missing > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">
+            ${fmtInt(f.missing)} (${fmtDec(f.missingPct, 1)}%)
+          </td>
+          <td class="py-3 px-3.5 text-right font-mono text-slate-600 whitespace-nowrap">
+            ${f.min !== null ? `${fmtDec(f.min, 1)} – ${fmtDec(f.max, 1)}` : '-'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleCsvFeature(idx, checked) {
+      const activeCount = csvPipeline.mapping.features.filter((f) => f.enabled).length;
+      if (!checked && activeCount <= 1) {
+        showToast('Minimal 1 fitur numerik harus aktif untuk skoring.', 'warn');
+        renderCsvFeatureMappingTable();
+        return;
+      }
+      csvPipeline.mapping.features[idx].enabled = checked;
+      csvPipeline.normalized = null;
+      renderCsvFeatureMappingTable();
+    }
+
+    function changeCsvFeatureDomain(idx, domain) {
+      csvPipeline.mapping.features[idx].domain = domain;
+      csvPipeline.normalized = null;
+    }
+
+    function updateBaselineRatioLabel() {
+      const ratio = Number(document.getElementById('csv-baseline-ratio').value || 40);
+      csvPipeline.config.baselineRatio = ratio;
+      document.getElementById('csv-baseline-ratio-val').textContent = ratio + '%';
+      const n = csvPipeline.rawRows.length;
+      const baseRows = Math.max(5, Math.floor(n * (ratio / 100)));
+      document.getElementById('csv-baseline-hint').textContent = n > 0
+        ? `No Data Leakage: Parameter scaling hanya dihitung dari ${ratio}% baris awal (${fmtInt(baseRows)} dari ${fmtInt(n)} baris operasi normal).`
+        : `No Data Leakage: Parameter scaling hanya dihitung dari ${ratio}% baris awal operasi normal.`;
+    }
+
+    function runCsvNormalizationPreview() {
+      if (state.role === 'VIEWER') { showToast('Mode Komisaris (Read-Only) tidak dapat memproses CSV.', 'warn'); return; }
+      const activeFeatures = csvPipeline.mapping.features.filter((f) => f.enabled);
+      if (activeFeatures.length === 0) {
+        showToast('Pilih minimal 1 fitur numerik terlebih dahulu.', 'warn');
+        return;
+      }
+
+      const imputation = document.getElementById('csv-imputation-method').value;
+      const scaling = document.getElementById('csv-scaling-method').value;
+      const baselineRatio = Number(document.getElementById('csv-baseline-ratio').value || 40);
+      csvPipeline.config = { imputation, scaling, baselineRatio };
+
+      const n = csvPipeline.rawRows.length;
+      const trainEnd = Math.max(5, Math.floor(n * (baselineRatio / 100)));
+      let totalMissingCleaned = 0;
+
+      const rawMatrix = {};
+      const cleanedMatrix = {};
+      const normMatrix = {};
+      const imputedFlags = {}; // { col: Set(rowIdx) }
+      const statsMap = {};
+
+      activeFeatures.forEach((f) => {
+        const col = f.name;
+        const rawArr = csvPipeline.rawRows.map((r) => parseNumericCell(r[col]));
+        rawMatrix[col] = rawArr;
+        imputedFlags[col] = new Set();
+
+        // Compute baseline median first (from non-NaN values in baseline window)
+        const baseValid = rawArr.slice(0, trainEnd).filter((v) => !isNaN(v)).sort((a, b) => a - b);
+        const allValid = rawArr.filter((v) => !isNaN(v)).sort((a, b) => a - b);
+        const refSorted = baseValid.length > 0 ? baseValid : allValid;
+        const baseMed = refSorted.length ? refSorted[Math.floor(refSorted.length / 2)] : 0;
+
+        // 1. Imputation
+        const cleanArr = rawArr.slice();
+        for (let i = 0; i < n; i++) {
+          if (isNaN(cleanArr[i])) {
+            totalMissingCleaned++;
+            imputedFlags[col].add(i);
+            if (imputation === 'median') {
+              cleanArr[i] = baseMed;
+            } else {
+              // Linear Interpolation
+              let prev = i - 1; while (prev >= 0 && isNaN(rawArr[prev])) prev--;
+              let next = i + 1; while (next < n && isNaN(rawArr[next])) next++;
+              if (prev >= 0 && next < n) {
+                const ratio = (i - prev) / (next - prev);
+                cleanArr[i] = rawArr[prev] + ratio * (rawArr[next] - rawArr[prev]);
+              } else if (prev >= 0) cleanArr[i] = rawArr[prev];
+              else if (next < n) cleanArr[i] = rawArr[next];
+              else cleanArr[i] = baseMed;
+            }
           }
         }
-        return arr;
+        cleanedMatrix[col] = cleanArr;
+
+        // 2. Fit scaling parameters strictly on baseline slice (No Data Leakage)
+        const baseSlice = cleanArr.slice(0, trainEnd).slice().sort((a, b) => a - b);
+        const bMin = baseSlice[0] ?? 0;
+        const bMax = baseSlice[baseSlice.length - 1] ?? 1;
+        const bMed = baseSlice[Math.floor(baseSlice.length / 2)] ?? 0;
+        const bQ1 = baseSlice[Math.floor(baseSlice.length * 0.25)] ?? bMin;
+        const bQ3 = baseSlice[Math.floor(baseSlice.length * 0.75)] ?? bMax;
+        const bIqr = Math.abs(bQ3 - bQ1) > 1e-9 ? Math.abs(bQ3 - bQ1) : (Math.abs(bMax - bMin) > 1e-9 ? Math.abs(bMax - bMin) : 1);
+        const bRange = Math.abs(bMax - bMin) > 1e-9 ? Math.abs(bMax - bMin) : 1;
+
+        statsMap[col] = { min: bMin, max: bMax, median: bMed, q1: bQ1, q3: bQ3, iqr: bIqr, range: bRange, missing: imputedFlags[col].size, domain: f.domain };
+
+        // 3. Apply Scaling
+        normMatrix[col] = cleanArr.map((v) => {
+          if (scaling === 'minmax') return (v - bMin) / bRange;
+          return (v - bMed) / bIqr; // Robust Z-Score
+        });
       });
 
-      const n = rawObjects.length, trainEnd = Math.max(5, Math.floor(n * 0.4));
-      const stats = matrix.map((arr) => {
-        const s = arr.slice(0, trainEnd).slice().sort((a, b) => a - b);
-        return { med: s[Math.floor(s.length / 2)] || 0, iqr: Math.abs((s[Math.floor(s.length * 0.75)] || 0) - (s[Math.floor(s.length * 0.25)] || 0)) + 1e-6 };
-      });
+      // Pick up to 8 sample rows, prioritizing rows with imputed missing values
+      const missingRowIndices = [];
+      for (let i = 0; i < n; i++) {
+        if (activeFeatures.some((f) => imputedFlags[f.name].has(i))) missingRowIndices.push(i);
+      }
+      const sampleSet = new Set(missingRowIndices.slice(0, 5));
+      for (let i = 0; i < n && sampleSet.size < 8; i++) sampleSet.add(i);
+      const sampleIndices = Array.from(sampleSet).sort((a, b) => a - b);
 
-      const scoredRows = rawObjects.map((o, i) => {
-        const actual = parseInt(o.actual_anomaly, 10) === 1 ? 1 : 0, ruleFlag = parseInt(o.rule_flag, 10) === 1 ? 1 : 0;
+      csvPipeline.normalized = {
+        activeFeatures,
+        trainEnd,
+        totalMissingCleaned,
+        rawMatrix,
+        cleanedMatrix,
+        normMatrix,
+        imputedFlags,
+        statsMap,
+        sampleIndices,
+      };
+
+      // Update Step 3 summary cards
+      document.getElementById('csv-s3-features').textContent = `${activeFeatures.length} Fitur`;
+      document.getElementById('csv-s3-rows').textContent = `${fmtInt(n)} baris dievaluasi`;
+      document.getElementById('csv-s3-delimiter').textContent = csvPipeline.delimiter === ';' ? 'Titik Koma (;)' : 'Koma (,)';
+      document.getElementById('csv-s3-imputation').textContent = imputation === 'median' ? 'Median Imputation' : 'Linear Interpolation';
+      document.getElementById('csv-s3-missing').textContent = `${fmtInt(totalMissingCleaned)} → 0`;
+      document.getElementById('csv-s3-scaling').textContent = scaling === 'minmax' ? 'Min-Max (0–1)' : 'Robust Z-Score';
+      document.getElementById('csv-s3-baseline').textContent = `${baselineRatio}% (${fmtInt(trainEnd)} baris baseline)`;
+
+      setCsvPreviewTab('after');
+      goToCsvStep(3);
+    }
+
+    function setCsvPreviewTab(tab) {
+      csvPipeline.previewTab = tab;
+      document.querySelectorAll('.csv-ptab-btn').forEach((btn) => {
+        const act = btn.dataset.csvPtab === tab;
+        btn.className = act
+          ? 'csv-ptab-btn px-3 py-1.5 rounded-full transition bg-white text-violetBrand-700 shadow-card'
+          : 'csv-ptab-btn px-3 py-1.5 rounded-full transition text-slate-500 hover:text-ink';
+      });
+      renderCsvPreviewTable();
+    }
+
+    function renderCsvPreviewTable() {
+      const norm = csvPipeline.normalized;
+      if (!norm) return;
+      const thead = document.getElementById('csv-preview-thead');
+      const tbody = document.getElementById('csv-preview-tbody');
+      const cols = norm.activeFeatures.map((f) => f.name);
+      const timeCol = csvPipeline.mapping.timeCol;
+
+      if (csvPipeline.previewTab === 'stats') {
+        thead.innerHTML = `
+          <tr class="bg-[#F8F8FD] text-slate-500 border-b border-[#ECEEF6] text-[11px] uppercase tracking-wider">
+            <th scope="col" class="py-3 px-4 font-semibold">Fitur</th>
+            <th scope="col" class="py-3 px-4 font-semibold">Domain Sinyal</th>
+            <th scope="col" class="py-3 px-4 font-semibold text-right">Missing</th>
+            <th scope="col" class="py-3 px-4 font-semibold text-right">Baseline Min</th>
+            <th scope="col" class="py-3 px-4 font-semibold text-right">Baseline Max</th>
+            <th scope="col" class="py-3 px-4 font-semibold text-right">Baseline Median</th>
+            <th scope="col" class="py-3 px-4 font-semibold text-right">Baseline IQR</th>
+          </tr>`;
+        tbody.innerHTML = norm.activeFeatures.map((f) => {
+          const st = norm.statsMap[f.name];
+          return `
+            <tr class="hover:bg-[#FAF9FF]">
+              <td class="py-3 px-4 font-mono font-semibold text-ink whitespace-nowrap">${f.name}</td>
+              <td class="py-3 px-4 text-violetBrand-600 font-semibold whitespace-nowrap">${st.domain}</td>
+              <td class="py-3 px-4 text-right font-mono ${st.missing > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${fmtInt(st.missing)}</td>
+              <td class="py-3 px-4 text-right font-mono text-slate-600">${fmtDec(st.min, 2)}</td>
+              <td class="py-3 px-4 text-right font-mono text-slate-600">${fmtDec(st.max, 2)}</td>
+              <td class="py-3 px-4 text-right font-mono font-semibold text-ink">${fmtDec(st.median, 2)}</td>
+              <td class="py-3 px-4 text-right font-mono text-slate-600">${fmtDec(st.iqr, 2)}</td>
+            </tr>`;
+        }).join('');
+        return;
+      }
+
+      const isBefore = csvPipeline.previewTab === 'before';
+      thead.innerHTML = `
+        <tr class="bg-[#F8F8FD] text-slate-500 border-b border-[#ECEEF6] text-[11px] uppercase tracking-wider">
+          <th scope="col" class="py-3 px-3.5 font-semibold">Baris</th>
+          <th scope="col" class="py-3 px-3.5 font-semibold">${timeCol}</th>
+          ${cols.map((c) => `<th scope="col" class="py-3 px-3.5 font-semibold text-right">${c}</th>`).join('')}
+        </tr>`;
+
+      tbody.innerHTML = norm.sampleIndices.map((rowIdx) => {
+        const ts = csvPipeline.rawRows[rowIdx][timeCol] || `Row ${rowIdx + 1}`;
+        return `
+          <tr class="hover:bg-[#FAF9FF]">
+            <td class="py-3 px-3.5 font-mono text-slate-400 whitespace-nowrap">#${rowIdx + 1}</td>
+            <td class="py-3 px-3.5 font-mono text-slate-600 whitespace-nowrap">${ts}</td>
+            ${cols.map((c) => {
+              const wasMissing = norm.imputedFlags[c].has(rowIdx);
+              if (isBefore) {
+                const rawVal = norm.rawMatrix[c][rowIdx];
+                return isNaN(rawVal)
+                  ? `<td class="py-3 px-3.5 text-right font-mono text-rose-600 font-bold whitespace-nowrap">MISSING</td>`
+                  : `<td class="py-3 px-3.5 text-right font-mono text-slate-700 whitespace-nowrap">${fmtDec(rawVal, 2)}</td>`;
+              }
+              const scaledVal = norm.normMatrix[c][rowIdx];
+              const cleanVal = norm.cleanedMatrix[c][rowIdx];
+              return `
+                <td class="py-3 px-3.5 text-right font-mono whitespace-nowrap ${wasMissing ? 'bg-violetBrand-50/70' : ''}" title="Bersih: ${fmtDec(cleanVal, 2)}">
+                  <span class="${wasMissing ? 'text-violetBrand-700 font-bold' : 'text-ink'}">${fmtDec(scaledVal, 3)}</span>
+                  ${wasMissing ? '<span class="ml-1 text-[9px] font-sans font-bold uppercase text-violetBrand-600">Imputed</span>' : ''}
+                </td>`;
+            }).join('')}
+          </tr>`;
+      }).join('');
+    }
+
+    function executeCsvScoringAndLoad() {
+      if (state.role === 'VIEWER') { showToast('Mode Komisaris (Read-Only) tidak dapat menjalankan skoring.', 'warn'); return; }
+      const norm = csvPipeline.normalized;
+      if (!norm) { showToast('Jalankan pratinjau normalisasi terlebih dahulu.', 'warn'); return; }
+
+      const { activeFeatures, cleanedMatrix, normMatrix, statsMap, totalMissingCleaned, trainEnd } = norm;
+      const { timeCol, unitCol, actualCol, ruleCol } = csvPipeline.mapping;
+      const { imputation, scaling, baselineRatio } = csvPipeline.config;
+      const n = csvPipeline.rawRows.length;
+      const defaultUnit = csvPipeline.fileName.replace(/\.[^.]+$/, '');
+
+      // Compute baseline center for normalized space (0 for robust, 0.5 for minmax)
+      const scoredRows = csvPipeline.rawRows.map((o, i) => {
+        const actual = actualCol ? (parseInt(o[actualCol], 10) === 1 ? 1 : 0) : 0;
+        const ruleFlag = ruleCol ? (parseInt(o[ruleCol], 10) === 1 ? 1 : 0) : 0;
+        const unitName = (unitCol && o[unitCol]) ? o[unitCol] : defaultUnit;
+
+        const featuresObj = {};
+        const normFeaturesObj = {};
+        const absDevs = [];
+        let topDev = -1, topFeature = activeFeatures[0];
+
+        activeFeatures.forEach((f) => {
+          const c = f.name;
+          const cleanVal = cleanedMatrix[c][i];
+          const nVal = normMatrix[c][i];
+          featuresObj[c] = Number(cleanVal.toFixed(2));
+          normFeaturesObj[c] = Number(nVal.toFixed(3));
+          // Deviation magnitude for scoring & root-cause
+          const dev = scaling === 'minmax' ? Math.abs(nVal - 0.5) * 3.0 : Math.abs(nVal);
+          absDevs.push(dev);
+          if (dev > topDev) { topDev = dev; topFeature = f; }
+        });
+
         let ae, lstm, tf, fused;
-        if (hasPreScored) { ae = parseFloat(o.score_autoencoder) || 0; lstm = parseFloat(o.score_lstm) || 0; tf = parseFloat(o.score_transformer) || 0; fused = parseFloat(o.fused_risk_score) || 0; }
-        else {
-          const zVals = matrix.map((arr, fIdx) => Math.abs((arr[i] - stats[fIdx].med) / stats[fIdx].iqr));
-          const maxZ = Math.max(...zVals), meanZ = zVals.reduce((a, b) => a + b, 0) / zVals.length;
-          const prevZ = i > 0 ? matrix.map((arr, fIdx) => Math.abs((arr[i] - arr[i - 1]) / stats[fIdx].iqr)).reduce((a, b) => a + b, 0) / matrix.length : 0;
-          ae = Math.min(100, meanZ * 16); lstm = Math.min(100, meanZ * 10 + prevZ * 12); tf = Math.min(100, maxZ * 14);
+        if (csvPipeline.hasPreScored) {
+          ae = parseFloat(o.score_autoencoder) || 0;
+          lstm = parseFloat(o.score_lstm) || 0;
+          tf = parseFloat(o.score_transformer) || 0;
+          fused = parseFloat(o.fused_risk_score) || 0;
+        } else {
+          const meanDev = absDevs.reduce((a, b) => a + b, 0) / absDevs.length;
+          const maxDev = Math.max(...absDevs);
+          const prevDelta = i > 0
+            ? activeFeatures.reduce((acc, f) => acc + Math.abs(normMatrix[f.name][i] - normMatrix[f.name][i - 1]), 0) / activeFeatures.length
+            : 0;
+          const deltaScale = scaling === 'minmax' ? prevDelta * 3.0 : prevDelta;
+          ae = Math.min(100, meanDev * 18);
+          lstm = Math.min(100, meanDev * 11 + deltaScale * 13);
+          tf = Math.min(100, maxDev * 15);
           fused = Math.min(100, 0.35 * ae + 0.30 * lstm + 0.35 * tf);
         }
+
         const severity = fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low';
-        return { id: `CSV-${i}`, timestamp: o[timeCol] || `Row ${i + 1}`, unit: fileName.replace('.csv', ''), erp_cost_idr: matrix[0][i], it_log_events: matrix[1] ? matrix[1][i] : 0, sensor_metric: matrix[2] ? matrix[2][i] : 0, actual_anomaly: actual, rule_flag: ruleFlag, score_autoencoder: Number(ae.toFixed(2)), score_lstm: Number(lstm.toFixed(2)), score_transformer: Number(tf.toFixed(2)), fused_risk_score: Number(fused.toFixed(2)), severity, rootCause: severity === 'Critical' ? 'Deviasi Multi-Fitur CSV Unggahan' : severity === 'Medium' ? 'Peringatan Dini CSV' : 'Operasi Normal' };
+        const rootCause = severity === 'Low'
+          ? 'Operasi Normal'
+          : `Deviasi ${topFeature.domain}: ${topFeature.name} (${scaling === 'minmax' ? fmtDec(normMatrix[topFeature.name][i], 2) : fmtDec(topDev, 1) + 'σ'})`;
+
+        return {
+          id: `CSV-${i}`,
+          timestamp: o[timeCol] || `Row ${i + 1}`,
+          unit: unitName,
+          // Keep legacy keys populated with first 3 features for any fallback
+          erp_cost_idr: featuresObj[activeFeatures[0].name],
+          it_log_events: activeFeatures[1] ? featuresObj[activeFeatures[1].name] : 0,
+          sensor_metric: activeFeatures[2] ? featuresObj[activeFeatures[2].name] : 0,
+          features: featuresObj,
+          normFeatures: normFeaturesObj,
+          actual_anomaly: actual,
+          rule_flag: ruleFlag,
+          score_autoencoder: Number(ae.toFixed(2)),
+          score_lstm: Number(lstm.toFixed(2)),
+          score_transformer: Number(tf.toFixed(2)),
+          fused_risk_score: Number(fused.toFixed(2)),
+          severity,
+          rootCause,
+        };
       });
 
       const calcMetrics = (predFn, name) => {
         let tp = 0, fp = 0, fn = 0, tn = 0;
-        scoredRows.forEach((r) => { const p = predFn(r) ? 1 : 0; if (r.actual_anomaly === 1 && p === 1) tp++; else if (r.actual_anomaly === 0 && p === 1) fp++; else if (r.actual_anomaly === 1 && p === 0) fn++; else tn++; });
-        const Precision = tp + fp > 0 ? tp / (tp + fp) : 0, Recall = tp + fn > 0 ? tp / (tp + fn) : 0;
+        scoredRows.forEach((r) => {
+          const p = predFn(r) ? 1 : 0;
+          if (r.actual_anomaly === 1 && p === 1) tp++;
+          else if (r.actual_anomaly === 0 && p === 1) fp++;
+          else if (r.actual_anomaly === 1 && p === 0) fn++;
+          else tn++;
+        });
+        const Precision = tp + fp > 0 ? tp / (tp + fp) : 0;
+        const Recall = tp + fn > 0 ? tp / (tp + fn) : 0;
         return { Model: name, Precision, Recall, F1: Precision + Recall > 0 ? (2 * Precision * Recall) / (Precision + Recall) : 0, FPR: fp + tn > 0 ? fp / (fp + tn) : 0, TP: tp, FP: fp, FN: fn };
       };
 
       const sevDist = { Low: 0, Medium: 0, Critical: 0 };
       scoredRows.forEach((r) => sevDist[r.severity]++);
 
+      const scalingLabel = scaling === 'minmax' ? 'Min-Max Scaling (0–1)' : 'Robust Z-Score (Median & IQR)';
+      const impLabel = imputation === 'median' ? 'Median Imputation' : 'Linear Interpolation';
+
       state.customDataset = {
-        key: 'CUSTOM_CSV', name: `CSV Unggahan — ${fileName}`, badge: hasPreScored ? 'Colab Pre-Scored' : 'Client-Side Scored',
-        meta: `${fmtInt(n)} baris dievaluasi • ${fmtInt(missingCount)} missing values dibersihkan`,
-        license: 'User Uploaded Dataset', totalRows: n, missingCleaned: missingCount,
-        riskLabel: 'Anomali CSV', riskValue: `${fmtInt(sevDist.Critical)} Critical`, riskSub: `${fmtInt(sevDist.Medium)} Medium • ${fmtInt(sevDist.Low)} Low`,
-        defaultWeights: { ae: 35, lstm: 30, tf: 35, threshold: 50 }, severityDist: sevDist,
-        featureMeta: featureCols.map((col, idx) => ({ key: idx === 0 ? 'erp_cost_idr' : idx === 1 ? 'it_log_events' : 'sensor_metric', tag: `FITUR ${idx + 1}`, tagColor: 'text-violetBrand-600 bg-violetBrand-50', label: col, unit: 'nilai', baseline: `Median ${fmtDec(stats[idx].med, 1)}`, format: 'dec', progress: 75 })),
-        evalTable: [calcMetrics((r) => r.rule_flag === 1, 'Baseline: Rule-Based Statis'), calcMetrics((r) => r.score_autoencoder >= 50, '3a. Autoencoder'), calcMetrics((r) => r.score_lstm >= 50, '3b. LSTM'), calcMetrics((r) => r.score_transformer >= 50, '3c. Transformer'), calcMetrics((r) => r.fused_risk_score >= 50, 'ARTIVIGIL Ensemble (Fusion)')],
+        key: 'CUSTOM_CSV',
+        name: `CSV — ${csvPipeline.fileName}`,
+        badge: csvPipeline.hasPreScored ? 'Colab Pre-Scored' : `${activeFeatures.length} Fitur • ${scaling === 'minmax' ? 'Min-Max' : 'Robust'}`,
+        meta: `${fmtInt(n)} baris • ${activeFeatures.length} fitur aktif • ${fmtInt(totalMissingCleaned)} missing values (${impLabel}) • Baseline ${baselineRatio}% (${fmtInt(trainEnd)} baris)`,
+        license: 'User Uploaded Dataset',
+        totalRows: n,
+        missingCleaned: totalMissingCleaned,
+        riskLabel: 'Anomali CSV',
+        riskValue: `${fmtInt(sevDist.Critical)} Critical`,
+        riskSub: `${fmtInt(sevDist.Medium)} Medium • ${fmtInt(sevDist.Low)} Low`,
+        defaultWeights: { ae: 35, lstm: 30, tf: 35, threshold: 50 },
+        severityDist: sevDist,
+        featureMeta: activeFeatures.map((f) => {
+          const st = statsMap[f.name];
+          const isRp = /idr|rupiah|biaya|cost/i.test(f.name);
+          return {
+            key: f.name,
+            domain: f.domain,
+            tag: f.domain,
+            label: f.name,
+            unit: isRp ? 'IDR' : 'nilai',
+            baseline: scaling === 'minmax' ? `${fmtDec(st.min, 1)}–${fmtDec(st.max, 1)}` : `Med ${fmtDec(st.median, 1)} (IQR ${fmtDec(st.iqr, 1)})`,
+            format: isRp ? 'rp' : 'dec',
+            progress: Math.min(96, Math.max(35, Math.round(65 + (st.missing > 0 ? 10 : 0)))),
+          };
+        }),
+        evalTable: [
+          calcMetrics((r) => r.rule_flag === 1, 'Baseline: Rule-Based Statis'),
+          calcMetrics((r) => r.score_autoencoder >= 50, '3a. Autoencoder'),
+          calcMetrics((r) => r.score_lstm >= 50, '3b. LSTM'),
+          calcMetrics((r) => r.score_transformer >= 50, '3c. Transformer'),
+          calcMetrics((r) => r.fused_risk_score >= 50, 'ARTIVIGIL Ensemble (Fusion)'),
+        ],
         rows: scoredRows,
       };
 
       const sel = document.getElementById('dataset-selector');
-      if (!sel.querySelector('option[value="CUSTOM_CSV"]')) { const opt = document.createElement('option'); opt.value = 'CUSTOM_CSV'; sel.appendChild(opt); }
-      sel.querySelector('option[value="CUSTOM_CSV"]').textContent = `CSV: ${fileName}`;
-      sel.value = 'CUSTOM_CSV'; state.datasetKey = 'CUSTOM_CSV';
+      if (!sel.querySelector('option[value="CUSTOM_CSV"]')) {
+        const opt = document.createElement('option');
+        opt.value = 'CUSTOM_CSV';
+        sel.appendChild(opt);
+      }
+      sel.querySelector('option[value="CUSTOM_CSV"]').textContent = `CSV: ${csvPipeline.fileName} (${activeFeatures.length} Fitur)`;
+      sel.value = 'CUSTOM_CSV';
+      state.datasetKey = 'CUSTOM_CSV';
       state.calibration = { threshold: 50, ae: 35, lstm: 30, tf: 35, isCustom: false };
       syncCalibrationSliders();
 
-      document.getElementById('csv-verify-empty').classList.add('hidden');
-      document.getElementById('csv-verify-card').classList.remove('hidden');
       document.getElementById('btn-view-csv-results').classList.remove('hidden');
-      document.getElementById('csv-v-name').textContent = fileName;
-      document.getElementById('csv-v-rows').textContent = fmtInt(n);
-      document.getElementById('csv-v-missing').textContent = `${missingCount} → 0`;
-      document.getElementById('csv-v-mode').textContent = hasPreScored ? 'Colab Pre-Scored' : 'Client-Side Fusion';
-      document.getElementById('csv-v-cols').innerHTML = featureCols.map((c) => `<span class="text-xs font-semibold text-violetBrand-700">${c}</span>`).join('<span class="text-slate-300">·</span>');
-      addAudit('Unggah CSV', `Memproses ${fileName} (${n} baris)`);
-      showToast(`Berhasil memproses ${fileName}!`, 'success');
+      addAudit('Normalisasi & Skoring CSV', `Berkas ${csvPipeline.fileName} (${activeFeatures.length} fitur, ${scalingLabel}, ${impLabel}, ${totalMissingCleaned} missing values dibersihkan)`);
+      showToast(`Skoring ${csvPipeline.fileName} (${activeFeatures.length} fitur) selesai dan dimuat ke dasbor!`, 'success');
       renderAll();
     }
 
@@ -2206,9 +3031,30 @@
         const sensor = i === 88 ? '' : (isAnom ? 78.5 - Math.random() * 3 : 86.8 + (Math.random() - 0.5) * 1.4).toFixed(2);
         lines.push(`${ts},${erp},${it},${sensor},${isAnom ? 1 : 0},${(isAnom && i % 2 === 0) ? 1 : 0}`);
       }
-      triggerDownload('artivigil_template_simulasi.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
-      addAudit('Unduh Template', 'Mengunduh artivigil_template_simulasi.csv');
-      showToast('Template CSV berhasil diunduh.', 'success');
+      triggerDownload('artivigil_template_standar_3fitur.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+      addAudit('Unduh Template', 'Mengunduh artivigil_template_standar_3fitur.csv (3 fitur, koma)');
+      showToast('Template Standar (3 Fitur, Koma) diunduh.', 'success');
+    }
+
+    function downloadMultiBumnTemplateCSV() {
+      const lines = ['timestamp;unit_operasi;biaya_bbm_idr;biaya_maint_idr;login_gagal_it;api_error_count;suhu_boiler_c;tekanan_bar;actual_anomaly;rule_flag'];
+      const start = new Date('2026-12-01T00:00:00');
+      for (let i = 0; i < 120; i++) {
+        const ts = new Date(start.getTime() + i * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ');
+        const isAnom = (i >= 68 && i <= 75) || (i >= 98 && i <= 105);
+        const unit = '"Kilang Unit 2, Balikpapan"';
+        const bbm = i === 12 ? '' : `"${new Intl.NumberFormat('en-US').format(Math.round((isAnom ? 465000000 : 320000000) + (Math.random() - 0.5) * 16000000))}"`;
+        const maint = i === 34 ? '' : Math.round((isAnom ? 142000000 : 84000000) + (Math.random() - 0.5) * 6000000);
+        const loginFail = i === 55 ? '' : Math.round(isAnom ? 36 + Math.random() * 14 : 2 + Math.random() * 4);
+        const apiErr = i === 71 ? '' : Math.round(isAnom ? 58 + Math.random() * 20 : 3 + Math.random() * 5);
+        const suhu = i === 82 ? '' : (isAnom ? 568 + Math.random() * 18 : 512 + (Math.random() - 0.5) * 8).toFixed(1);
+        const tekanan = i === 101 ? '' : (isAnom ? 114 - Math.random() * 8 : 138 + (Math.random() - 0.5) * 3).toFixed(2);
+        const rule = (isAnom && i % 3 === 0) ? 1 : 0;
+        lines.push(`${ts};${unit};${bbm};${maint};${loginFail};${apiErr};${suhu};${tekanan};${isAnom ? 1 : 0};${rule}`);
+      }
+      triggerDownload('artivigil_template_multibumn_6fitur.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+      addAudit('Unduh Template', 'Mengunduh artivigil_template_multibumn_6fitur.csv (6 fitur, titik koma)');
+      showToast('Template Multi-BUMN (6 Fitur, Titik Koma) diunduh.', 'success');
     }
 
     function renderAuditTable() {
@@ -2227,12 +3073,29 @@
     }
     function exportScoredCSV() {
       const { ds, rows } = computeActiveViewData();
-      const header = 'timestamp,unit,feature_1,feature_2,feature_3,score_autoencoder,score_lstm,score_transformer,fused_risk_score,severity,actual_anomaly,rule_flag,triage_status';
-      const body = rows.map((r) => `${r.timestamp},"${r.unit}",${r.erp_cost_idr},${r.it_log_events},${r.sensor_metric},${r.score_autoencoder},${r.score_lstm},${r.score_transformer},${r.fused_risk_score},${r.severity},${r.actual_anomaly},${r.rule_flag},${getIncidentTriage(r.id).status}`);
+      const featCols = ds.featureMeta.map((fm) => fm.key);
+      const safeCsvCell = (v) => {
+        const s = String(v ?? '');
+        return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const header = ['timestamp', 'unit', ...featCols, 'score_autoencoder', 'score_lstm', 'score_transformer', 'fused_risk_score', 'severity', 'actual_anomaly', 'rule_flag', 'triage_status'].map(safeCsvCell).join(',');
+      const body = rows.map((r) => [
+        r.timestamp,
+        r.unit,
+        ...featCols.map((k) => getRowFeatureValue(r, k)),
+        r.score_autoencoder,
+        r.score_lstm,
+        r.score_transformer,
+        r.fused_risk_score,
+        r.severity,
+        r.actual_anomaly,
+        r.rule_flag,
+        getIncidentTriage(r.id).status,
+      ].map(safeCsvCell).join(','));
       const fname = `artivigil_${ds.key.toLowerCase()}_scored.csv`;
       triggerDownload(fname, [header, ...body].join('\n'), 'text/csv;charset=utf-8;');
-      addAudit('Ekspor CSV', `Mengekspor ${rows.length} baris (${fname})`);
-      showToast(`Berkas ${fname} berhasil diunduh.`, 'success');
+      addAudit('Ekspor CSV', `Mengekspor ${rows.length} baris (${featCols.length} fitur) ke ${fname}`);
+      showToast(`Berkas ${fname} (${featCols.length} fitur) berhasil diunduh.`, 'success');
     }
     function exportSummaryJSON() {
       const { ds, evalTable, severityDist } = computeActiveViewData();
