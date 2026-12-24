@@ -739,51 +739,51 @@
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="text-xs font-semibold text-slate-500">Recall (ADR)</span>
-                  <span id="kpi-recall-badge" class="text-[11px] font-bold text-violetBrand-600">3,4x Rule</span>
+                  <span class="text-xs font-semibold text-slate-500">Anomali Tertangkap (Recall)</span>
+                  <span id="kpi-recall-badge" class="text-[11px] font-bold text-violetBrand-600 shrink-0">3,4x</span>
                 </div>
                 <div id="kpi-recall-val" class="font-display text-2xl font-extrabold text-ink">100,00%</div>
-                <p id="kpi-recall-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">vs 29,41% Rule-Based</p>
+                <p id="kpi-recall-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">vs 29,41% cara manual</p>
               </div>
 
               <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="text-xs font-semibold text-slate-500">F1-Score AI</span>
-                  <span id="kpi-f1-badge" class="text-[11px] font-bold text-violetBrand-600">+53,2%</span>
+                  <span class="text-xs font-semibold text-slate-500">Akurasi Gabungan (F1)</span>
+                  <span id="kpi-f1-badge" class="text-[11px] font-bold text-violetBrand-600 shrink-0">+53,2%</span>
                 </div>
                 <div id="kpi-f1-val" class="font-display text-2xl font-extrabold text-ink">61,26%</div>
-                <p id="kpi-f1-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">Precision 44,16% · FPR 6,37%</p>
+                <p id="kpi-f1-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">Ketepatan 44,16% • Alarm palsu 6,37%</p>
               </div>
 
               <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="text-xs font-semibold text-slate-500">Peringatan Aktif</span>
-                  <span class="text-[11px] font-bold text-rose-600">Critical</span>
+                  <span class="text-[11px] font-bold text-rose-600 shrink-0">Kritis</span>
                 </div>
                 <div class="flex items-baseline gap-2">
                   <span id="kpi-critical-val" class="font-display text-2xl font-extrabold text-rose-600">75</span>
                   <span class="text-xs text-slate-300">/</span>
                   <span id="kpi-medium-val" class="font-display text-base font-bold text-slate-600">6</span>
-                  <span class="text-[11px] text-slate-400 font-medium">Med</span>
+                  <span class="text-[11px] text-slate-400 font-medium">Waspada</span>
                 </div>
-                <p id="kpi-alerts-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">628 titik normal (Low)</p>
+                <p id="kpi-alerts-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">628 kondisi normal</p>
               </div>
 
               <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                  <span id="kpi-risk-label" class="text-xs font-semibold text-slate-500">Potensi Risiko</span>
-                  <span class="text-[11px] font-semibold text-slate-400">Mitigasi</span>
+                  <span id="kpi-risk-label" class="text-xs font-semibold text-slate-500">Nilai Risiko Terdeteksi</span>
+                  <span class="text-[11px] font-semibold text-slate-400 shrink-0">Mitigasi</span>
                 </div>
                 <div id="kpi-risk-val" class="font-display text-2xl font-extrabold text-ink">Rp 4,82 M</div>
-                <p id="kpi-risk-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">Deviasi biaya terhindarkan</p>
+                <p id="kpi-risk-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">Potensi kerugian yang bisa dicegah</p>
               </div>
             </div>
 
             <!-- Cross-Source Signals -->
             <div>
               <div class="flex items-center justify-between mb-3">
-                <h3 class="font-display font-bold text-ink text-[15px]">Sinyal Lintas Sumber (Cross-Source)</h3>
-                <span class="text-xs font-semibold text-violetBrand-600">Timestamp-Aligned</span>
+                <h3 class="font-display font-bold text-ink text-[15px]">Pantauan Data Lintas Sumber</h3>
+                <span class="text-xs font-semibold text-violetBrand-600">Tersinkron Otomatis</span>
               </div>
               <div id="cross-source-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
             </div>
@@ -792,8 +792,8 @@
             <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card print-break">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div>
-                  <h3 class="font-display font-bold text-ink text-[15px]">Lini Masa Risk Severity Score (0–100)</h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Skor fusi paralel Autoencoder, LSTM &amp; Transformer terhadap ambang batas</p>
+                  <h3 class="font-display font-bold text-ink text-[15px]">Grafik Skor Risiko (0 sampai 100)</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Skor gabungan Autoencoder, LSTM, dan Transformer dibandingkan dengan batas peringatan</p>
                 </div>
                 <div class="inline-flex rounded-full bg-[#F5F6FB] p-1 text-xs font-medium self-start">
                   <button type="button" onclick="setTimelineWindow('all')" data-win="all" class="win-btn px-3 py-1 rounded-full transition">Semua</button>
@@ -804,7 +804,7 @@
 
               <div class="flex flex-wrap items-center gap-2 mb-4 text-xs">
                 <button type="button" onclick="toggleSeries('fused')" id="toggle-fused" class="px-3 py-1 rounded-full border font-semibold transition flex items-center gap-1.5 bg-violetBrand-50 border-violetBrand-200 text-violetBrand-700">
-                  <span class="w-2 h-2 rounded-full bg-violetBrand-600"></span> Fused Score
+                  <span class="w-2 h-2 rounded-full bg-violetBrand-600"></span> Skor Gabungan
                 </button>
                 <button type="button" onclick="toggleSeries('ae')" id="toggle-ae" class="px-3 py-1 rounded-full border font-medium transition flex items-center gap-1.5 bg-white border-[#ECEEF6] text-slate-500">
                   <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Autoencoder
@@ -816,8 +816,8 @@
                   <span class="w-2 h-2 rounded-full bg-sky-500"></span> Transformer
                 </button>
                 <span class="ml-auto hidden sm:inline-flex items-center gap-3 text-[11px] text-slate-400">
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-amber-500 inline-block"></span> Threshold</span>
-                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> Anomali Aktual</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-amber-500 inline-block"></span> Batas Peringatan</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> Anomali Asli</span>
                 </span>
               </div>
 
@@ -829,7 +829,7 @@
             <!-- Priority Incidents -->
             <div>
               <div class="flex items-center justify-between mb-3">
-                <h3 class="font-display font-bold text-ink text-[15px]">Insiden Prioritas Hari Ini</h3>
+                <h3 class="font-display font-bold text-ink text-[15px]">Peringatan Prioritas</h3>
                 <button type="button" onclick="switchTab('triage')" class="text-xs font-semibold text-violetBrand-600 hover:underline">Lihat Semua &rarr;</button>
               </div>
               <div id="overview-priority-list" class="space-y-3"></div>
@@ -854,10 +854,10 @@
             <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card print-break">
               <div class="flex items-center justify-between mb-3">
                 <div>
-                  <h3 class="font-display font-bold text-ink text-sm">Distribusi Severity</h3>
-                  <p class="text-[11px] text-slate-400">Klasifikasi Fused Risk Score</p>
+                  <h3 class="font-display font-bold text-ink text-sm">Sebaran Tingkat Risiko</h3>
+                  <p class="text-[11px] text-slate-400">Pembagian status dari skor AI</p>
                 </div>
-                <span class="text-[11px] font-bold text-violetBrand-600">Live</span>
+                <span class="text-[11px] font-bold text-violetBrand-600">Aktif</span>
               </div>
               <div class="relative h-[180px] w-full my-2 flex items-center justify-center">
                 <canvas id="severityChart"></canvas>
@@ -868,8 +868,8 @@
             <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card print-break">
               <div class="flex items-center justify-between mb-4">
                 <div>
-                  <h3 class="font-display font-bold text-ink text-sm">Linimasa Deteksi &amp; SPI</h3>
-                  <p class="text-[11px] text-slate-400">Kronologi anomali terbaru</p>
+                  <h3 class="font-display font-bold text-ink text-sm">Temuan Terbaru</h3>
+                  <p class="text-[11px] text-slate-400">Peringatan risiko tinggi terakhir</p>
                 </div>
                 <button type="button" onclick="switchTab('triage')" aria-label="Buka semua peringatan" class="w-7 h-7 rounded-full hero-gradient text-white flex items-center justify-center shadow-sm hover:opacity-90 transition text-sm font-bold">+</button>
               </div>
@@ -885,23 +885,23 @@
         <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card space-y-4">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h2 class="font-display font-bold text-ink text-base">Antrean Peringatan &amp; Triage Insiden</h2>
-              <p class="text-xs text-slate-500">Prioritaskan investigasi berdasarkan Fused Risk Score dan korelasi lintas sumber</p>
+              <h2 class="font-display font-bold text-ink text-base">Daftar Peringatan &amp; Tindak Lanjut</h2>
+              <p class="text-xs text-slate-500">Urutkan pemeriksaan mulai dari skor risiko tertinggi</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="triage-search" oninput="renderTriageTable()" type="search" placeholder="Cari waktu atau sinyal..." class="text-xs px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] focus:bg-white focus:outline-none focus:border-violetBrand-500 w-48 sm:w-56" />
-              <select id="triage-severity-filter" onchange="renderTriageTable()" aria-label="Filter Severity" class="text-xs px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] focus:outline-none focus:border-violetBrand-500">
-                <option value="ALL">Severity: Semua</option>
-                <option value="Critical" selected>Critical</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
+              <input id="triage-search" oninput="renderTriageTable()" type="search" placeholder="Cari waktu atau penyebab..." class="text-xs px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] focus:bg-white focus:outline-none focus:border-violetBrand-500 w-48 sm:w-56" />
+              <select id="triage-severity-filter" onchange="renderTriageTable()" aria-label="Filter Tingkat Risiko" class="text-xs px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] focus:outline-none focus:border-violetBrand-500">
+                <option value="ALL">Risiko: Semua</option>
+                <option value="Critical" selected>Kritis</option>
+                <option value="Medium">Waspada</option>
+                <option value="Low">Normal</option>
               </select>
               <select id="triage-status-filter" onchange="renderTriageTable()" aria-label="Filter Status" class="text-xs px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] focus:outline-none focus:border-violetBrand-500">
                 <option value="ALL">Status: Semua</option>
-                <option value="Open">Open</option>
-                <option value="Investigating">Investigating</option>
-                <option value="Resolved">Resolved</option>
-                <option value="False Positive">False Positive</option>
+                <option value="Open">Perlu Dicek</option>
+                <option value="Investigating">Sedang Dicek</option>
+                <option value="Resolved">Selesai</option>
+                <option value="False Positive">Alarm Palsu</option>
               </select>
             </div>
           </div>
@@ -910,22 +910,22 @@
             <table class="w-full text-left text-xs sm:text-[13px]">
               <thead>
                 <tr class="bg-[#F8F8FD] text-slate-500 border-b border-[#ECEEF6] text-[11px] uppercase tracking-wider">
-                  <th scope="col" class="py-3.5 px-4 font-semibold">Timestamp</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold">Unit / Entitas</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold">Fused Score</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold">Severity</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold">Ringkasan Sinyal</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold">Rule-Based</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Waktu</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Unit Operasional</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Skor Risiko</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Tingkat Risiko</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Dugaan Penyebab</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Sistem Lama</th>
                   <th scope="col" class="py-3.5 px-4 font-semibold">Status</th>
-                  <th scope="col" class="py-3.5 px-4 font-semibold text-right">Aksi</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold text-right">Tindakan</th>
                 </tr>
               </thead>
               <tbody id="triage-table-body" class="divide-y divide-[#F1F2F9] bg-white"></tbody>
             </table>
           </div>
           <div class="flex items-center justify-between text-xs text-slate-400">
-            <span id="triage-count-info">Menampilkan 0 insiden</span>
-            <span>Maksimal 60 baris teratas berdasarkan skor tertinggi</span>
+            <span id="triage-count-info">Menampilkan 0 peringatan</span>
+            <span>Menampilkan 60 temuan dengan skor risiko tertinggi</span>
           </div>
         </div>
       </section>
@@ -936,10 +936,10 @@
           <div class="xl:col-span-2 bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
-                <h2 class="font-display font-bold text-ink text-base">ARTIVIGIL Ensemble vs Baseline Rule-Based</h2>
-                <p class="text-xs text-slate-500">Perbandingan Precision, Recall (ADR), dan F1-Score hasil pengujian PyTorch</p>
+                <h2 class="font-display font-bold text-ink text-base">Perbandingan ARTIVIGIL vs Sistem Lama (Rule-Based)</h2>
+                <p class="text-xs text-slate-500">Mengukur ketepatan alarm (Precision), daya tangkap anomali (Recall), dan skor gabungan (F1-Score)</p>
               </div>
-              <span id="modellab-mode-badge" class="text-xs font-semibold text-violetBrand-600 self-start">Kalibrasi Default Colab</span>
+              <span id="modellab-mode-badge" class="text-xs font-semibold text-violetBrand-600 self-start">Pengaturan Bawaan</span>
             </div>
             <div class="relative h-[300px] w-full">
               <canvas id="comparisonChart"></canvas>
@@ -949,15 +949,15 @@
           <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-1">
-                <h2 class="font-display font-bold text-ink text-base">Simulator Kalibrasi</h2>
+                <h2 class="font-display font-bold text-ink text-base">Atur Kepekaan AI</h2>
                 <span id="calib-lock-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">Hanya Direktur</span>
               </div>
-              <p class="text-xs text-slate-500 mb-5">Uji skenario What-If pada threshold dan bobot paralel secara real-time.</p>
+              <p class="text-xs text-slate-500 mb-5">Geser batas peringatan dan bobot model untuk melihat dampaknya secara langsung.</p>
 
               <div class="space-y-4">
                 <div>
                   <div class="flex justify-between text-xs font-semibold mb-1.5">
-                    <span class="text-slate-600">Threshold Deteksi</span>
+                    <span class="text-slate-600">Batas Peringatan (Threshold)</span>
                     <span id="sim-threshold-val" class="text-violetBrand-700 font-bold">50</span>
                   </div>
                   <input id="sim-threshold" type="range" min="30" max="85" step="1" value="50" oninput="handleCalibrationChange()" class="w-full violet-slider cursor-pointer" />
@@ -965,7 +965,7 @@
 
                 <div>
                   <div class="flex justify-between text-xs font-semibold mb-1.5">
-                    <span class="text-slate-600">Bobot 3a. Autoencoder</span>
+                    <span class="text-slate-600">Bobot Autoencoder</span>
                     <span id="sim-ae-val" class="text-violetBrand-700 font-bold">35%</span>
                   </div>
                   <input id="sim-ae" type="range" min="0" max="100" step="5" value="35" oninput="handleCalibrationChange()" class="w-full violet-slider cursor-pointer" />
@@ -973,7 +973,7 @@
 
                 <div>
                   <div class="flex justify-between text-xs font-semibold mb-1.5">
-                    <span class="text-slate-600">Bobot 3b. LSTM</span>
+                    <span class="text-slate-600">Bobot LSTM</span>
                     <span id="sim-lstm-val" class="text-violetBrand-700 font-bold">30%</span>
                   </div>
                   <input id="sim-lstm" type="range" min="0" max="100" step="5" value="30" oninput="handleCalibrationChange()" class="w-full violet-slider cursor-pointer" />
@@ -981,7 +981,7 @@
 
                 <div>
                   <div class="flex justify-between text-xs font-semibold mb-1.5">
-                    <span class="text-slate-600">Bobot 3c. Transformer</span>
+                    <span class="text-slate-600">Bobot Transformer</span>
                     <span id="sim-tf-val" class="text-violetBrand-700 font-bold">35%</span>
                   </div>
                   <input id="sim-tf" type="range" min="0" max="100" step="5" value="35" oninput="handleCalibrationChange()" class="w-full violet-slider cursor-pointer" />
@@ -990,9 +990,9 @@
             </div>
 
             <div class="pt-4 mt-5 border-t border-[#ECEEF6] flex items-center justify-between gap-2">
-              <span class="text-[11px] text-slate-400">Otomatis ternormalisasi 100%</span>
+              <span class="text-[11px] text-slate-400">Total bobot otomatis disesuaikan ke 100%</span>
               <button type="button" id="btn-reset-calib" onclick="resetCalibration()" class="px-3.5 py-1.5 rounded-full bg-violetBrand-50 hover:bg-violetBrand-100 text-xs font-semibold text-violetBrand-700 transition">
-                Reset Default
+                Reset Bawaan
               </button>
             </div>
           </div>
@@ -1004,13 +1004,13 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <div class="flex flex-wrap items-center gap-2.5">
-                <h2 class="font-display font-bold text-ink text-base">Ringkasan Saran dari AI (Financial Risk &amp; Model Advisory)</h2>
+                <h2 class="font-display font-bold text-ink text-base">Ringkasan &amp; Saran dari AI</h2>
                 <span id="ai-adv-status" class="inline-flex items-center gap-1.5 text-xs font-bold text-violetBrand-600">
                   <span id="ai-adv-status-dot" class="w-2 h-2 rounded-full bg-violetBrand-600"></span>
-                  <span id="ai-adv-status-text">Optimal untuk Early Warning</span>
+                  <span id="ai-adv-status-text">Siap Dipakai (Seimbang)</span>
                 </span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">Interpretasi otomatis metrik ensemble menjadi rekomendasi mitigasi risiko keuangan &amp; kalibrasi BUMN</p>
+              <p class="text-xs text-slate-500 mt-0.5">Penjelasan singkat hasil pengujian AI dan langkah yang disarankan untuk tim risiko.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
               <button type="button" onclick="copyAiAdvisory()" class="px-4 py-2 rounded-full border border-[#ECEEF6] bg-[#F8F8FD] hover:border-violetBrand-300 text-xs font-semibold text-ink transition">
@@ -1024,48 +1024,48 @@
 
           <!-- 2. Executive Financial & Detection Summary -->
           <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-violetBrand-600 mb-1">Ringkasan Eksekutif Kinerja Keuangan &amp; Deteksi</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-violetBrand-600 mb-1">Ringkasan Utama</div>
             <p id="ai-adv-summary" class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">-</p>
           </div>
 
           <!-- 3. Three Structured Advisory Cards -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <!-- Card A: Financial Risk & SPI Audit -->
+            <!-- Card A -->
             <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-white space-y-2.5">
-              <div class="text-xs font-bold text-ink">Mitigasi Risiko Keuangan &amp; Audit SPI</div>
+              <div class="text-xs font-bold text-ink">Tindakan untuk Tim Keuangan &amp; Audit</div>
               <ul id="ai-adv-financial" class="space-y-2 text-xs text-slate-600 leading-relaxed list-disc pl-4"></ul>
             </div>
 
-            <!-- Card B: Architecture & Calibration Optimization -->
+            <!-- Card B -->
             <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-white flex flex-col justify-between gap-3">
               <div class="space-y-2.5">
-                <div class="text-xs font-bold text-ink">Optimasi Arsitektur &amp; Kalibrasi AI</div>
+                <div class="text-xs font-bold text-ink">Penyetelan Model AI</div>
                 <ul id="ai-adv-calibration" class="space-y-2 text-xs text-slate-600 leading-relaxed list-disc pl-4"></ul>
               </div>
               <div class="pt-2.5 border-t border-[#F1F2F9]">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Rekomendasi Parameter AI</div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Rekomendasi Pengaturan</div>
                 <div id="ai-adv-calib-target" class="font-mono text-xs font-bold text-violetBrand-700 mt-0.5">-</div>
               </div>
             </div>
 
-            <!-- Card C: Governance & Executive Follow-up -->
+            <!-- Card C -->
             <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-white space-y-2.5">
-              <div class="text-xs font-bold text-ink">Tata Kelola &amp; Tindak Lanjut Eksekutif</div>
+              <div class="text-xs font-bold text-ink">Prioritas Kerja Tim</div>
               <ul id="ai-adv-governance" class="space-y-2 text-xs text-slate-600 leading-relaxed list-disc pl-4"></ul>
             </div>
           </div>
 
           <!-- 4. Model Transparency Footer -->
           <div class="pt-3 border-t border-[#F1F2F9] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-400">
-            <span id="ai-adv-footer-left">Sumber evaluasi: Kalibrasi Default Colab • 709 titik uji</span>
-            <span>Saran dihasilkan secara real-time dari analisis metrik kuantitatif ensemble (AE · LSTM · Transformer).</span>
+            <span id="ai-adv-footer-left">Sumber pengujian: Pengaturan Bawaan • 709 data</span>
+            <span>Saran diperbarui otomatis mengikuti hasil perhitungan gabungan Autoencoder, LSTM, dan Transformer.</span>
           </div>
         </div>
 
         <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break">
           <div class="mb-4">
             <h2 class="font-display font-bold text-ink text-base">Tabel Evaluasi Lengkap 5 Model</h2>
-            <p class="text-xs text-slate-500">Metrik Precision, Recall (ADR), F1-Score, False Positive Rate (FPR), serta TP, FP, FN</p>
+            <p class="text-xs text-slate-500">Precision = ketepatan alarm · Recall = persentase anomali tertangkap · FPR = tingkat alarm palsu · TP = tepat · FP = alarm palsu · FN = terlewat</p>
           </div>
           <div tabindex="0" role="region" aria-label="Tabel Evaluasi Model" class="table-wrapper border border-[#ECEEF6] rounded-2xl">
             <table class="w-full text-left text-xs sm:text-[13px]">
@@ -1124,8 +1124,8 @@
         <div class="bg-white rounded-3xl border border-[#ECEEF6] p-4 sm:p-5 shadow-card">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-              <h2 class="font-display font-bold text-ink text-base">Multi-BUMN Data Normalization &amp; Pre-processing Pipeline</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Normalisasi skema dinamis (N fitur) untuk berbagai format CSV operasional &amp; keuangan BUMN</p>
+              <h2 class="font-display font-bold text-ink text-base">Unggah &amp; Olah Data CSV Multi-BUMN</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Unggah data CSV, sesuaikan kolom, dan lihat hasil deteksi AI secara langsung</p>
             </div>
             <button type="button" id="csv-reset-pipeline-btn" onclick="resetCsvPipeline()" class="hidden text-xs font-semibold text-slate-500 hover:text-violetBrand-600 self-start sm:self-center transition">
               Mulai Ulang Pipeline
@@ -1399,28 +1399,28 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card flex flex-col justify-between gap-4">
             <div>
-              <h3 class="font-display font-bold text-ink text-sm">Ekspor Data Skoring (CSV)</h3>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Unduh seluruh baris deret waktu beserta skor AE, LSTM, Transformer, dan status triage SPI.</p>
+              <h3 class="font-display font-bold text-ink text-sm">Unduh Hasil Penilaian (CSV)</h3>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Simpan seluruh data waktu, skor AI, dan status pengecekan tim dalam format tabel CSV.</p>
             </div>
             <button type="button" onclick="exportScoredCSV()" class="w-full py-2.5 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white text-xs font-bold transition">
-              Unduh CSV Terkalibrasi
+              Unduh CSV
             </button>
           </div>
 
           <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card flex flex-col justify-between gap-4">
             <div>
               <h3 class="font-display font-bold text-ink text-sm">Ringkasan Evaluasi (JSON)</h3>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Format terstruktur untuk integrasi API pelaporan tata kelola TI &amp; manajemen risiko BUMN.</p>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Unduh data ringkasan akurasi dan saran AI untuk kebutuhan integrasi sistem BUMN.</p>
             </div>
             <button type="button" onclick="exportSummaryJSON()" class="w-full py-2.5 rounded-full bg-violetBrand-50 hover:bg-violetBrand-100 text-violetBrand-700 text-xs font-bold transition">
-              Unduh Summary JSON
+              Unduh JSON
             </button>
           </div>
 
           <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card flex flex-col justify-between gap-4">
             <div>
               <h3 class="font-display font-bold text-ink text-sm">Cetak Laporan Eksekutif</h3>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Siap cetak atau simpan PDF sebagai bukti pendukung pemeriksaan SPI &amp; audit eksternal BPK RI.</p>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Cetak atau simpan PDF sebagai bahan rapat direksi dan bukti pemeriksaan SPI / BPK RI.</p>
             </div>
             <button type="button" onclick="printExecutiveReport()" class="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-ink text-xs font-bold transition">
               Cetak / Simpan PDF
@@ -1431,8 +1431,8 @@
         <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="font-display font-bold text-ink text-base">Jejak Audit Aktivitas (Audit Trail)</h2>
-              <p class="text-xs text-slate-500">Rekam jejak otomatis seluruh tindakan triage, kalibrasi, dan ekspor sesuai Permen BUMN PER-2/MBU/03/2023</p>
+              <h2 class="font-display font-bold text-ink text-base">Catatan Aktivitas Tim (Log Audit)</h2>
+              <p class="text-xs text-slate-500">Semua pemeriksaan peringatan, penyetelan AI, dan unduhan tercatat otomatis sesuai Permen BUMN PER-2/MBU/03/2023</p>
             </div>
             <button type="button" onclick="resetDemoData()" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition self-start">
               Reset Data Demo
@@ -1458,10 +1458,10 @@
       <section id="view-plans" class="tab-view hidden space-y-6">
         <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 sm:p-8 shadow-card">
           <div class="max-w-2xl mb-8">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-violetBrand-600">Model Bisnis B2B / B2G BUMN</span>
-            <h2 class="font-display font-extrabold text-ink text-xl sm:text-2xl mt-1.5">Skema Adopsi &amp; Lisensi ARTIVIGIL</h2>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-violetBrand-600">Skema Kerja Sama BUMN</span>
+            <h2 class="font-display font-extrabold text-ink text-xl sm:text-2xl mt-1.5">Tahapan Penerapan &amp; Lisensi ARTIVIGIL</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-              Dirancang selaras dengan siklus anggaran RKAP tahunan BUMN, kedaulatan data on-premise/private cloud, serta kepatuhan UU No. 1/2025 dan Permen BUMN PER-2/MBU/03/2023.
+              Disesuaikan dengan jadwal anggaran tahunan BUMN (RKAP), dapat dipasang di server internal perusahaan, serta mematuhi UU No. 1/2025 dan Permen BUMN PER-2/MBU/03/2023.
             </p>
           </div>
 
@@ -1611,7 +1611,7 @@
     <div class="flex-1 overflow-y-auto p-6 space-y-5 text-sm">
       <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6] space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500">ARTIVIGIL Fused Risk Score</span>
+          <span class="text-xs font-semibold text-slate-500">Skor Risiko Gabungan AI</span>
           <span id="drawer-fused-score" class="font-display text-2xl font-extrabold text-rose-600">98,40</span>
         </div>
         <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#ECEEF6] text-center">
@@ -1631,30 +1631,30 @@
       </div>
 
       <div>
-        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Perbandingan Sinyal vs Baseline Normal</h4>
+        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Perbandingan Angka Saat Kejadian vs Normal</h4>
         <div id="drawer-features" class="space-y-2 text-xs"></div>
       </div>
 
       <div class="p-4 rounded-2xl bg-violetBrand-50 border border-violetBrand-200">
-        <div class="text-xs font-bold text-violetBrand-800 mb-1">Rekomendasi Mitigasi &amp; Root-Cause</div>
+        <div class="text-xs font-bold text-violetBrand-800 mb-1">Saran Tindak Lanjut</div>
         <p id="drawer-recommendation" class="text-xs text-violetBrand-900/80 leading-relaxed">-</p>
       </div>
 
       <div class="space-y-3 pt-3 border-t border-[#ECEEF6]">
         <div class="flex items-center justify-between">
-          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aksi Triage &amp; Catatan SPI</h4>
-          <span id="drawer-status-pill" class="text-xs font-semibold text-violetBrand-600">Open</span>
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pembaruan Status &amp; Catatan Audit</h4>
+          <span id="drawer-status-pill" class="text-xs font-semibold text-violetBrand-600">Perlu Dicek</span>
         </div>
 
         <div id="drawer-readonly-notice" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl p-3">
-          Mode <strong>Komisaris / Executive Viewer</strong> bersifat read-only. Ubah peran ke Analis atau Direktur untuk melakukan triage.
+          Mode <strong>Komisaris</strong> hanya dapat melihat data. Ganti peran ke Analis atau Direktur untuk mengubah status.
         </div>
 
         <div id="drawer-action-controls" class="space-y-3">
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="updateIncidentStatus('Investigating')" class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">Investigasi</button>
+            <button type="button" onclick="updateIncidentStatus('Investigating')" class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">Sedang Dicek</button>
             <button type="button" onclick="updateIncidentStatus('Resolved')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">Selesai</button>
-            <button type="button" onclick="updateIncidentStatus('False Positive')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition">False Pos.</button>
+            <button type="button" onclick="updateIncidentStatus('False Positive')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition">Alarm Palsu</button>
           </div>
           <div>
             <textarea id="drawer-note-input" rows="2" placeholder="Tambahkan catatan investigasi untuk Audit Log..." class="w-full text-xs p-3 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500"></textarea>
@@ -1776,9 +1776,9 @@
         if (isAnom) {
           torque += 22 + rand() * 10; toolWear = 205 + Math.round(rand() * 35);
           ae = 62 + rand() * 32; lstm = 55 + rand() * 30; tf = 78 + rand() * 22;
-          ruleFlag = rand() < 0.35 ? 1 : 0; rootCause = 'Overstrain Torque & Tool Wear Kritis (UCI AI4I)';
+          ruleFlag = rand() < 0.35 ? 1 : 0; rootCause = 'Beban torsi berlebih & keausan alat tinggi (mesin)';
         } else if (rand() < 0.05) {
-          ae = 45 + rand() * 20; lstm = 40 + rand() * 18; tf = 58 + rand() * 25; rootCause = 'Drift Suhu Proses Ringan';
+          ae = 45 + rand() * 20; lstm = 40 + rand() * 18; tf = 58 + rand() * 25; rootCause = 'Perubahan ringan pada suhu mesin';
         }
 
         const fused = Math.min(100, Math.max(0, 0.55 * ae + 0.20 * lstm + 0.25 * tf));
@@ -1796,15 +1796,15 @@
 
     const BUILTIN_DATASETS = {
       PLN_SIMULASI: {
-        key: 'PLN_SIMULASI', name: 'PT PLN (Persero) — PLTU Paiton', badge: 'Terkalibrasi Colab',
-        meta: '709 titik uji deret waktu • 34 anomali aktual • 3 missing values dibersihkan • Klaster Energi & Migas',
+        key: 'PLN_SIMULASI', name: 'PT PLN (Persero) — PLTU Paiton', badge: 'Pengaturan Bawaan',
+        meta: '709 data per jam • 34 anomali aktual • 3 model AI aktif memantau biaya, log IT, dan sensor.',
         license: 'Synthetic Calibrated (Original)', totalRows: 709, missingCleaned: 3,
-        riskLabel: 'Potensi Risiko', riskValue: 'Rp 4,82 M', riskSub: 'Deviasi biaya ERP & downtime terhindarkan',
+        riskLabel: 'Nilai Risiko Terdeteksi', riskValue: 'Rp 4,82 M', riskSub: 'Potensi kerugian biaya & gangguan yang bisa dicegah',
         defaultWeights: { ae: 35, lstm: 30, tf: 35, threshold: 50 }, severityDist: { Low: 628, Medium: 6, Critical: 75 },
         featureMeta: [
-          { key: 'erp_cost_idr', tag: 'SAP / ERP', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Biaya Operasional ERP', unit: 'Rp/jam', baseline: 'Rp 185–208 Jt', format: 'rp', progress: 84 },
-          { key: 'it_log_events', tag: 'IT LOG', tagColor: 'text-violetBrand-600 bg-violetBrand-50', label: 'IT System Log Events', unit: 'event/jam', baseline: '1–5 event/jam', format: 'int', progress: 72 },
-          { key: 'sensor_metric', tag: 'SCADA / IOT', tagColor: 'text-sky-600 bg-sky-50', label: 'Efisiensi Sensor Turbin', unit: '%', baseline: '85,5–88,0%', format: 'pct', progress: 91 },
+          { key: 'erp_cost_idr', tag: 'KEUANGAN / ERP', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Biaya Operasional ERP', unit: 'Rp/jam', baseline: 'Rp 185–208 Jt', format: 'rp', progress: 84 },
+          { key: 'it_log_events', tag: 'LOG SISTEM IT', tagColor: 'text-violetBrand-600 bg-violetBrand-50', label: 'Kejadian Log Sistem IT', unit: 'kejadian/jam', baseline: '1–5 kejadian/jam', format: 'int', progress: 72 },
+          { key: 'sensor_metric', tag: 'SENSOR TURBIN', tagColor: 'text-sky-600 bg-sky-50', label: 'Efisiensi Sensor Turbin', unit: '%', baseline: '85,5–88,0%', format: 'pct', progress: 91 },
         ],
         evalTable: [
           { Model: 'Baseline: Rule-Based Statis', Precision: 0.6250, Recall: 0.2941, F1: 0.4000, FPR: 0.0089, TP: 10, FP: 6, FN: 24 },
@@ -1816,15 +1816,15 @@
         rows: generateSimulatedSeries('PLN_SIMULASI'),
       },
       PERTAMINA_SIMULASI: {
-        key: 'PERTAMINA_SIMULASI', name: 'PT Pertamina (Persero) — Region JBB', badge: 'Terkalibrasi Colab',
-        meta: '709 titik uji deret waktu • 34 anomali aktual • 3 missing values dibersihkan • Subholding Patra Niaga',
+        key: 'PERTAMINA_SIMULASI', name: 'PT Pertamina (Persero) — Region JBB', badge: 'Pengaturan Bawaan',
+        meta: '709 data per jam • 34 anomali aktual • 3 model AI aktif memantau biaya distribusi, log IT, dan tekanan pipa.',
         license: 'Synthetic Calibrated (Original)', totalRows: 709, missingCleaned: 3,
-        riskLabel: 'Potensi Risiko', riskValue: 'Rp 3,15 M', riskSub: 'Deviasi distribusi ERP & anomali pipa JBB',
+        riskLabel: 'Nilai Risiko Terdeteksi', riskValue: 'Rp 3,15 M', riskSub: 'Potensi deviasi distribusi & gangguan pipa yang dicegah',
         defaultWeights: { ae: 35, lstm: 30, tf: 35, threshold: 50 }, severityDist: { Low: 629, Medium: 8, Critical: 72 },
         featureMeta: [
-          { key: 'erp_cost_idr', tag: 'SAP / ERP', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Biaya Distribusi ERP', unit: 'Rp/jam', baseline: 'Rp 94–106 Jt', format: 'rp', progress: 79 },
-          { key: 'it_log_events', tag: 'IT LOG', tagColor: 'text-violetBrand-600 bg-violetBrand-50', label: 'IT System Log Events', unit: 'event/jam', baseline: '2–5 event/jam', format: 'int', progress: 68 },
-          { key: 'sensor_metric', tag: 'PIPELINE', tagColor: 'text-sky-600 bg-sky-50', label: 'Sensor Tekanan Pipa', unit: '%', baseline: '99,0–99,8%', format: 'pct', progress: 94 },
+          { key: 'erp_cost_idr', tag: 'KEUANGAN / ERP', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Biaya Distribusi ERP', unit: 'Rp/jam', baseline: 'Rp 94–106 Jt', format: 'rp', progress: 79 },
+          { key: 'it_log_events', tag: 'LOG SISTEM IT', tagColor: 'text-violetBrand-600 bg-violetBrand-50', label: 'Kejadian Log Sistem IT', unit: 'kejadian/jam', baseline: '2–5 kejadian/jam', format: 'int', progress: 68 },
+          { key: 'sensor_metric', tag: 'SENSOR PIPA', tagColor: 'text-sky-600 bg-sky-50', label: 'Sensor Tekanan Pipa', unit: '%', baseline: '99,0–99,8%', format: 'pct', progress: 94 },
         ],
         evalTable: [
           { Model: 'Baseline: Rule-Based Statis', Precision: 0.6250, Recall: 0.2941, F1: 0.4000, FPR: 0.0089, TP: 10, FP: 6, FN: 24 },
@@ -1836,10 +1836,10 @@
         rows: generateSimulatedSeries('PERTAMINA_SIMULASI'),
       },
       AI4I_2020_PUBLIC: {
-        key: 'AI4I_2020_PUBLIC', name: 'Benchmark Publik — UCI AI4I 2020', badge: 'UCI CC BY 4.0',
-        meta: '9.995 titik uji sensor industri • 339 anomali aktual • 0 missing values (jendela grafik 240 titik)',
+        key: 'AI4I_2020_PUBLIC', name: 'Benchmark Publik — UCI AI4I 2020', badge: 'Data Publik UCI',
+        meta: '9.995 data sensor mesin • 339 kerusakan aktual • Uji perbandingan pada data publik.',
         license: 'CC BY 4.0 (UCI ML Repository)', totalRows: 9995, missingCleaned: 0,
-        riskLabel: 'Kegagalan Terdeteksi', riskValue: '133 / 339', riskSub: '1,93x lebih tinggi dari Rule-Based (69)',
+        riskLabel: 'Kerusakan Terdeteksi', riskValue: '133 / 339', riskSub: '1,93x lebih banyak dibanding sistem lama (69 kasus)',
         defaultWeights: { ae: 55, lstm: 20, tf: 25, threshold: 50 }, severityDist: { Low: 9281, Medium: 247, Critical: 467 },
         featureMeta: [
           { key: 'erp_cost_idr', tag: 'THERMAL', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Air Temperature [K]', unit: 'K', baseline: '298–302 K', format: 'dec', progress: 88 },
@@ -2052,13 +2052,16 @@
       return { ds, rows, evalTable, severityDist };
     }
 
+    const SEV_LABELS = { Critical: 'Kritis', Medium: 'Waspada', Low: 'Normal' };
+    const STATUS_LABELS = { Open: 'Perlu Dicek', Investigating: 'Sedang Dicek', Resolved: 'Selesai', 'False Positive': 'Alarm Palsu' };
+
     const TAB_META = {
-      overview: { title: () => `Selamat datang kembali, ${(state.user && state.user.name) ? state.user.name : ROLE_GREETING[state.role]}!`, sub: 'Pantau deteksi dini anomali keuangan & operasional BUMN secara real-time' },
-      triage: { title: () => 'Peringatan & Investigasi', sub: 'Incident Triage, Root-Cause Tracing lintas sumber & catatan SPI' },
-      modellab: { title: () => 'Evaluasi AI & Kalibrasi', sub: 'Benchmark PyTorch Deep Learning Ensemble vs Baseline Rule-Based' },
-      csv: { title: () => 'Unggah & Skoring CSV', sub: 'Pipeline Pre-processing & Skoring Multi-Sumber langsung di peramban' },
-      audit: { title: () => 'Log Audit & Laporan SPI', sub: 'Jejak Audit RBAC & Ekspor Bukti Pendukung Pemeriksaan BPK RI' },
-      plans: { title: () => 'Skema Implementasi BUMN', sub: 'Paket Pilot PoC, Integrasi ERP & Annual License selaras siklus RKAP' },
+      overview: { title: () => `Selamat datang kembali, ${(state.user && state.user.name) ? state.user.name : ROLE_GREETING[state.role]}!`, sub: 'Pantau tanda awal penyimpangan keuangan dan operasional BUMN secara langsung.' },
+      triage: { title: () => 'Peringatan & Tindak Lanjut', sub: 'Daftar temuan anomali, dugaan penyebab, dan tindak lanjut tim audit.' },
+      modellab: { title: () => 'Evaluasi AI & Kalibrasi', sub: 'Perbandingan kinerja deteksi AI melawan aturan manual lama.' },
+      csv: { title: () => 'Unggah & Olah CSV', sub: 'Unggah data CSV, sesuaikan kolom, dan lihat hasil deteksi AI secara langsung.' },
+      audit: { title: () => 'Log Audit & Laporan SPI', sub: 'Catatan aktivitas tim dan unduhan laporan untuk pemeriksaan SPI / BPK RI.' },
+      plans: { title: () => 'Skema Penerapan BUMN', sub: 'Tahapan uji coba, integrasi sistem, dan lisensi tahunan sesuai anggaran RKAP.' },
     };
 
     function switchTab(tab) {
@@ -2147,24 +2150,24 @@
       const { ds, rows, evalTable, severityDist } = viewData;
       const rule = evalTable[0], artivigil = evalTable[evalTable.length - 1], w = getNormalizedWeights();
       document.getElementById('ov-entity-title').textContent = ds.name;
-      document.getElementById('ov-dataset-badge').textContent = state.calibration.isCustom ? 'Simulasi What-If' : ds.badge;
+      document.getElementById('ov-dataset-badge').textContent = state.calibration.isCustom ? 'Simulasi Kustom' : ds.badge;
       document.getElementById('ov-entity-meta').textContent = ds.meta;
       document.getElementById('ov-weights-pill').textContent = `AE ${Math.round(w.ae * 100)}% • LSTM ${Math.round(w.lstm * 100)}% • TF ${Math.round(w.tf * 100)}%`;
-      document.getElementById('ov-threshold-pill').textContent = `Threshold ${state.calibration.threshold}`;
+      document.getElementById('ov-threshold-pill').textContent = `Batas Peringatan ${state.calibration.threshold}`;
 
       const mult = rule.Recall > 0 ? (artivigil.Recall / rule.Recall) : 1;
       document.getElementById('kpi-recall-val').textContent = fmtPct(artivigil.Recall);
-      document.getElementById('kpi-recall-badge').textContent = `${fmtDec(mult, 1)}x Rule`;
-      document.getElementById('kpi-recall-sub').textContent = `vs ${fmtPct(rule.Recall)} Rule-Based`;
+      document.getElementById('kpi-recall-badge').textContent = `${fmtDec(mult, 1)}x`;
+      document.getElementById('kpi-recall-sub').textContent = `vs ${fmtPct(rule.Recall)} cara manual`;
 
       const f1Gain = rule.F1 > 0 ? ((artivigil.F1 - rule.F1) / rule.F1) * 100 : 0;
       document.getElementById('kpi-f1-val').textContent = fmtPct(artivigil.F1);
       document.getElementById('kpi-f1-badge').textContent = `${f1Gain >= 0 ? '+' : ''}${fmtDec(f1Gain, 1)}%`;
-      document.getElementById('kpi-f1-sub').textContent = `Prec ${fmtPct(artivigil.Precision)} • FPR ${fmtPct(artivigil.FPR)}`;
+      document.getElementById('kpi-f1-sub').textContent = `Ketepatan ${fmtPct(artivigil.Precision)} • Alarm palsu ${fmtPct(artivigil.FPR)}`;
 
       document.getElementById('kpi-critical-val').textContent = fmtInt(severityDist.Critical);
       document.getElementById('kpi-medium-val').textContent = fmtInt(severityDist.Medium);
-      document.getElementById('kpi-alerts-sub').textContent = `${fmtInt(severityDist.Low)} titik normal (Low)`;
+      document.getElementById('kpi-alerts-sub').textContent = `${fmtInt(severityDist.Low)} kondisi normal`;
       document.getElementById('kpi-risk-label').textContent = ds.riskLabel;
       document.getElementById('kpi-risk-val').textContent = ds.riskValue;
       document.getElementById('kpi-risk-sub').textContent = ds.riskSub;
@@ -2209,12 +2212,12 @@
                 <span class="text-[10px] text-slate-400 font-medium">${fm.unit}</span>
               </div>
               <div class="font-display font-bold text-ink text-xs sm:text-[13px] leading-snug truncate" title="${fm.label}">${fm.label}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5 truncate">Baseline: ${fm.baseline}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">Batas normal: ${fm.baseline}</div>
             </div>
             <div>
               <div class="flex items-center justify-between text-[11px] mb-1.5 gap-2">
-                <span class="text-slate-500 truncate">Avg: <strong class="text-ink">${formatFeatureValue(avg, fm.format)}</strong></span>
-                <span class="text-rose-600 font-bold whitespace-nowrap">Peak: ${formatFeatureValue(peak, fm.format)}</span>
+                <span class="text-slate-500 truncate">Rata-rata: <strong class="text-ink">${formatFeatureValue(avg, fm.format)}</strong></span>
+                <span class="text-rose-600 font-bold whitespace-nowrap">Tertinggi: ${formatFeatureValue(peak, fm.format)}</span>
               </div>
               <div class="w-full h-1.5 rounded-full bg-[#F1F0FA] overflow-hidden">
                 <div class="h-full rounded-full hero-gradient" style="width: ${fm.progress || 80}%"></div>
@@ -2244,7 +2247,7 @@
               </div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
-              <span class="hidden sm:inline-block text-[11px] font-semibold ${isDone ? 'text-emerald-600' : 'text-slate-500'}">${isDone ? 'Selesai' : tr.status}</span>
+              <span class="hidden sm:inline-block text-[11px] font-semibold ${isDone ? 'text-emerald-600' : 'text-slate-500'}">${STATUS_LABELS[tr.status] || tr.status}</span>
               <span class="w-6 h-6 rounded-lg border ${isDone ? 'bg-violetBrand-600 border-violetBrand-600 text-white' : 'border-slate-300 text-slate-400'} flex items-center justify-center text-xs font-bold">${isDone ? '✓' : '›'}</span>
             </div>
           </div>
@@ -2332,9 +2335,9 @@
         options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } },
       });
       const items = [
-        { name: 'Low (0–44,9)', val: dist.Low, color: 'bg-violetBrand-600' },
-        { name: 'Medium (45–69,9)', val: dist.Medium, color: 'bg-amber-500' },
-        { name: 'Critical (70–100)', val: dist.Critical, color: 'bg-rose-500' },
+        { name: 'Normal (0–44,9)', val: dist.Low, color: 'bg-violetBrand-600' },
+        { name: 'Waspada (45–69,9)', val: dist.Medium, color: 'bg-amber-500' },
+        { name: 'Kritis (70–100)', val: dist.Critical, color: 'bg-rose-500' },
       ];
       document.getElementById('severity-legend').innerHTML = items.map((it) => `
         <div class="flex items-center justify-between">
@@ -2360,27 +2363,27 @@
       });
       filtered.sort((a, b) => b.fused_risk_score - a.fused_risk_score);
       const displayRows = filtered.slice(0, 60);
-      document.getElementById('triage-count-info').textContent = `Menampilkan ${displayRows.length} dari ${fmtInt(filtered.length)} insiden`;
+      document.getElementById('triage-count-info').textContent = `Menampilkan ${displayRows.length} dari ${fmtInt(filtered.length)} peringatan`;
       const tbody = document.getElementById('triage-table-body');
-      if (displayRows.length === 0) { tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-xs">Tidak ada insiden yang sesuai filter.</td></tr>`; return; }
+      if (displayRows.length === 0) { tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-xs">Tidak ada peringatan yang sesuai filter.</td></tr>`; return; }
       tbody.innerHTML = displayRows.map((r) => {
         const tr = getIncidentTriage(r.id);
         const sevClass = r.severity === 'Critical' ? 'text-rose-600 font-bold' : r.severity === 'Medium' ? 'text-ink font-semibold' : 'text-slate-400 font-medium';
         const barColor = r.severity === 'Critical' ? 'bg-rose-500' : 'bg-violetBrand-500';
         const ruleBadge = (r.rule_flag === 0 && r.fused_risk_score >= state.calibration.threshold)
-          ? '<span class="text-xs font-semibold text-violetBrand-600">Lolos Rule-Based</span>'
-          : (r.rule_flag === 1 ? '<span class="text-xs text-slate-500">Terdeteksi Rule</span>' : '<span class="text-xs text-slate-400">Normal</span>');
+          ? '<span class="text-xs font-semibold text-violetBrand-600">Lolos sistem lama</span>'
+          : (r.rule_flag === 1 ? '<span class="text-xs text-slate-500">Terdeteksi sistem lama</span>' : '<span class="text-xs text-slate-400">Normal</span>');
         const statusClass = tr.status === 'Resolved' ? 'text-violetBrand-600 font-semibold' : tr.status === 'Open' ? 'text-ink font-semibold' : 'text-slate-500 font-medium';
         return `
           <tr class="hover:bg-[#FAF9FF] transition">
             <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${r.timestamp}</td>
             <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap">${r.unit}</td>
             <td class="py-3.5 px-4 whitespace-nowrap"><div class="flex items-center gap-2"><span class="font-bold text-ink w-10">${fmtDec(r.fused_risk_score, 1)}</span><div class="w-16 h-1.5 rounded-full bg-[#ECEEF6] overflow-hidden"><div class="h-full ${barColor}" style="width: ${Math.min(100, r.fused_risk_score)}%"></div></div></div></td>
-            <td class="py-3.5 px-4 text-xs ${sevClass}">${r.severity}</td>
+            <td class="py-3.5 px-4 text-xs ${sevClass}">${SEV_LABELS[r.severity] || r.severity}</td>
             <td class="py-3.5 px-4 text-slate-600 max-w-[220px] truncate" title="${r.rootCause}">${r.rootCause}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">${ruleBadge}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-xs ${statusClass}">${tr.status}</td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap"><button type="button" onclick="openIncidentDrawer('${r.id}')" class="text-xs font-bold text-violetBrand-600 hover:text-violetBrand-800 hover:underline transition">Investigasi</button></td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-xs ${statusClass}">${STATUS_LABELS[tr.status] || tr.status}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap"><button type="button" onclick="openIncidentDrawer('${r.id}')" class="text-xs font-bold text-violetBrand-600 hover:text-violetBrand-800 hover:underline transition">Periksa</button></td>
           </tr>
         `;
       }).join('');
@@ -2398,9 +2401,9 @@
       document.getElementById('drawer-lstm-score').textContent = fmtDec(row.score_lstm, 1);
       document.getElementById('drawer-tf-score').textContent = fmtDec(row.score_transformer, 1);
       const badge = document.getElementById('drawer-severity-badge');
-      badge.textContent = row.severity;
+      badge.textContent = SEV_LABELS[row.severity] || row.severity;
       badge.className = row.severity === 'Critical' ? 'text-xs font-bold text-rose-600' : row.severity === 'Medium' ? 'text-xs font-bold text-ink' : 'text-xs font-semibold text-slate-400';
-      document.getElementById('drawer-status-pill').textContent = tr.status;
+      document.getElementById('drawer-status-pill').textContent = STATUS_LABELS[tr.status] || tr.status;
       document.getElementById('drawer-features').innerHTML = ds.featureMeta.map((fm) => {
         const rawVal = getRowFeatureValue(row, fm.key);
         const normVal = row.normFeatures && Object.prototype.hasOwnProperty.call(row.normFeatures, fm.key) ? row.normFeatures[fm.key] : null;
@@ -2412,16 +2415,20 @@
                 <span class="font-semibold text-ink truncate">${fm.label}</span>
                 ${domainText ? `<span class="text-[10px] font-bold uppercase text-violetBrand-600 shrink-0">${domainText}</span>` : ''}
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">Baseline: ${fm.baseline}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Batas normal: ${fm.baseline}</div>
             </div>
             <div class="text-right shrink-0">
               <div class="font-bold text-ink">${formatFeatureValue(rawVal, fm.format)}</div>
-              ${normVal !== null ? `<div class="text-[10px] font-mono ${Math.abs(normVal) >= 2.5 ? 'text-rose-600 font-bold' : 'text-slate-400'}">Scaled: ${fmtDec(normVal, 2)}</div>` : ''}
+              ${normVal !== null ? `<div class="text-[10px] font-mono ${Math.abs(normVal) >= 2.5 ? 'text-rose-600 font-bold' : 'text-slate-400'}">Skala AI: ${fmtDec(normVal, 2)}</div>` : ''}
             </div>
           </div>
         `;
       }).join('');
-      document.getElementById('drawer-recommendation').textContent = row.severity === 'Critical' ? 'Lakukan verifikasi silang tiket pengadaan ERP dengan log akses IT dan inspeksi lapangan sensor dalam < 2 jam. Eskalasikan ke Kepala SPI bila deviasi biaya melebihi toleransi RKAP.' : row.severity === 'Medium' ? 'Pantau tren 6 jam ke depan melalui kanal LSTM & Transformer. Jadwalkan pemeriksaan preventif pada unit terkait.' : 'Operasi dalam batas normal. Tidak diperlukan tindakan mitigasi segera.';
+      document.getElementById('drawer-recommendation').textContent = row.severity === 'Critical'
+        ? 'Segera cocokkan lonjakan biaya di ERP dengan catatan akses IT dan cek kondisi unit dalam 2 jam. Laporkan ke Kepala SPI jika penyimpangan melebihi batas anggaran.'
+        : row.severity === 'Medium'
+        ? 'Pantau perkembangan angka unit ini selama 6 jam ke depan. Jadwalkan pemeriksaan ringan sebelum berkembang menjadi gangguan besar.'
+        : 'Kondisi unit berada dalam batas normal. Belum perlu tindakan khusus.';
       renderDrawerNotes(tr.notes);
       applyRBAC();
       document.getElementById('detail-drawer-backdrop').classList.remove('hidden');
@@ -2446,9 +2453,9 @@
       const id = state.selectedIncidentId; if (!id) return;
       state.triageMap[id] = { ...getIncidentTriage(id), status: newStatus };
       saveState();
-      document.getElementById('drawer-status-pill').textContent = newStatus;
-      addAudit('Triage Insiden', `Mengubah status insiden ${id} menjadi "${newStatus}"`);
-      showToast(`Status insiden diperbarui: ${newStatus}`, 'success');
+      document.getElementById('drawer-status-pill').textContent = STATUS_LABELS[newStatus] || newStatus;
+      addAudit('Triage Insiden', `Mengubah status peringatan ${id} menjadi "${STATUS_LABELS[newStatus] || newStatus}"`);
+      showToast(`Status diperbarui: ${STATUS_LABELS[newStatus] || newStatus}`, 'success');
       renderAll();
     }
 
@@ -2498,7 +2505,7 @@
 
     function renderModelLab(viewData) {
       const { evalTable } = viewData, rule = evalTable[0], artivigil = evalTable[evalTable.length - 1];
-      document.getElementById('modellab-mode-badge').textContent = state.calibration.isCustom ? 'Simulasi What-If Aktif' : 'Kalibrasi Default Colab';
+      document.getElementById('modellab-mode-badge').textContent = state.calibration.isCustom ? 'Simulasi Kustom' : 'Pengaturan Bawaan';
       const ctx = document.getElementById('comparisonChart').getContext('2d');
       if (charts.comparison) charts.comparison.destroy();
       const isDark = document.documentElement.classList.contains('dark');
@@ -2526,54 +2533,51 @@
     }
 
     // =========================================================================
-    // 8b. AI FINANCIAL RISK & MODEL ADVISORY ENGINE
+    // 8b. AI FINANCIAL RISK & MODEL ADVISORY ENGINE (Simple Executive Language)
     // =========================================================================
     function generateAiAdvisory(viewData) {
       const { ds, rows, evalTable, severityDist } = viewData;
       const rule = evalTable[0];
-      const singles = evalTable.slice(1, 4); // Autoencoder, LSTM, Transformer
+      const singles = evalTable.slice(1, 4);
       const ens = evalTable[evalTable.length - 1];
-      const w = getNormalizedWeights();
       const curThr = state.calibration.threshold;
       const totalActual = ens.TP + ens.FN;
+      const cleanModelName = (m) => m.replace(/^3[a-c]\.\s*/, '');
 
-      // 1. Model Readiness Status
-      let status = 'Optimal untuk Early Warning';
+      // 1. Model Readiness Status (Plain Indonesian)
+      let status = 'Siap Dipakai (Seimbang)';
       let statusTone = 'optimal';
       if (ens.Recall < 0.35 || (totalActual > 0 && ens.FN > ens.TP)) {
-        status = 'Terlalu Konservatif (Risiko Kebocoran)';
+        status = 'Terlalu Ketat (Banyak Anomali Terlewat)';
         statusTone = 'danger';
       } else if (ens.FPR > 0.08 || (ens.TP > 0 && ens.FP > ens.TP * 2.5)) {
-        status = 'Waspada Alert Fatigue';
+        status = 'Terlalu Banyak Alarm Palsu';
         statusTone = 'warn';
       } else if ((ens.Recall >= 0.70 && ens.FPR <= 0.08) || (ens.F1 > rule.F1 * 1.15 && ens.FPR <= 0.06)) {
-        status = 'Optimal untuk Early Warning';
+        status = 'Siap Dipakai (Seimbang)';
         statusTone = 'optimal';
       } else if (ens.FPR > 0.06) {
-        status = 'Waspada Alert Fatigue';
+        status = 'Terlalu Banyak Alarm Palsu';
         statusTone = 'warn';
       }
 
-      // 2. Analyze single models (best F1 vs highest FP)
       const bestSingle = singles.slice().sort((a, b) => b.F1 - a.F1)[0] || singles[0];
       const highestFpSingle = singles.slice().sort((a, b) => b.FP - a.FP)[0] || singles[2];
       const bestRecallSingle = singles.slice().sort((a, b) => b.Recall - a.Recall)[0] || singles[0];
 
-      // 3. Identify dominant deviating features on Critical rows (especially for CUSTOM_CSV)
       const critRows = rows.filter((r) => r.severity === 'Critical');
       let dominantFeatures = [];
       if (ds.key === 'CUSTOM_CSV' && critRows.length > 0 && ds.featureMeta.length > 0) {
-        const featScores = ds.featureMeta.map((fm) => {
+        dominantFeatures = ds.featureMeta.map((fm) => {
           const avgAbs = critRows.reduce((acc, r) => {
             const nv = r.normFeatures && Object.prototype.hasOwnProperty.call(r.normFeatures, fm.key) ? Math.abs(r.normFeatures[fm.key]) : 0;
             return acc + nv;
           }, 0) / critRows.length;
           return { name: fm.label, domain: fm.domain || fm.tag || 'Umum', avgAbs };
-        }).sort((a, b) => b.avgAbs - a.avgAbs);
-        dominantFeatures = featScores.slice(0, 2);
+        }).sort((a, b) => b.avgAbs - a.avgAbs).slice(0, 2);
       }
 
-      // 4. Compute Suggested Calibration (Threshold + AE/LSTM/TF weights summing to 100)
+      // Suggested calibration
       let sugThr = ds.defaultWeights.threshold;
       let sugAe = 35, sugLstm = 35, sugTf = 30;
       if (statusTone === 'danger') {
@@ -2594,74 +2598,94 @@
       }
       const suggested_calibration = { threshold: sugThr, ae: sugAe, lstm: sugLstm, tf: sugTf };
 
-      // 5. Executive Summary Paragraph
+      // 2. Ringkasan Utama (Maksimal 2 kalimat pendek & lugas, bebas bug AI4I)
       const recallMult = rule.Recall > 0 ? (ens.Recall / rule.Recall) : 1;
-      const fnReduced = Math.max(0, rule.FN - ens.FN);
-      const summaryParts = [];
-      if (totalActual > 0) {
-        summaryParts.push(
-          `Pada entitas ${ds.name}, ARTIVIGIL Ensemble mencapai Recall (ADR) ${fmtPct(ens.Recall)} (${fmtDec(recallMult, 2)}x dibanding Rule-Based ${fmtPct(rule.Recall)}) dengan menangkap ${fmtInt(ens.TP)} dari ${fmtInt(totalActual)} anomali aktual dan menekan ${fmtInt(fnReduced)} potensi kebocoran (False Negative).`
-        );
-      } else {
-        summaryParts.push(
-          `Pada entitas ${ds.name}, ARTIVIGIL Ensemble mendeteksi ${fmtInt(severityDist.Critical)} insiden Critical dan ${fmtInt(severityDist.Medium)} peringatan Medium pada Threshold ${curThr} (bobot AE ${Math.round(w.ae * 100)}% · LSTM ${Math.round(w.lstm * 100)}% · TF ${Math.round(w.tf * 100)}%).`
-        );
-      }
-      summaryParts.push(
-        statusTone === 'danger'
-          ? `Saat ini konfigurasi masih terlalu ketat (${fmtInt(ens.FN)} anomali terlewat), berisiko meloloskan deviasi terhadap potensi eksposur ${ds.riskValue}; turunkan ambang batas untuk memperketat deteksi dini.`
-          : statusTone === 'warn'
-          ? `Namun rasio False Positive (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}) cukup tinggi sehingga berpotensi memicu alert fatigue pada tim audit; penyesuaian threshold diperlukan agar biaya verifikasi tetap proporsional terhadap mitigasi risiko ${ds.riskValue}.`
-          : `Dengan FPR terkendali di ${fmtPct(ens.FPR)} (${fmtInt(ens.FP)} False Positive), biaya verifikasi tim SPI tetap efisien dan jauh lebih rendah dibanding potensi eksposur risiko ${ds.riskValue}.`
-      );
-      const executive_summary = summaryParts.join(' ');
+      const isPublicMachine = ds.key === 'AI4I_2020_PUBLIC';
+      const isBumnRupiah = ds.key === 'PLN_SIMULASI' || ds.key === 'PERTAMINA_SIMULASI';
+      let sentence1 = '';
+      let sentence2 = '';
 
-      // 6. Card A: Financial Risk & SPI Audit Recommendations (Entity-Specific)
+      if (totalActual > 0) {
+        const itemWord = isPublicMachine ? 'kerusakan mesin' : 'anomali';
+        sentence1 = `Pada ${ds.name}, ARTIVIGIL menangkap ${fmtInt(ens.TP)} dari ${fmtInt(totalActual)} ${itemWord} (${fmtPct(ens.Recall)}), atau ${fmtDec(recallMult, 2)} kali lebih banyak dari sistem lama (${fmtPct(rule.Recall)}).`;
+      } else {
+        sentence1 = `Pada ${ds.name}, ARTIVIGIL mendeteksi ${fmtInt(severityDist.Critical)} peringatan Kritis dan ${fmtInt(severityDist.Medium)} Waspada dengan Batas Peringatan ${curThr}.`;
+      }
+
+      if (isPublicMachine) {
+        if (statusTone === 'danger') {
+          sentence2 = `Masih ada ${fmtInt(ens.FN)} kerusakan mesin yang terlewat karena batas peringatan terlalu tinggi; turunkan batas peringatan agar kerusakan lebih cepat terdeteksi.`;
+        } else if (statusTone === 'warn') {
+          sentence2 = `Jumlah alarm palsu cukup tinggi (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar tim teknisi fokus pada kerusakan nyata.`;
+        } else {
+          sentence2 = `Keseimbangan deteksi sudah baik dibanding sistem lama, dan batas peringatan dapat disesuaikan untuk menekan ${fmtInt(ens.FN)} kerusakan yang belum tertangkap.`;
+        }
+      } else if (isBumnRupiah) {
+        if (statusTone === 'danger') {
+          sentence2 = `Masih ada ${fmtInt(ens.FN)} anomali terlewat yang berisiko lolos dari pengawasan nilai risiko ${ds.riskValue}; turunkan batas peringatan agar deteksi lebih sigap.`;
+        } else if (statusTone === 'warn') {
+          sentence2 = `Alarm palsu terlalu banyak (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar pengecekan tim tetap efisien untuk menjaga nilai risiko ${ds.riskValue}.`;
+        } else {
+          sentence2 = `Tingkat alarm palsu terkendali (${fmtPct(ens.FPR)}) sehingga tim audit bisa fokus mencegah potensi kerugian hingga ${ds.riskValue}.`;
+        }
+      } else {
+        sentence2 = statusTone === 'danger'
+          ? `Masih ada ${fmtInt(ens.FN)} anomali terlewat; turunkan batas peringatan agar penyimpangan lebih cepat tertangkap.`
+          : statusTone === 'warn'
+          ? `Alarm palsu mencapai ${fmtInt(ens.FP)} kasus (FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar beban pemeriksaan tim berkurang.`
+          : `Tingkat alarm palsu terjaga di ${fmtPct(ens.FPR)} sehingga peringatan siap langsung ditindaklanjuti tim audit.`;
+      }
+      const executive_summary = `${sentence1} ${sentence2}`;
+
+      // 3. Card 1: Tindakan untuk Tim Keuangan & Audit (singkat, <= 18 kata per poin)
       let financial_recommendations = [];
       if (ds.key === 'PLN_SIMULASI') {
         financial_recommendations = [
-          'Lakukan rekonsiliasi silang tiket pengadaan ERP PLTU Paiton dengan log otorisasi IT setiap kali Fused Score >= 70 untuk mencegah pembengkakan biaya operasional tak wajar.',
-          'Kontrol deviasi realisasi biaya pembangkitan terhadap pagu RKAP bulanan saat efisiensi sensor turbin turun di bawah 85,5% agar downtime tidak menggerus margin.',
-          'Jadwalkan inspeksi preventif turbin & SCADA pada episode anomali berulang sebelum gangguan teknis berkembang menjadi biaya pemeliharaan darurat.',
+          'Cocokkan setiap lonjakan biaya pengadaan ERP dengan catatan akses IT saat skor mencapai 70 atau lebih.',
+          'Cek realisasi biaya pembangkitan terhadap anggaran bulanan sebelum pemborosan makin melebar.',
+          'Jadwalkan perbaikan turbin lebih awal saat efisiensi turun agar biaya perawatan darurat bisa dicegah.',
         ];
       } else if (ds.key === 'PERTAMINA_SIMULASI') {
         financial_recommendations = [
-          'Audit tiket biaya distribusi ERP Region JBB secara real-time bersama lonjakan log akses IT untuk mendeteksi kebocoran rantai pasokan sejak dini.',
-          'Verifikasi deviasi tekanan/aliran pipa (< 99,0%) terhadap laporan kehilangan (losses) dan realisasi anggaran RKAP distribusi energi.',
-          'Terapkan eskalasi otomatis ke tim operasi & pengendalian biaya bila anomali multi-sumber bertahan lebih dari 2 jam berturut-turut.',
+          'Cocokkan lonjakan biaya distribusi ERP dengan catatan akses IT untuk mencegah kebocoran sejak awal.',
+          'Periksa anggaran distribusi dan catatan susut saat tekanan pipa turun di bawah batas normal.',
+          'Lakukan pengecekan lapangan cepat jika peringatan berulang muncul lebih dari dua jam berturut-turut.',
         ];
-      } else if (ds.key === 'AI4I_2020_PUBLIC') {
+      } else if (isPublicMachine) {
         financial_recommendations = [
-          'Prioritaskan inspeksi lini produksi saat kombinasi Torque tinggi dan Tool Wear > 200 menit terdeteksi guna mencegah kegagalan mesin dan biaya scrap tak terencana.',
-          'Gunakan hasil benchmark publik (F1 ' + fmtPct(ens.F1) + ' vs Rule-Based ' + fmtPct(rule.F1) + ') sebagai validasi kesiapan replikasi model ke BUMN Klaster Industri Manufaktur.',
-          'Integrasikan peringatan overstrain sensor dengan pos biaya pemeliharaan ERP agar pengadaan suku cadang lebih terprediksi.',
+          'Periksa mesin segera saat beban torsi tinggi muncul bersamaan dengan keausan alat di atas normal.',
+          'Gunakan hasil uji data publik ini sebagai bukti kesiapan ARTIVIGIL untuk BUMN sektor manufaktur.',
+          'Hubungkan peringatan keausan alat dengan jadwal perawatan agar pengadaan suku cadang lebih terencana.',
         ];
       } else {
         const topFeatText = dominantFeatures.length > 0
-          ? dominantFeatures.map((f) => `${f.name} (${f.domain})`).join(' dan ')
+          ? dominantFeatures.map((f) => f.name).join(' dan ')
           : ds.featureMeta.slice(0, 2).map((f) => f.label).join(' dan ');
         financial_recommendations = [
-          `Fokuskan audit investigasi pada indikator paling dominan memicu anomali Critical, yaitu ${topFeatText}.`,
-          `Verifikasi korelasi penyimpangan pada ${ds.featureMeta.length} fitur aktif terhadap realisasi anggaran RKAP unit terkait untuk mencegah kebocoran biaya.`,
-          'Lakukan kalibrasi ulang baseline normal secara berkala setiap perubahan siklus operasional agar deteksi tetap akurat tanpa data leakage.',
+          `Periksa segera indikator ${topFeatText} yang paling sering memicu peringatan Kritis.`,
+          `Cocokkan penyimpangan pada ${ds.featureMeta.length} data aktif dengan realisasi anggaran unit terkait.`,
+          'Perbarui batas normal secara berkala agar deteksi AI tetap akurat mengikuti pola operasional baru.',
         ];
       }
 
-      // 7. Card B: Architecture & Calibration Recommendations
+      // 4. Card 2: Penyetelan Model AI (2 kalimat sederhana)
+      const bestName = cleanModelName(bestSingle.Model);
+      const noisyName = cleanModelName(highestFpSingle.Model);
+      const reasonText = statusTone === 'warn'
+        ? 'agar alarm palsu berkurang'
+        : statusTone === 'danger'
+        ? 'agar lebih banyak anomali tertangkap'
+        : 'agar deteksi dan beban cek tim tetap seimbang';
       const calibration_recommendation = [
-        `Model tunggal paling seimbang saat ini adalah ${bestSingle.Model} (F1 ${fmtPct(bestSingle.F1)}, Precision ${fmtPct(bestSingle.Precision)}), sedangkan pemicu False Positive terbanyak berasal dari ${highestFpSingle.Model} (${fmtInt(highestFpSingle.FP)} FP).`,
-        statusTone === 'warn'
-          ? `Disarankan menaikkan Threshold ke ${sugThr} dan mengurangi bobot ${highestFpSingle.Model.replace(/^3[a-c]\.\s*/, '')} untuk menekan beban verifikasi False Positive.`
-          : statusTone === 'danger'
-          ? `Disarankan menurunkan Threshold ke ${sugThr} dan memperkuat bobot ${bestRecallSingle.Model.replace(/^3[a-c]\.\s*/, '')} agar kasus anomali tidak terlewat (FN turun).`
-          : `Konfigurasi sudah solid; untuk efisiensi optimal tim audit, pertimbangkan penyelarasan halus ke Threshold ${sugThr} dengan prioritas pada ${bestSingle.Model.replace(/^3[a-c]\.\s*/, '')}.`,
+        `Model paling akurat saat ini adalah ${bestName} (F1 ${fmtPct(bestSingle.F1)}), sedangkan alarm palsu terbanyak berasal dari ${noisyName} (${fmtInt(highestFpSingle.FP)} kasus).`,
+        `Disarankan mengubah ke Batas Peringatan ${sugThr} dengan bobot AE ${sugAe}% · LSTM ${sugLstm}% · TF ${sugTf}% ${reasonText}.`,
       ];
 
-      // 8. Card C: Governance & Executive Follow-up
+      // 5. Card 3: Prioritas Kerja Tim
       const governance_recommendations = [
-        `Terdapat ${fmtInt(severityDist.Critical)} peringatan Critical dan ${fmtInt(severityDist.Medium)} Medium; prioritaskan triage status Open pada tab Peringatan dalam SLA < 2 jam untuk insiden Critical.`,
-        'Dokumentasikan setiap keputusan triage dan catatan investigasi pada Audit Log agar siap diekspor sebagai bukti pemeriksaan Satuan Pengawasan Intern (SPI) & BPK RI.',
-        'Selaraskan evaluasi berkala model ini dengan kewajiban manajemen risiko terintegrasi dan tata kelola TI dalam Permen BUMN Nomor PER-2/MBU/03/2023.',
+        `Ada ${fmtInt(severityDist.Critical)} peringatan Kritis dan ${fmtInt(severityDist.Medium)} Waspada yang perlu diprioritaskan tim.`,
+        'Selesaikan pengecekan peringatan Kritis maksimal dalam 2 jam sejak peringatan muncul.',
+        'Simpan catatan hasil pemeriksaan di Log Audit untuk bukti SPI dan BPK RI sesuai Permen BUMN PER-2/MBU/03/2023.',
       ];
 
       return {
@@ -2672,7 +2696,7 @@
         calibration_recommendation,
         governance_recommendations,
         suggested_calibration,
-        source_mode: state.calibration.isCustom ? 'Simulasi What-If' : 'Kalibrasi Default Colab',
+        source_mode: state.calibration.isCustom ? 'Simulasi Kustom' : 'Pengaturan Bawaan',
         total_rows: ds.totalRows,
       };
     }
@@ -2705,8 +2729,8 @@
       document.getElementById('ai-adv-governance').innerHTML = adv.governance_recommendations.map((t) => `<li>${t}</li>`).join('');
 
       const sc = adv.suggested_calibration;
-      document.getElementById('ai-adv-calib-target').textContent = `Threshold ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`;
-      document.getElementById('ai-adv-footer-left').textContent = `Sumber evaluasi: ${adv.source_mode} • ${fmtInt(adv.total_rows)} titik uji`;
+      document.getElementById('ai-adv-calib-target').textContent = `Batas Peringatan ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`;
+      document.getElementById('ai-adv-footer-left').textContent = `Sumber pengujian: ${adv.source_mode} • ${fmtInt(adv.total_rows)} data`;
     }
 
     function copyAiAdvisory() {
@@ -2714,20 +2738,20 @@
       const adv = state.lastAiAdvisory || generateAiAdvisory(viewData);
       const sc = adv.suggested_calibration;
       const plainText = [
-        `RINGKASAN SARAN AI — ARTIVIGIL (${viewData.ds.name})`,
-        `Status Kesiapan Model: ${adv.status}`,
+        `RINGKASAN & SARAN AI — ARTIVIGIL (${viewData.ds.name})`,
+        `Status Model: ${adv.status}`,
         '',
-        '1. Ringkasan Eksekutif:',
+        '1. Ringkasan Utama:',
         adv.executive_summary,
         '',
-        '2. Mitigasi Risiko Keuangan & Audit SPI:',
+        '2. Tindakan untuk Tim Keuangan & Audit:',
         ...adv.financial_recommendations.map((x) => `- ${x}`),
         '',
-        '3. Optimasi Arsitektur & Kalibrasi AI:',
+        '3. Penyetelan Model AI:',
         ...adv.calibration_recommendation.map((x) => `- ${x}`),
-        `Rekomendasi Parameter: Threshold ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`,
+        `Rekomendasi Pengaturan: Batas Peringatan ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`,
         '',
-        '4. Tata Kelola & Tindak Lanjut Eksekutif:',
+        '4. Prioritas Kerja Tim:',
         ...adv.governance_recommendations.map((x) => `- ${x}`),
       ].join('\n');
 
