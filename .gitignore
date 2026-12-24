@@ -1,0 +1,5 @@
+# Ignore proposal document, duplicate filename with &, & OS temp files
+*.docx
+ARTIVIGIL*.html
+.DS_Store
+Thumbs.db

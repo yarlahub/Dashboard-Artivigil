@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARTIVIGIL — Enterprise AI Anomaly Detection &amp; Risk Monitoring</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            violetBrand: {
+              50: '#F4F2FF',
+              100: '#EBE7FF',
+              200: '#D9D2FF',
+              300: '#B9ACFF',
+              400: '#947DFF',
+              500: '#7C5CFC',
+              600: '#6C5CE7',
+              700: '#5842D6',
+              800: '#4733B3',
+              900: '#2E2278',
+            },
+            canvas: '#F5F6FB',
+            ink: '#1E1B4B',
+          },
+          boxShadow: {
+            soft: '0 8px 30px -8px rgba(108, 92, 231, 0.08)',
+            card: '0 2px 12px -2px rgba(30, 27, 75, 0.04)',
+            glow: '0 12px 28px -8px rgba(108, 92, 231, 0.42)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --brand: #6C5CE7;
+      --brand-soft: #F2EFFF;
+      --canvas: #F5F6FB;
+      --surface: #FFFFFF;
+      --border: #ECEEF6;
+    }
+
+    body {
+      background-color: var(--canvas);
+      color: #1F2233;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D7DAF0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B8BCE0; }
+
+    /* Native Modal Dialog rules (Modern Web Guidance) */
+    dialog.artivigil-modal {
+      margin: auto;
+      padding: 0;
+      border: 1px solid #ECEEF6;
+      border-radius: 1.5rem;
+      background: #FFFFFF;
+      max-width: 36rem;
+      width: calc(100% - 2rem);
+      box-shadow: 0 24px 60px -12px rgba(30, 27, 75, 0.25);
+      overflow: hidden;
+    }
+    dialog.artivigil-modal:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.artivigil-modal::backdrop {
+      background: rgba(30, 27, 75, 0.42);
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    /* Slide-over drawer animation */
+    .slide-over-enter { transform: translateX(100%); }
+    .slide-over-open { transform: translateX(0); }
+
+    /* Responsive table container */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+    }
+    .table-wrapper table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .table-wrapper thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+    }
+
+    /* Range slider custom violet styling */
+    input[type="range"].violet-slider {
+      accent-color: #6C5CE7;
+    }
+
+    /* Hero gradient matching reference */
+    .hero-gradient {
+      background: linear-gradient(120deg, #7B61FF 0%, #6C5CE7 55%, #5B47DB 100%);
+    }
+    .sidebar-promo-gradient {
+      background: linear-gradient(145deg, #8269FF 0%, #6C5CE7 60%, #5842D6 100%);
+    }
+
+    @media print {
+      #sidebar, #top-controls, .no-print, #access-modal, #detail-drawer-backdrop, #detail-drawer, #toast-container, #auth-screen {
+        display: none !important;
+      }
+      #main-wrapper { margin-left: 0 !important; padding: 0 !important; }
+      body { background: #FFFFFF !important; }
+      .print-break { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-violetBrand-100 selection:text-violetBrand-800">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-5 right-5 z-[95] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- =========================================================================
+       FULL-SCREEN SPLIT LOGIN & SIGN UP UI (Matching Reference Top-Right)
+  ========================================================================== -->
+  <div id="auth-screen" class="fixed inset-0 z-[85] bg-[#EAE9F9] overflow-y-auto flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-5xl bg-white rounded-[28px] shadow-2xl border border-[#ECEEF6] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[620px]">
+
+      <!-- Left Panel: Login / Sign Up Form -->
+      <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between bg-white">
+        <div>
+          <!-- Brand Header -->
+          <div class="flex items-center justify-between mb-7">
+            <div class="flex items-center gap-3">
+              <div title="Belum menambahkan logo" class="h-9 px-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-[10px] font-medium text-slate-400 flex items-center justify-center shrink-0">
+                Belum ada logo
+              </div>
+              <div>
+                <div class="font-display font-extrabold text-ink text-lg tracking-tight leading-none">ARTIVIGIL<span class="text-violetBrand-600">.</span></div>
+                <div class="text-[10px] font-medium text-slate-400 mt-0.5">Enterprise AI Anomaly Detection</div>
+              </div>
+            </div>
+
+            <!-- Mode Switcher Pill -->
+            <div class="inline-flex rounded-full bg-[#F5F6FB] p-1 text-xs font-semibold">
+              <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="px-3.5 py-1.5 rounded-full bg-white text-violetBrand-700 shadow-card transition">Masuk</button>
+              <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="px-3.5 py-1.5 rounded-full text-slate-500 hover:text-ink transition">Daftar</button>
+            </div>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <div id="auth-login-view" class="space-y-4">
+            <div>
+              <h1 class="font-display font-extrabold text-ink text-2xl tracking-tight">Masuk ke ARTIVIGIL</h1>
+              <p class="text-xs text-slate-500 mt-1">Akses dasbor monitoring &amp; deteksi dini anomali kinerja keuangan BUMN.</p>
+            </div>
+
+            <!-- Corporate SSO Buttons -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button type="button" onclick="quickDemoLogin('DIRECTOR')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-[#ECEEF6] hover:border-violetBrand-300 hover:bg-violetBrand-50/40 text-xs font-semibold text-ink transition">
+                <svg class="w-4 h-4 text-violetBrand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                </svg>
+                <span>SSO BUMN</span>
+              </button>
+              <button type="button" onclick="quickDemoLogin('ANALYST')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-[#ECEEF6] hover:border-violetBrand-300 hover:bg-violetBrand-50/40 text-xs font-semibold text-ink transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 01-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.29v3.1A12 12 0 0012 24z"/>
+                  <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 014.9 12c0-.79.14-1.56.38-2.28v-3.1H1.29A12 12 0 000 12c0 1.94.46 3.77 1.29 5.38l3.99-3.1z"/>
+                  <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 001.29 6.62l3.99 3.1C6.23 6.87 8.88 4.76 12 4.76z"/>
+                </svg>
+                <span>Google Workspace</span>
+              </button>
+            </div>
+
+            <div class="relative flex items-center py-1">
+              <div class="flex-grow border-t border-[#ECEEF6]"></div>
+              <span class="shrink mx-3 text-[11px] text-slate-400">atau masuk dengan email korporasi</span>
+              <div class="flex-grow border-t border-[#ECEEF6]"></div>
+            </div>
+
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+              <div>
+                <label for="login-email" class="block text-xs font-semibold text-ink mb-1.5">Email Korporasi</label>
+                <input id="login-email" type="email" autocomplete="email" required placeholder="nama@bumn.co.id" value="direktur.spi@pln.co.id" class="w-full px-4 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="login-password" class="block text-xs font-semibold text-ink">Kata Sandi</label>
+                  <button type="button" onclick="showToast('Tautan reset kata sandi telah dikirim ke email korporasi Anda.', 'info')" class="text-[11px] font-semibold text-violetBrand-600 hover:underline">Lupa kata sandi?</button>
+                </div>
+                <div class="relative">
+                  <input id="login-password" type="password" autocomplete="current-password" required placeholder="••••••••" value="artivigil2026" class="w-full px-4 py-2.5 pr-10 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                  <button type="button" onclick="togglePasswordVisibility('login-password')" aria-label="Tampilkan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-violetBrand-600">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-0.5">
+                <label class="inline-flex items-center gap-2 text-xs text-slate-500 cursor-pointer">
+                  <input id="login-remember" type="checkbox" checked class="rounded border-slate-300 text-violetBrand-600 focus:ring-violetBrand-500" />
+                  <span>Ingat sesi saya</span>
+                </label>
+                <span class="text-[11px] text-slate-400">Enkripsi TLS + RBAC</span>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl hero-gradient hover:opacity-95 text-white text-xs sm:text-sm font-bold transition shadow-glow">
+                Masuk ke Dashboard
+              </button>
+            </form>
+          </div>
+
+          <!-- SIGN UP FORM -->
+          <div id="auth-signup-view" class="hidden space-y-4">
+            <div>
+              <h1 class="font-display font-extrabold text-ink text-2xl tracking-tight">Daftar Akun BUMN</h1>
+              <p class="text-xs text-slate-500 mt-1">Buat akun untuk memulai uji coba Pilot PoC &amp; monitoring unit operasional.</p>
+            </div>
+
+            <form id="signup-form" onsubmit="handleSignupSubmit(event)" class="space-y-3">
+              <div>
+                <label for="signup-name" class="block text-xs font-semibold text-ink mb-1">Nama Lengkap</label>
+                <input id="signup-name" type="text" autocomplete="name" required placeholder="Contoh: Raynaldi Raton Racitra" class="w-full px-4 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+              </div>
+
+              <div>
+                <label for="signup-email" class="block text-xs font-semibold text-ink mb-1">Email Korporasi</label>
+                <input id="signup-email" type="email" autocomplete="email" required placeholder="nama@pln.co.id / @pertamina.com" class="w-full px-4 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="signup-entity" class="block text-xs font-semibold text-ink mb-1">Entitas / Klaster BUMN</label>
+                  <select id="signup-entity" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs font-medium text-ink">
+                    <option value="PLN_SIMULASI">PT PLN — PLTU Paiton</option>
+                    <option value="PERTAMINA_SIMULASI">PT Pertamina — Region JBB</option>
+                    <option value="AI4I_2020_PUBLIC">Klaster Manufaktur (Benchmark)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="signup-role" class="block text-xs font-semibold text-ink mb-1">Peran RBAC</label>
+                  <select id="signup-role" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs font-medium text-ink">
+                    <option value="DIRECTOR">Direktur Risiko &amp; SPI</option>
+                    <option value="ANALYST">Analis Operasi &amp; SOC</option>
+                    <option value="VIEWER">Komisaris (Read-Only)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="signup-password" class="block text-xs font-semibold text-ink mb-1">Kata Sandi</label>
+                <div class="relative">
+                  <input id="signup-password" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimal 6 karakter" class="w-full px-4 py-2.5 pr-10 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                  <button type="button" onclick="togglePasswordVisibility('signup-password')" aria-label="Tampilkan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-violetBrand-600">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl hero-gradient hover:opacity-95 text-white text-xs sm:text-sm font-bold transition shadow-glow mt-1">
+                Buat Akun &amp; Masuk Dashboard
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bottom Switch Link -->
+        <div class="pt-5 mt-5 border-t border-[#ECEEF6] text-center text-xs text-slate-500">
+          <span id="auth-switch-text">Belum memiliki akun?</span>
+          <button type="button" id="auth-switch-btn" onclick="toggleAuthMode()" class="font-bold text-violetBrand-600 hover:underline ml-1">Daftar sekarang</button>
+        </div>
+      </div>
+
+      <!-- Right Panel: Clean Purple Showcase -->
+      <div class="hidden lg:flex lg:col-span-6 hero-gradient p-10 text-white flex-col justify-center gap-8 relative overflow-hidden">
+        <!-- Subtle background accents -->
+        <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-12 w-72 h-72 rounded-full bg-white/10 pointer-events-none"></div>
+
+        <div class="relative z-10 text-center max-w-md mx-auto">
+          <h2 class="font-display font-extrabold text-2xl sm:text-[26px] leading-snug tracking-tight">
+            Deteksi Dini Anomali Keuangan &amp; Operasional BUMN
+          </h2>
+          <p class="text-xs sm:text-[13px] text-violetBrand-100 mt-3 leading-relaxed">
+            Memadukan Autoencoder, LSTM, dan Transformer untuk mengawasi ERP, IT Log, dan Sensor secara sinkron &amp; real-time.
+          </p>
+        </div>
+
+        <!-- Clean Dashboard Preview Mockup (No floating badges) -->
+        <div class="relative z-10 flex items-center justify-center">
+          <div class="w-full max-w-[390px]">
+            <div class="bg-[#1E1B4B] p-3 rounded-2xl shadow-2xl border border-white/20">
+              <div class="bg-[#F5F6FB] rounded-xl p-4 space-y-3 text-ink">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <span class="text-[10px] font-bold text-violetBrand-600">ARTIVIGIL</span>
+                </div>
+                <div class="hero-gradient rounded-xl p-3 text-white flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] font-bold">Monitoring Anomali Keuangan BUMN</div>
+                    <div class="text-[9px] text-violetBrand-100 mt-0.5">Deteksi Real-Time Lintas ERP · IT Log · Sensor</div>
+                  </div>
+                  <span class="text-[10px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">Live</span>
+                </div>
+                <div class="bg-white rounded-xl p-3 border border-[#ECEEF6]">
+                  <div class="flex justify-between text-[9px] font-semibold text-slate-400 mb-1.5">
+                    <span>Risk Severity Timeline</span>
+                    <span class="text-rose-500 font-bold">34 Anomali</span>
+                  </div>
+                  <svg class="w-full h-20" viewBox="0 0 260 64" fill="none">
+                    <path d="M4 52 Q 30 48, 52 50 T 98 46 T 132 14 T 165 48 T 208 22 T 256 44" stroke="#6C5CE7" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                    <path d="M4 52 Q 30 48, 52 50 T 98 46 T 132 14 T 165 48 T 208 22 T 256 44 L 256 60 L 4 60 Z" fill="url(#miniGrad)" opacity="0.22"/>
+                    <line x1="4" y1="30" x2="256" y2="30" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4 3"/>
+                    <circle cx="132" cy="14" r="3.5" fill="#EF4444"/>
+                    <circle cx="208" cy="22" r="3.5" fill="#EF4444"/>
+                    <defs>
+                      <linearGradient id="miniGrad" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#6C5CE7"/>
+                        <stop offset="1" stop-color="#6C5CE7" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="h-2.5 mx-8 bg-white/30 rounded-b-xl"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Native Modal Dialog: Enterprise RBAC Access Portal -->
+  <dialog id="access-modal" class="artivigil-modal" closedby="any" aria-labelledby="access-modal-title">
+    <div class="hero-gradient px-6 py-5 text-white flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div title="Belum menambahkan logo" class="h-10 px-2.5 rounded-xl border border-dashed border-white/40 bg-white/10 text-[10px] font-medium text-white/80 flex items-center justify-center shrink-0">
+          Belum ada logo
+        </div>
+        <div>
+          <h1 id="access-modal-title" class="font-display text-lg font-bold tracking-tight">Portal Akses ARTIVIGIL</h1>
+          <p class="text-xs text-violetBrand-100">Role-Based Access Control (RBAC) — Lingkungan BUMN</p>
+        </div>
+      </div>
+      <form method="dialog">
+        <button type="submit" aria-label="Tutup dialog" class="text-white/80 hover:text-white p-1.5 rounded-xl hover:bg-white/15 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="p-6 space-y-4">
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Pilih profil peran untuk mengevaluasi hak akses dasbor <strong class="text-ink">ARTIVIGIL</strong> secara langsung. Peran dapat diganti kapan saja melalui profil di pojok kanan atas.
+      </p>
+
+      <div class="grid grid-cols-1 gap-3">
+        <button type="button" autofocus onclick="selectRoleAndEnter('DIRECTOR')" class="text-left p-4 rounded-2xl border-2 border-violetBrand-500 bg-violetBrand-50/70 hover:bg-violetBrand-50 transition group">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-ink group-hover:text-violetBrand-700">1. Direktur Risiko &amp; Audit (SPI)</span>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-violetBrand-600 text-white">Akses Penuh</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Triage &amp; eskalasi insiden, kalibrasi bobot &amp; threshold AI Ensemble, unggah CSV, dan ekspor laporan eksekutif.</p>
+        </button>
+
+        <button type="button" onclick="selectRoleAndEnter('ANALYST')" class="text-left p-4 rounded-2xl border border-[#ECEEF6] hover:border-violetBrand-300 hover:bg-violetBrand-50/30 transition group">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-ink group-hover:text-violetBrand-700">2. Analis Operasi &amp; SOC</span>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Operasional</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Investigasi peringatan, catat Audit Note, unggah CSV, dan ekspor CSV. Kalibrasi threshold dikunci khusus Direktur.</p>
+        </button>
+
+        <button type="button" onclick="selectRoleAndEnter('VIEWER')" class="text-left p-4 rounded-2xl border border-[#ECEEF6] hover:border-violetBrand-300 hover:bg-violetBrand-50/30 transition group">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-ink group-hover:text-violetBrand-700">3. Komisaris / Executive Viewer</span>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Read-Only</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Pantau KPI, grafik lini masa, benchmark model, dan cetak laporan eksekutif. Aksi triage &amp; kalibrasi dinonaktifkan.</p>
+        </button>
+      </div>
+
+      <div class="pt-3 flex items-center justify-between border-t border-[#ECEEF6]">
+        <span class="text-xs text-slate-400">Preferensi tersimpan otomatis di peramban</span>
+        <button type="button" onclick="selectRoleAndEnter('DIRECTOR')" class="text-xs font-semibold text-violetBrand-600 hover:text-violetBrand-700 hover:underline">
+          Lewati &amp; Masuk sebagai Direktur &rarr;
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-ink/30 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- =========================================================================
+       LEFT NAVIGATION SIDEBAR (Clean White Reference Aesthetic)
+  ========================================================================== -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-[252px] bg-white text-slate-600 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 border-r border-[#ECEEF6]">
+    <div class="px-6 pt-6 pb-5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div title="Belum menambahkan logo" class="h-9 px-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-[9px] font-medium text-slate-400 flex items-center justify-center text-center leading-tight shrink-0">
+          Belum ada<br />logo
+        </div>
+        <div>
+          <div class="font-display font-extrabold text-ink text-lg tracking-tight leading-none">ARTIVIGIL<span class="text-violetBrand-600">.</span></div>
+          <div class="text-[10px] font-medium text-slate-400 mt-0.5">AI Risk &amp; Anomaly</div>
+        </div>
+      </div>
+      <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-ink p-1 rounded-lg" aria-label="Tutup Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="flex-1 px-4 py-2 space-y-5 overflow-y-auto" aria-label="Navigasi Utama">
+      <div class="space-y-1">
+        <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Utama</div>
+
+        <button type="button" onclick="switchTab('overview')" data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm9 0a2 2 0 012-2h3a2 2 0 012 2v5a2 2 0 01-2 2h-3a2 2 0 01-2-2V6zM4 15a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3zm9 2a2 2 0 012-2h3a2 2 0 012 2v1a2 2 0 01-2 2h-3a2 2 0 01-2-2v-1z" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" onclick="switchTab('triage')" data-tab="triage" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+            <span>Peringatan</span>
+          </span>
+          <span id="sidebar-critical-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">0</span>
+        </button>
+
+        <button type="button" onclick="switchTab('modellab')" data-tab="modellab" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <span>Evaluasi AI</span>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Data &amp; Audit</div>
+
+        <button type="button" onclick="switchTab('csv')" data-tab="csv" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          <span>Unggah CSV</span>
+        </button>
+
+        <button type="button" onclick="switchTab('audit')" data-tab="audit" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+          <span>Log Audit SPI</span>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Implementasi</div>
+
+        <button type="button" onclick="switchTab('plans')" data-tab="plans" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+          <span>Skema BUMN</span>
+        </button>
+
+        <button type="button" onclick="openAccessModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-500 hover:bg-violetBrand-50 hover:text-violetBrand-600 transition">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.108-1.204l-.526-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Akses RBAC</span>
+        </button>
+
+        <button type="button" onclick="handleLogout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-rose-500 hover:bg-rose-50 hover:text-rose-600 transition">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+          <span>Keluar Akun</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Bottom Purple Promo/Status Card -->
+    <div class="p-4">
+      <div class="sidebar-promo-gradient rounded-2xl p-4 text-white text-center relative overflow-hidden shadow-glow">
+        <div class="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/10"></div>
+        <div class="absolute -bottom-8 -left-6 w-24 h-24 rounded-full bg-white/10"></div>
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-1.5 text-[10px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full mb-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span> Engine Aktif 24/7
+          </div>
+          <p class="font-display font-bold text-xs leading-snug">
+            Akses Penuh Monitoring<br />AI Ensemble BUMN
+          </p>
+          <div class="flex items-center justify-center gap-1 my-2.5 text-amber-300 text-xs" aria-label="Status optimal">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          </div>
+          <button type="button" onclick="switchTab('modellab')" class="w-full py-2 px-3 rounded-xl bg-white text-violetBrand-700 hover:bg-violetBrand-50 text-xs font-bold transition shadow-sm">
+            Kalibrasi Model
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       MAIN CONTENT WRAPPER
+  ========================================================================== -->
+  <div id="main-wrapper" class="lg:ml-[252px] min-h-screen flex flex-col">
+
+    <header id="top-controls" class="sticky top-0 z-30 bg-[#F5F6FB]/90 backdrop-blur-md px-4 sm:px-7 py-4">
+      <div class="max-w-[1380px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-white border border-[#ECEEF6] text-slate-600 hover:text-violetBrand-600 shadow-card" aria-label="Buka Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="header-page-title" class="font-display font-extrabold text-ink text-lg sm:text-xl tracking-tight leading-tight">Selamat datang kembali, Direktur!</h1>
+            <p id="header-page-subtitle" class="text-xs text-slate-500 mt-0.5">Pantau deteksi dini anomali keuangan &amp; operasional BUMN secara real-time</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 bg-white border border-[#ECEEF6] rounded-full px-3.5 py-2 shadow-card">
+            <svg class="w-4 h-4 text-violetBrand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+            </svg>
+            <select id="dataset-selector" aria-label="Pilih Entitas BUMN" onchange="handleDatasetChange(this.value)" class="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer pr-1">
+              <option value="PLN_SIMULASI">PT PLN — PLTU Paiton</option>
+              <option value="PERTAMINA_SIMULASI">PT Pertamina — Region JBB</option>
+              <option value="AI4I_2020_PUBLIC">Benchmark — UCI AI4I 2020</option>
+            </select>
+          </div>
+
+          <button type="button" onclick="switchTab('triage')" title="Lihat Peringatan Kritis" class="relative w-9 h-9 rounded-full bg-white border border-[#ECEEF6] flex items-center justify-center text-slate-500 hover:text-violetBrand-600 hover:border-violetBrand-200 transition shadow-card">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+            </svg>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          </button>
+
+          <div class="flex items-center gap-2 bg-white border border-[#ECEEF6] rounded-full pl-2 pr-3.5 py-1.5 shadow-card">
+            <div id="role-avatar" class="w-7 h-7 rounded-full hero-gradient text-white text-[11px] font-bold flex items-center justify-center shrink-0">DR</div>
+            <select id="role-selector" aria-label="Pilih Peran RBAC" onchange="handleRoleChange(this.value)" class="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer">
+              <option value="DIRECTOR">Direktur Risiko</option>
+              <option value="ANALYST">Analis SOC</option>
+              <option value="VIEWER">Komisaris</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 sm:px-7 pb-8 max-w-[1380px] w-full mx-auto">
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-overview" class="tab-view">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- LEFT MAIN COLUMN (8 cols) -->
+          <div class="xl:col-span-8 space-y-6">
+
+            <!-- Hero Purple Banner -->
+            <div class="hero-gradient rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-glow print-break">
+              <div class="absolute -top-12 right-24 w-44 h-44 rounded-full bg-white/10 pointer-events-none"></div>
+              <div class="absolute -bottom-16 -right-8 w-52 h-52 rounded-full bg-white/10 pointer-events-none"></div>
+
+              <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div class="max-w-md space-y-3">
+                  <div class="inline-flex items-center gap-2 text-[11px] font-semibold bg-white/20 backdrop-blur px-3 py-1 rounded-full">
+                    <span id="ov-dataset-badge">Terkalibrasi Google Colab</span>
+                    <span>•</span>
+                    <span id="ov-threshold-pill">Threshold 50</span>
+                  </div>
+                  <h2 id="ov-entity-title" class="font-display font-extrabold text-xl sm:text-2xl leading-snug tracking-tight">
+                    PT PLN (Persero) — PLTU Paiton
+                  </h2>
+                  <p id="ov-entity-meta" class="text-xs sm:text-[13px] text-violetBrand-100 leading-relaxed">
+                    709 titik uji deret waktu • 34 anomali aktual • Ensemble AE + LSTM + Transformer aktif mendeteksi deviasi lintas sumber.
+                  </p>
+                  <div class="pt-1 flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="switchTab('triage')" class="px-5 py-2.5 rounded-full bg-white text-violetBrand-700 hover:bg-violetBrand-50 text-xs font-bold transition shadow-sm">
+                      Investigasi Insiden
+                    </button>
+                    <button type="button" onclick="switchTab('modellab')" class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition border border-white/25">
+                      <span id="ov-weights-pill">AE 35% • LSTM 30% • TF 35%</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="hidden sm:flex shrink-0 items-center justify-center">
+                  <svg class="w-44 h-32 drop-shadow-md" viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="28" y="18" width="144" height="92" rx="14" fill="#FFFFFF" fill-opacity="0.96"/>
+                    <rect x="38" y="28" width="124" height="66" rx="8" fill="#F4F2FF"/>
+                    <path d="M48 76 L68 68 L84 72 L102 44 L118 62 L134 38 L152 54" stroke="#6C5CE7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="102" cy="44" r="5" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
+                    <circle cx="134" cy="38" r="5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"/>
+                    <rect x="48" y="82" width="18" height="4" rx="2" fill="#D9D2FF"/>
+                    <rect x="72" y="82" width="32" height="4" rx="2" fill="#B9ACFF"/>
+                    <rect x="86" y="110" width="28" height="10" rx="3" fill="#E0DBFF"/>
+                    <rect x="72" y="118" width="56" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.9"/>
+                    <rect x="144" y="8" width="40" height="40" rx="12" fill="#34D399"/>
+                    <path d="M164 18l9 4v6c0 5-3.8 8.5-9 10-5.2-1.5-9-5-9-10v-6l9-4z" fill="#FFFFFF"/>
+                    <path d="M160.5 28.5l2.5 2.5 5-5" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="12" y="64" width="44" height="24" rx="10" fill="#FBBF24"/>
+                    <circle cx="24" cy="76" r="4" fill="#FFFFFF"/>
+                    <rect x="32" y="74" width="16" height="4" rx="2" fill="#FFFFFF"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 KPI Cards Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <span id="kpi-recall-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">3,4x Rule</span>
+                </div>
+                <div id="kpi-recall-val" class="font-display text-2xl font-extrabold text-ink">100,00%</div>
+                <div class="text-[11px] font-semibold text-slate-600 mt-0.5">Recall (ADR)</div>
+                <p id="kpi-recall-sub" class="text-[10px] text-slate-400 mt-1 truncate">vs 29,41% Rule-Based</p>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-violetBrand-50 text-violetBrand-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                    </svg>
+                  </div>
+                  <span id="kpi-f1-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violetBrand-50 text-violetBrand-700">+53,2%</span>
+                </div>
+                <div id="kpi-f1-val" class="font-display text-2xl font-extrabold text-ink">61,26%</div>
+                <div class="text-[11px] font-semibold text-slate-600 mt-0.5">F1-Score AI</div>
+                <p id="kpi-f1-sub" class="text-[10px] text-slate-400 mt-1 truncate">Precision 44,16% • FPR 6,37%</p>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">Critical</span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <span id="kpi-critical-val" class="font-display text-2xl font-extrabold text-rose-600">75</span>
+                  <span class="text-xs text-slate-300">/</span>
+                  <span id="kpi-medium-val" class="font-display text-base font-bold text-amber-500">6</span>
+                  <span class="text-[10px] text-amber-600 font-semibold">Med</span>
+                </div>
+                <div class="text-[11px] font-semibold text-slate-600 mt-0.5">Peringatan Aktif</div>
+                <p id="kpi-alerts-sub" class="text-[10px] text-slate-400 mt-1 truncate">628 titik normal (Low)</p>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Mitigasi</span>
+                </div>
+                <div id="kpi-risk-val" class="font-display text-2xl font-extrabold text-ink">Rp 4,82 M</div>
+                <div id="kpi-risk-label" class="text-[11px] font-semibold text-slate-600 mt-0.5">Potensi Risiko</div>
+                <p id="kpi-risk-sub" class="text-[10px] text-slate-400 mt-1 truncate">Deviasi biaya terhindarkan</p>
+              </div>
+            </div>
+
+            <!-- Cross-Source Signals -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-ink text-[15px]">Sinyal Lintas Sumber (Cross-Source)</h3>
+                <span class="text-xs font-semibold text-violetBrand-600">Timestamp-Aligned</span>
+              </div>
+              <div id="cross-source-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Timeline Chart -->
+            <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card print-break">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-ink text-[15px]">Lini Masa Risk Severity Score (0–100)</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Skor fusi paralel Autoencoder, LSTM &amp; Transformer terhadap ambang batas</p>
+                </div>
+                <div class="inline-flex rounded-full bg-[#F5F6FB] p-1 text-xs font-medium self-start">
+                  <button type="button" onclick="setTimelineWindow('all')" data-win="all" class="win-btn px-3 py-1 rounded-full transition">Semua</button>
+                  <button type="button" onclick="setTimelineWindow('7d')" data-win="7d" class="win-btn px-3 py-1 rounded-full transition">7 Hari</button>
+                  <button type="button" onclick="setTimelineWindow('anomaly')" data-win="anomaly" class="win-btn px-3 py-1 rounded-full transition">Episode</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 mb-4 text-xs">
+                <button type="button" onclick="toggleSeries('fused')" id="toggle-fused" class="px-3 py-1 rounded-full border font-semibold transition flex items-center gap-1.5 bg-violetBrand-50 border-violetBrand-200 text-violetBrand-700">
+                  <span class="w-2 h-2 rounded-full bg-violetBrand-600"></span> Fused Score
+                </button>
+                <button type="button" onclick="toggleSeries('ae')" id="toggle-ae" class="px-3 py-1 rounded-full border font-medium transition flex items-center gap-1.5 bg-white border-[#ECEEF6] text-slate-500">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Autoencoder
+                </button>
+                <button type="button" onclick="toggleSeries('lstm')" id="toggle-lstm" class="px-3 py-1 rounded-full border font-medium transition flex items-center gap-1.5 bg-white border-[#ECEEF6] text-slate-500">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span> LSTM
+                </button>
+                <button type="button" onclick="toggleSeries('tf')" id="toggle-tf" class="px-3 py-1 rounded-full border font-medium transition flex items-center gap-1.5 bg-white border-[#ECEEF6] text-slate-500">
+                  <span class="w-2 h-2 rounded-full bg-sky-500"></span> Transformer
+                </button>
+                <span class="ml-auto hidden sm:inline-flex items-center gap-3 text-[11px] text-slate-400">
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-amber-500 inline-block"></span> Threshold</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> Anomali Aktual</span>
+                </span>
+              </div>
+
+              <div class="relative h-[265px] w-full">
+                <canvas id="timelineChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Priority Incidents -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-bold text-ink text-[15px]">Insiden Prioritas Hari Ini</h3>
+                <button type="button" onclick="switchTab('triage')" class="text-xs font-semibold text-violetBrand-600 hover:underline">Lihat Semua &rarr;</button>
+              </div>
+              <div id="overview-priority-list" class="space-y-3"></div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT RAIL COLUMN (4 cols) -->
+          <div class="xl:col-span-4 space-y-6">
+            <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card print-break">
+              <div class="flex items-center justify-between mb-4">
+                <button type="button" onclick="shiftCalendarMonth(-1)" aria-label="Bulan sebelumnya" class="w-7 h-7 rounded-full hover:bg-violetBrand-50 text-slate-400 hover:text-violetBrand-600 flex items-center justify-center transition">&lsaquo;</button>
+                <div id="calendar-month-label" class="font-display font-bold text-ink text-sm">Desember 2026</div>
+                <button type="button" onclick="shiftCalendarMonth(1)" aria-label="Bulan berikutnya" class="w-7 h-7 rounded-full hover:bg-violetBrand-50 text-slate-400 hover:text-violetBrand-600 flex items-center justify-center transition">&rsaquo;</button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 mb-2">
+                <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+              </div>
+              <div id="mini-calendar-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card print-break">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="font-display font-bold text-ink text-sm">Distribusi Severity</h3>
+                  <p class="text-[11px] text-slate-400">Klasifikasi Fused Risk Score</p>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-violetBrand-50 text-violetBrand-700">Live</span>
+              </div>
+              <div class="relative h-[180px] w-full my-2 flex items-center justify-center">
+                <canvas id="severityChart"></canvas>
+              </div>
+              <div id="severity-legend" class="space-y-2 pt-3 border-t border-[#ECEEF6] text-xs"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card print-break">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-ink text-sm">Linimasa Deteksi &amp; SPI</h3>
+                  <p class="text-[11px] text-slate-400">Kronologi anomali terbaru</p>
+                </div>
+                <button type="button" onclick="switchTab('triage')" aria-label="Buka semua peringatan" class="w-7 h-7 rounded-full hero-gradient text-white flex items-center justify-center shadow-sm hover:opacity-90 transition text-sm font-bold">+</button>
+              </div>
+              <div id="right-rail-timeline" class="space-y-3"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VIEW 2: TRIAGE -->
+      <section id="view-triage" class="tab-view hidden space-y-5">
+        <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-ink text-base">Antrean Peringatan &amp; Triage Insiden</h2>
+              <p class="text-xs text-slate-500">Prioritaskan investigasi berdasarkan Fused Risk Score dan korelasi lintas sumber</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="triage-search" oninput="renderTriageTable()" type="search" placeholder="Cari waktu atau sinyal..." class="text-xs px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] focus:bg-white focus:outline-none focus:border-violetBrand-500 w-48 sm:w-56" />
+              <select id="triage-severity-filter" onchange="renderTriageTable()" aria-label="Filter Severity" class="text-xs px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] focus:outline-none focus:border-violetBrand-500">
+                <option value="ALL">Severity: Semua</option>
+                <option value="Critical" selected>Critical</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <select id="triage-status-filter" onchange="renderTriageTable()" aria-label="Filter Status" class="text-xs px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] focus:outline-none focus:border-violetBrand-500">
+                <option value="ALL">Status: Semua</option>
+                <option value="Open">Open</option>
+                <option value="Investigating">Investigating</option>
+                <option value="Resolved">Resolved</option>
+                <option value="False Positive">False Positive</option>
+              </select>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-label="Tabel Peringatan Anomali" class="table-wrapper border border-[#ECEEF6] rounded-2xl max-h-[540px]">
+            <table class="w-full text-left text-xs sm:text-[13px]">
+              <thead>
+                <tr class="bg-[#F8F8FD] text-slate-500 border-b border-[#ECEEF6] text-[11px] uppercase tracking-wider">
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Timestamp</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Unit / Entitas</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Fused Score</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Severity</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Ringkasan Sinyal</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Rule-Based</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Status</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="triage-table-body" class="divide-y divide-[#F1F2F9] bg-white"></tbody>
+            </table>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span id="triage-count-info">Menampilkan 0 insiden</span>
+            <span>Maksimal 60 baris teratas berdasarkan skor tertinggi</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MODEL LAB -->
+      <section id="view-modellab" class="tab-view hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <div class="xl:col-span-2 bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="font-display font-bold text-ink text-base">ARTIVIGIL Ensemble vs Baseline Rule-Based</h2>
+                <p class="text-xs text-slate-500">Perbandingan Precision, Recall (ADR), dan F1-Score hasil pengujian PyTorch</p>
+              </div>
+              <span id="modellab-mode-badge" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-violetBrand-50 text-violetBrand-700 self-start">Kalibrasi Default Colab</span>
+            </div>
+            <div class="relative h-[300px] w-full">
+              <canvas id="comparisonChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h2 class="font-display font-bold text-ink text-base">Simulator Kalibrasi</h2>
+                <span id="calib-lock-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700">Hanya Direktur</span>
+              </div>
+              <p class="text-xs text-slate-500 mb-5">Uji skenario What-If pada threshold dan bobot paralel secara real-time.</p>
+
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-slate-600">Threshold Deteksi</span>
+                    <span id="sim-threshold-val" class="text-violetBrand-700 font-bold">50</span>
+                  </div>
+                  <input id="sim-threshold" type="range" min="30" max="85" step="1" value="50" oninput="handleCalibrationChange()" class="w-full violet-slider cursor-pointer" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-slate-600">Bobot 3a. Autoencoder</span>
+                    <span id="sim-ae-val" class="text-emerald-600 font-bold">35%</span>
+                  </div>
+                  <input id="sim-ae" type="range" min="0" max="100" step="5" value="35" oninput="handleCalibrationChange()" class="w-full violet-slider cursor-pointer" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-slate-600">Bobot 3b. LSTM</span>
+                    <span id="sim-lstm-val" class="text-amber-600 font-bold">30%</span>
+                  </div>
+                  <input id="sim-lstm" type="range" min="0" max="100" step="5" value="30" oninput="handleCalibrationChange()" class="w-full violet-slider cursor-pointer" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-slate-600">Bobot 3c. Transformer</span>
+                    <span id="sim-tf-val" class="text-sky-600 font-bold">35%</span>
+                  </div>
+                  <input id="sim-tf" type="range" min="0" max="100" step="5" value="35" oninput="handleCalibrationChange()" class="w-full violet-slider cursor-pointer" />
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 mt-5 border-t border-[#ECEEF6] flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">Otomatis ternormalisasi 100%</span>
+              <button type="button" id="btn-reset-calib" onclick="resetCalibration()" class="px-3.5 py-1.5 rounded-full bg-violetBrand-50 hover:bg-violetBrand-100 text-xs font-semibold text-violetBrand-700 transition">
+                Reset Default
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break">
+          <div class="mb-4">
+            <h2 class="font-display font-bold text-ink text-base">Tabel Evaluasi Lengkap 5 Model</h2>
+            <p class="text-xs text-slate-500">Metrik Precision, Recall (ADR), F1-Score, False Positive Rate (FPR), serta TP, FP, FN</p>
+          </div>
+          <div tabindex="0" role="region" aria-label="Tabel Evaluasi Model" class="table-wrapper border border-[#ECEEF6] rounded-2xl">
+            <table class="w-full text-left text-xs sm:text-[13px]">
+              <thead>
+                <tr class="bg-[#F8F8FD] text-slate-500 border-b border-[#ECEEF6] text-[11px] uppercase tracking-wider">
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Model</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold text-right">Precision</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold text-right">Recall (ADR)</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold text-right">F1-Score</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold text-right">FPR</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold text-right">TP</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold text-right">FP</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold text-right">FN</th>
+                </tr>
+              </thead>
+              <tbody id="eval-table-body" class="divide-y divide-[#F1F2F9] bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break">
+          <h2 class="font-display font-bold text-ink text-base mb-1">Arsitektur 6 Tahap ARTIVIGIL Research Framework</h2>
+          <p class="text-xs text-slate-500 mb-4">Alur end-to-end deteksi dini anomali finansial &amp; operasional berbasis semi-supervised deep learning</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+              <div class="text-[11px] font-bold text-violetBrand-600 mb-1">01. Data Collection</div>
+              <div class="text-xs text-slate-600">API &amp; streaming ERP, IT System Log &amp; Sensor</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+              <div class="text-[11px] font-bold text-violetBrand-600 mb-1">02. Pre-processing</div>
+              <div class="text-xs text-slate-600">Cleaning, Timestamp Alignment &amp; Normalisasi</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-violetBrand-50 border border-violetBrand-200">
+              <div class="text-[11px] font-bold text-violetBrand-700 mb-1">03. Parallel AI</div>
+              <div class="text-xs text-ink">Autoencoder, LSTM &amp; Transformer paralel</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+              <div class="text-[11px] font-bold text-violetBrand-600 mb-1">04. Scoring Fusion</div>
+              <div class="text-xs text-slate-600">Risk Severity berjenjang Low, Medium, Critical</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+              <div class="text-[11px] font-bold text-violetBrand-600 mb-1">05. Evaluation</div>
+              <div class="text-xs text-slate-600">Validasi Precision, Recall, F1 &amp; FPR</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[11px] font-bold text-emerald-700 mb-1">06. Dashboard SPI</div>
+              <div class="text-xs text-emerald-900">Early Warning, Root-Cause &amp; Ekspor Audit</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: CSV -->
+      <section id="view-csv" class="tab-view hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-ink text-base">Unggah &amp; Skoring CSV Langsung di Peramban</h2>
+                <p class="text-xs text-slate-500">Mendukung berkas CSV hasil ekspor Google Colab maupun CSV operasional mentah</p>
+              </div>
+              <button type="button" onclick="downloadTemplateCSV()" class="px-4 py-2 rounded-full bg-violetBrand-50 hover:bg-violetBrand-100 text-xs font-semibold text-violetBrand-700 transition inline-flex items-center gap-2 self-start">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" />
+                </svg>
+                <span>Unduh Template CSV</span>
+              </button>
+            </div>
+
+            <div id="csv-dropzone" class="border-2 border-dashed border-violetBrand-200 hover:border-violetBrand-500 rounded-3xl p-10 text-center transition bg-violetBrand-50/40 cursor-pointer" onclick="triggerCsvInput()">
+              <input id="csv-file-input" type="file" accept=".csv" class="hidden" onchange="handleCsvFile(this.files[0])" />
+              <div class="w-14 h-14 rounded-2xl bg-white text-violetBrand-600 shadow-card flex items-center justify-center mx-auto mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <p class="text-sm font-bold text-ink">Tarik &amp; lepaskan berkas .csv di sini, atau klik untuk memilih</p>
+              <p class="text-xs text-slate-500 mt-1.5">
+                Kolom: <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">timestamp</code>, <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">erp_cost_idr</code>, <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">it_log_events</code>, <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">sensor_metric</code>
+              </p>
+              <p id="csv-rbac-hint" class="hidden text-xs text-amber-700 font-semibold mt-3">Mode Komisaris (Read-Only): Unggah CSV dinonaktifkan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+                <div class="font-bold text-ink">1. Cleaning Otomatis</div>
+                <p class="text-slate-500 mt-1">Interpolasi linier otomatis untuk sel kosong (missing values).</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+                <div class="font-bold text-ink">2. Baseline 40% Normal</div>
+                <p class="text-slate-500 mt-1">Kalibrasi robust z-score &amp; sliding window tanpa data leakage.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+                <div class="font-bold text-ink">3. Skoring 3 Kanal</div>
+                <p class="text-slate-500 mt-1">Menghasilkan Fused Risk Score &amp; evaluasi instan di semua tab.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card flex flex-col justify-between">
+            <div>
+              <h3 class="font-display font-bold text-ink text-base mb-1">Verifikasi Pre-processing</h3>
+              <p class="text-xs text-slate-500 mb-4">Ringkasan berkas CSV terakhir yang diunggah</p>
+
+              <div id="csv-verify-empty" class="py-12 px-4 text-center text-xs text-slate-400 border border-dashed border-[#ECEEF6] rounded-2xl bg-[#F8F8FD]">
+                Belum ada berkas CSV kustom yang diunggah. Unggah berkas atau unduh template simulasi untuk mencoba.
+              </div>
+
+              <div id="csv-verify-card" class="hidden space-y-3 text-xs">
+                <div class="flex justify-between py-2 border-b border-[#F1F2F9]">
+                  <span class="text-slate-500">Nama Berkas</span>
+                  <span id="csv-v-name" class="font-semibold text-ink truncate max-w-[160px]">-</span>
+                </div>
+                <div class="flex justify-between py-2 border-b border-[#F1F2F9]">
+                  <span class="text-slate-500">Total Baris</span>
+                  <span id="csv-v-rows" class="font-bold text-ink">0</span>
+                </div>
+                <div class="flex justify-between py-2 border-b border-[#F1F2F9]">
+                  <span class="text-slate-500">Missing Values</span>
+                  <span id="csv-v-missing" class="font-bold text-emerald-600">0 &rarr; 0</span>
+                </div>
+                <div class="flex justify-between py-2 border-b border-[#F1F2F9]">
+                  <span class="text-slate-500">Mode Skoring</span>
+                  <span id="csv-v-mode" class="font-semibold text-violetBrand-600">-</span>
+                </div>
+                <div class="py-2">
+                  <span class="text-slate-500 block mb-2">Kolom Fitur Terdeteksi</span>
+                  <div id="csv-v-cols" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btn-view-csv-results" onclick="switchTab('overview')" class="hidden mt-4 w-full py-2.5 px-4 rounded-full hero-gradient text-white text-xs font-bold transition shadow-glow">
+              Lihat Hasil di Dashboard &rarr;
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: AUDIT -->
+      <section id="view-audit" class="tab-view hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card flex flex-col justify-between gap-4">
+            <div>
+              <div class="w-10 h-10 rounded-2xl bg-violetBrand-50 text-violetBrand-600 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+              </div>
+              <h3 class="font-display font-bold text-ink text-sm">Ekspor Data Skoring (CSV)</h3>
+              <p class="text-xs text-slate-500 mt-1">Unduh seluruh baris deret waktu beserta skor AE, LSTM, Transformer, dan status triage SPI.</p>
+            </div>
+            <button type="button" onclick="exportScoredCSV()" class="w-full py-2.5 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white text-xs font-bold transition">
+              Unduh CSV Terkalibrasi
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card flex flex-col justify-between gap-4">
+            <div>
+              <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+                </svg>
+              </div>
+              <h3 class="font-display font-bold text-ink text-sm">Ringkasan Evaluasi (JSON)</h3>
+              <p class="text-xs text-slate-500 mt-1">Format terstruktur untuk integrasi API pelaporan tata kelola TI &amp; manajemen risiko BUMN.</p>
+            </div>
+            <button type="button" onclick="exportSummaryJSON()" class="w-full py-2.5 rounded-full bg-violetBrand-50 hover:bg-violetBrand-100 text-violetBrand-700 text-xs font-bold transition">
+              Unduh Summary JSON
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card flex flex-col justify-between gap-4">
+            <div>
+              <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                </svg>
+              </div>
+              <h3 class="font-display font-bold text-ink text-sm">Cetak Laporan Eksekutif</h3>
+              <p class="text-xs text-slate-500 mt-1">Siap cetak atau simpan PDF sebagai bukti pendukung pemeriksaan SPI &amp; audit eksternal BPK RI.</p>
+            </div>
+            <button type="button" onclick="printExecutiveReport()" class="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-ink text-xs font-bold transition">
+              Cetak / Simpan PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-ink text-base">Jejak Audit Aktivitas (Audit Trail)</h2>
+              <p class="text-xs text-slate-500">Rekam jejak otomatis seluruh tindakan triage, kalibrasi, dan ekspor sesuai Permen BUMN PER-2/MBU/03/2023</p>
+            </div>
+            <button type="button" onclick="resetDemoData()" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition self-start">
+              Reset Data Demo
+            </button>
+          </div>
+          <div tabindex="0" role="region" aria-label="Tabel Jejak Audit" class="table-wrapper border border-[#ECEEF6] rounded-2xl max-h-[420px]">
+            <table class="w-full text-left text-xs sm:text-[13px]">
+              <thead>
+                <tr class="bg-[#F8F8FD] text-slate-500 border-b border-[#ECEEF6] text-[11px] uppercase tracking-wider">
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Waktu</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Peran RBAC</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Kategori</th>
+                  <th scope="col" class="py-3.5 px-4 font-semibold">Detail Aktivitas</th>
+                </tr>
+              </thead>
+              <tbody id="audit-table-body" class="divide-y divide-[#F1F2F9] bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: PLANS -->
+      <section id="view-plans" class="tab-view hidden space-y-6">
+        <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 sm:p-8 shadow-card">
+          <div class="max-w-2xl mb-8">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violetBrand-50 text-violetBrand-700">Model Bisnis B2B / B2G BUMN</span>
+            <h2 class="font-display font-extrabold text-ink text-xl sm:text-2xl mt-3">Skema Adopsi &amp; Lisensi ARTIVIGIL</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+              Dirancang selaras dengan siklus anggaran RKAP tahunan BUMN, kedaulatan data on-premise/private cloud, serta kepatuhan UU No. 1/2025 dan Permen BUMN PER-2/MBU/03/2023.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="rounded-3xl border border-[#ECEEF6] p-6 flex flex-col justify-between bg-[#FAF9FF]">
+              <div>
+                <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm mb-4">01</div>
+                <h3 class="font-display font-bold text-ink text-base">Pilot Project (PoC)</h3>
+                <p class="text-xs text-slate-500 mt-1">Uji coba 3 bulan pada 1 unit pembangkit, kilang, atau wilayah distribusi.</p>
+                <div class="mt-5 mb-6">
+                  <span class="font-display text-3xl font-extrabold text-ink">Rp 75 Jt</span>
+                  <span class="text-xs text-slate-400"> / 3 bulan</span>
+                </div>
+                <ul class="space-y-2.5 text-xs text-slate-600">
+                  <li class="flex items-center gap-2"><span class="text-violetBrand-600 font-bold">✓</span> Kalibrasi 3 model Deep Learning</li>
+                  <li class="flex items-center gap-2"><span class="text-violetBrand-600 font-bold">✓</span> Validasi akurasi vs Rule-Based</li>
+                  <li class="flex items-center gap-2"><span class="text-violetBrand-600 font-bold">✓</span> Laporan bukti siap ajukan RKAP</li>
+                </ul>
+              </div>
+              <button type="button" onclick="showToast('Simulasi permintaan Pilot PoC dicatat pada Audit Log.', 'success'); addAudit('Skema BUMN', 'Memilih simulasi paket Pilot Project (Rp75 Jt / 3 bulan)');" class="mt-6 w-full py-2.5 rounded-full bg-white border border-violetBrand-200 hover:bg-violetBrand-50 text-violetBrand-700 text-xs font-bold transition">
+                Ajukan Pilot Unit
+              </button>
+            </div>
+
+            <div class="rounded-3xl border border-[#ECEEF6] p-6 flex flex-col justify-between bg-white">
+              <div>
+                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm mb-4">02</div>
+                <h3 class="font-display font-bold text-ink text-base">Setup &amp; Integrasi ERP</h3>
+                <p class="text-xs text-slate-500 mt-1">Biaya integrasi awal satu kali dengan SAP/ERP, IT Log, dan Sensor.</p>
+                <div class="mt-5 mb-6">
+                  <span class="font-display text-3xl font-extrabold text-ink">Rp 125 Jt</span>
+                  <span class="text-xs text-slate-400"> / satu kali</span>
+                </div>
+                <ul class="space-y-2.5 text-xs text-slate-600">
+                  <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Konektor API &amp; data streaming</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Instalasi kontainer on-premise</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Pelatihan onboarding tim SPI &amp; TI</li>
+                </ul>
+              </div>
+              <button type="button" onclick="showToast('Simulasi Setup & Integrasi dicatat pada Audit Log.', 'success'); addAudit('Skema BUMN', 'Meninjau paket Setup & Integrasi ERP (Rp125 Jt)');" class="mt-6 w-full py-2.5 rounded-full bg-violetBrand-50 hover:bg-violetBrand-100 text-violetBrand-700 text-xs font-bold transition">
+                Pelajari Integrasi
+              </button>
+            </div>
+
+            <div class="rounded-3xl border-2 border-violetBrand-500 p-6 flex flex-col justify-between bg-white shadow-soft relative">
+              <span class="absolute -top-3 right-6 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full hero-gradient text-white shadow-sm">Utama (ACV)</span>
+              <div>
+                <div class="w-10 h-10 rounded-2xl bg-violetBrand-100 text-violetBrand-700 flex items-center justify-center font-bold text-sm mb-4">03</div>
+                <h3 class="font-display font-bold text-ink text-base">Annual License (ACV)</h3>
+                <p class="text-xs text-slate-500 mt-1">Lisensi tahunan berulang per unit operasional dengan SLA penuh.</p>
+                <div class="mt-5 mb-6">
+                  <span class="font-display text-3xl font-extrabold text-violetBrand-700">Rp 300 Jt</span>
+                  <span class="text-xs text-slate-400"> / unit / tahun</span>
+                </div>
+                <ul class="space-y-2.5 text-xs text-slate-600">
+                  <li class="flex items-center gap-2"><span class="text-violetBrand-600 font-bold">✓</span> Dasbor real-time &amp; Root-Cause Tracing</li>
+                  <li class="flex items-center gap-2"><span class="text-violetBrand-600 font-bold">✓</span> Pembaruan model Deep Learning berkala</li>
+                  <li class="flex items-center gap-2"><span class="text-violetBrand-600 font-bold">✓</span> Enkripsi, RBAC &amp; ekspor bukti BPK RI</li>
+                </ul>
+              </div>
+              <button type="button" onclick="showToast('Simulasi Lisensi Tahunan ACV dicatat pada Audit Log.', 'success'); addAudit('Skema BUMN', 'Memilih simulasi Annual License ACV (Rp300 Jt/unit/tahun)');" class="mt-6 w-full py-2.5 rounded-full hero-gradient hover:opacity-95 text-white text-xs font-bold transition shadow-glow">
+                Aktifkan Lisensi Unit
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-6 border-t border-[#ECEEF6] grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+            <div class="p-4 rounded-2xl bg-[#F8F8FD]">
+              <div class="text-[11px] font-semibold text-slate-400 uppercase">TAM (113 BUMN)</div>
+              <div class="font-display font-extrabold text-ink text-lg mt-0.5">725 Unit • Rp 217,5 M/thn</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F8F8FD]">
+              <div class="text-[11px] font-semibold text-slate-400 uppercase">SAM (4 Klaster Prioritas)</div>
+              <div class="font-display font-extrabold text-ink text-lg mt-0.5">325 Unit • Rp 97,5 M/thn</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-violetBrand-50">
+              <div class="text-[11px] font-semibold text-violetBrand-600 uppercase">SOM Target 5 Tahun</div>
+              <div class="font-display font-extrabold text-violetBrand-700 text-lg mt-0.5">33 Unit • Rp 9,9 M/thn</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER -->
+  <div id="detail-drawer-backdrop" onclick="closeIncidentDrawer()" class="fixed inset-0 bg-ink/35 backdrop-blur-xs z-[60] hidden"></div>
+  <aside id="detail-drawer" aria-label="Detail Investigasi Insiden" class="fixed top-0 right-0 z-[70] h-screen w-full max-w-md bg-white shadow-2xl border-l border-[#ECEEF6] flex flex-col transition-transform duration-200 slide-over-enter">
+    <div class="px-6 py-5 border-b border-[#ECEEF6] flex items-center justify-between bg-[#FAF9FF]">
+      <div>
+        <div class="flex items-center gap-2">
+          <h3 class="font-display font-bold text-ink text-base">Detail Investigasi</h3>
+          <span id="drawer-severity-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">Critical</span>
+        </div>
+        <p id="drawer-timestamp" class="text-xs text-slate-500 mt-0.5">-</p>
+      </div>
+      <button type="button" onclick="closeIncidentDrawer()" aria-label="Tutup panel" class="p-1.5 rounded-xl text-slate-400 hover:text-ink hover:bg-violetBrand-50 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-5 text-sm">
+      <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6] space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">ARTIVIGIL Fused Risk Score</span>
+          <span id="drawer-fused-score" class="font-display text-2xl font-extrabold text-rose-600">98,40</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#ECEEF6] text-center">
+          <div class="bg-white rounded-xl p-2.5 border border-[#ECEEF6]">
+            <div class="text-[10px] text-slate-400 font-medium">Autoencoder</div>
+            <div id="drawer-ae-score" class="font-bold text-ink text-sm mt-0.5">-</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-[#ECEEF6]">
+            <div class="text-[10px] text-slate-400 font-medium">LSTM</div>
+            <div id="drawer-lstm-score" class="font-bold text-ink text-sm mt-0.5">-</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-[#ECEEF6]">
+            <div class="text-[10px] text-slate-400 font-medium">Transformer</div>
+            <div id="drawer-tf-score" class="font-bold text-ink text-sm mt-0.5">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Perbandingan Sinyal vs Baseline Normal</h4>
+        <div id="drawer-features" class="space-y-2 text-xs"></div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-violetBrand-50 border border-violetBrand-200">
+        <div class="text-xs font-bold text-violetBrand-800 mb-1">Rekomendasi Mitigasi &amp; Root-Cause</div>
+        <p id="drawer-recommendation" class="text-xs text-violetBrand-900/80 leading-relaxed">-</p>
+      </div>
+
+      <div class="space-y-3 pt-3 border-t border-[#ECEEF6]">
+        <div class="flex items-center justify-between">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aksi Triage &amp; Catatan SPI</h4>
+          <span id="drawer-status-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Open</span>
+        </div>
+
+        <div id="drawer-readonly-notice" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl p-3">
+          Mode <strong>Komisaris / Executive Viewer</strong> bersifat read-only. Ubah peran ke Analis atau Direktur untuk melakukan triage.
+        </div>
+
+        <div id="drawer-action-controls" class="space-y-3">
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="updateIncidentStatus('Investigating')" class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">Investigasi</button>
+            <button type="button" onclick="updateIncidentStatus('Resolved')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">Selesai</button>
+            <button type="button" onclick="updateIncidentStatus('False Positive')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition">False Pos.</button>
+          </div>
+          <div>
+            <textarea id="drawer-note-input" rows="2" placeholder="Tambahkan catatan investigasi untuk Audit Log..." class="w-full text-xs p-3 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500"></textarea>
+            <button type="button" onclick="saveIncidentNote()" class="mt-2 w-full py-2.5 px-4 rounded-full hero-gradient text-white text-xs font-bold transition shadow-sm">
+              Simpan Catatan Audit
+            </button>
+          </div>
+        </div>
+
+        <div id="drawer-notes-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const fmtInt = (n) => new Intl.NumberFormat('id-ID').format(Math.round(n || 0));
+    const fmtPct = (v) => (v * 100).toFixed(2).replace('.', ',') + '%';
+    const fmtPct1 = (v) => (v * 100).toFixed(1).replace('.', ',') + '%';
+    const fmtDec = (v, d = 2) => Number(v || 0).toFixed(d).replace('.', ',');
+    const fmtRp = (v) => 'Rp ' + fmtInt(v);
+
+    function mulberry32(seed) {
+      let a = seed;
+      return function () {
+        let t = (a += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+        dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+      }
+    }
+
+    function generateSimulatedSeries(mode) {
+      const rand = mulberry32(mode === 'PLN_SIMULASI' ? 1042 : mode === 'PERTAMINA_SIMULASI' ? 2042 : 3042);
+      const rows = [];
+
+      if (mode === 'PLN_SIMULASI' || mode === 'PERTAMINA_SIMULASI') {
+        const isPLN = mode === 'PLN_SIMULASI';
+        const total = 709;
+        const start = new Date('2026-11-15T11:00:00');
+        const episodes = [
+          { start: 315, end: 325, label: 'Lonjakan Biaya Pengadaan ERP + Anomali Auth IT', ruleStart: 322 },
+          { start: 465, end: 476, label: isPLN ? 'Penurunan Efisiensi Turbin PLTU + Error Log SCADA' : 'Anomali Tekanan Pipa JBB + Lonjakan Log IT', ruleStart: 473 },
+          { start: 605, end: 615, label: 'Deviasi Biaya Pemeliharaan ERP + Degradasi Sensor', ruleStart: 612 },
+        ];
+
+        for (let i = 0; i < total; i++) {
+          const dt = new Date(start.getTime() + i * 3600 * 1000);
+          const ts = dt.toISOString().slice(0, 16).replace('T', ' ');
+          const ep = episodes.find((e) => i >= e.start && i <= e.end);
+          const isTail = episodes.some((e) => i > e.end && i <= e.end + 11);
+
+          let erp = isPLN ? 196000000 + (rand() - 0.5) * 18000000 : 100000000 + (rand() - 0.5) * 10000000;
+          let itLog = isPLN ? Math.round(1 + rand() * 4) : Math.round(2 + rand() * 3);
+          let sensor = isPLN ? 86.7 + (rand() - 0.5) * 2.2 : 99.4 + (rand() - 0.5) * 0.7;
+
+          let actual = 0, ruleFlag = 0;
+          let ae = 6 + rand() * 24, lstm = 7 + rand() * 23, tf = 5 + rand() * 25;
+          let rootCause = 'Operasi Normal';
+
+          if (ep) {
+            actual = 1;
+            ruleFlag = i >= ep.ruleStart ? 1 : 0;
+            erp *= isPLN ? 1.38 + rand() * 0.14 : 1.42 + rand() * 0.15;
+            itLog += Math.round(16 + rand() * 14);
+            sensor -= isPLN ? 6.5 + rand() * 3.5 : 4.2 + rand() * 2.4;
+            ae = 82 + rand() * 18;
+            lstm = 85 + rand() * 15;
+            tf = 88 + rand() * 12;
+            rootCause = ep.label;
+          } else if (isTail) {
+            ae = 68 + rand() * 24;
+            lstm = 70 + rand() * 22;
+            tf = 72 + rand() * 20;
+            rootCause = 'Transisi Pemulihan Window 12-Jam';
+          } else if (rand() < 0.015) {
+            ae = 46 + rand() * 22;
+            lstm = 44 + rand() * 20;
+            tf = 48 + rand() * 22;
+            rootCause = 'Fluktuasi Beban Puncak Operasional';
+          }
+
+          const fused = Math.min(100, Math.max(0, 0.35 * ae + 0.30 * lstm + 0.35 * tf));
+          const severity = fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low';
+
+          rows.push({
+            id: `${mode}-${i}`, timestamp: ts, unit: isPLN ? 'PLTU Paiton Unit 1-2' : 'Pertamina Region JBB',
+            erp_cost_idr: Math.round(erp), it_log_events: itLog, sensor_metric: Number(sensor.toFixed(2)),
+            actual_anomaly: actual, rule_flag: ruleFlag,
+            score_autoencoder: Number(ae.toFixed(2)), score_lstm: Number(lstm.toFixed(2)), score_transformer: Number(tf.toFixed(2)),
+            fused_risk_score: Number(fused.toFixed(2)), severity, rootCause,
+          });
+        }
+        return rows;
+      }
+
+      const start = new Date('2026-04-01T00:00:00');
+      for (let i = 0; i < 240; i++) {
+        const dt = new Date(start.getTime() + i * 15 * 60 * 1000);
+        const ts = dt.toISOString().slice(0, 16).replace('T', ' ');
+        const isAnom = (i % 29 === 11) || (i % 47 === 19);
+        let airTemp = 300.1 + (rand() - 0.5) * 3.0;
+        let torque = 40.2 + (rand() - 0.5) * 14.0;
+        let toolWear = (i * 2) % 210;
+        let ae = 10 + rand() * 24, lstm = 11 + rand() * 22, tf = 12 + rand() * 28;
+        let ruleFlag = 0, rootCause = 'Operasi Mesin Normal';
+
+        if (isAnom) {
+          torque += 22 + rand() * 10; toolWear = 205 + Math.round(rand() * 35);
+          ae = 62 + rand() * 32; lstm = 55 + rand() * 30; tf = 78 + rand() * 22;
+          ruleFlag = rand() < 0.35 ? 1 : 0; rootCause = 'Overstrain Torque & Tool Wear Kritis (UCI AI4I)';
+        } else if (rand() < 0.05) {
+          ae = 45 + rand() * 20; lstm = 40 + rand() * 18; tf = 58 + rand() * 25; rootCause = 'Drift Suhu Proses Ringan';
+        }
+
+        const fused = Math.min(100, Math.max(0, 0.55 * ae + 0.20 * lstm + 0.25 * tf));
+        const severity = fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low';
+        rows.push({
+          id: `AI4I-${i}`, timestamp: ts, unit: 'Industrial CNC Line (UCI)',
+          erp_cost_idr: Number(airTemp.toFixed(1)), it_log_events: Number(torque.toFixed(1)), sensor_metric: toolWear,
+          actual_anomaly: isAnom ? 1 : 0, rule_flag: ruleFlag,
+          score_autoencoder: Number(ae.toFixed(2)), score_lstm: Number(lstm.toFixed(2)), score_transformer: Number(tf.toFixed(2)),
+          fused_risk_score: Number(fused.toFixed(2)), severity, rootCause,
+        });
+      }
+      return rows;
+    }
+
+    const BUILTIN_DATASETS = {
+      PLN_SIMULASI: {
+        key: 'PLN_SIMULASI', name: 'PT PLN (Persero) — PLTU Paiton', badge: 'Terkalibrasi Colab',
+        meta: '709 titik uji deret waktu • 34 anomali aktual • 3 missing values dibersihkan • Klaster Energi & Migas',
+        license: 'Synthetic Calibrated (Original)', totalRows: 709, missingCleaned: 3,
+        riskLabel: 'Potensi Risiko', riskValue: 'Rp 4,82 M', riskSub: 'Deviasi biaya ERP & downtime terhindarkan',
+        defaultWeights: { ae: 35, lstm: 30, tf: 35, threshold: 50 }, severityDist: { Low: 628, Medium: 6, Critical: 75 },
+        featureMeta: [
+          { key: 'erp_cost_idr', tag: 'SAP / ERP', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Biaya Operasional ERP', unit: 'Rp/jam', baseline: 'Rp 185–208 Jt', format: 'rp', progress: 84 },
+          { key: 'it_log_events', tag: 'IT LOG', tagColor: 'text-violetBrand-600 bg-violetBrand-50', label: 'IT System Log Events', unit: 'event/jam', baseline: '1–5 event/jam', format: 'int', progress: 72 },
+          { key: 'sensor_metric', tag: 'SCADA / IOT', tagColor: 'text-sky-600 bg-sky-50', label: 'Efisiensi Sensor Turbin', unit: '%', baseline: '85,5–88,0%', format: 'pct', progress: 91 },
+        ],
+        evalTable: [
+          { Model: 'Baseline: Rule-Based Statis', Precision: 0.6250, Recall: 0.2941, F1: 0.4000, FPR: 0.0089, TP: 10, FP: 6, FN: 24 },
+          { Model: '3a. Autoencoder', Precision: 0.4595, Recall: 1.0000, F1: 0.6296, FPR: 0.0593, TP: 34, FP: 40, FN: 0 },
+          { Model: '3b. LSTM', Precision: 0.4658, Recall: 1.0000, F1: 0.6355, FPR: 0.0578, TP: 34, FP: 39, FN: 0 },
+          { Model: '3c. Transformer', Precision: 0.4359, Recall: 1.0000, F1: 0.6071, FPR: 0.0652, TP: 34, FP: 44, FN: 0 },
+          { Model: 'ARTIVIGIL Ensemble (Fusion)', Precision: 0.4416, Recall: 1.0000, F1: 0.6126, FPR: 0.0637, TP: 34, FP: 43, FN: 0 },
+        ],
+        rows: generateSimulatedSeries('PLN_SIMULASI'),
+      },
+      PERTAMINA_SIMULASI: {
+        key: 'PERTAMINA_SIMULASI', name: 'PT Pertamina (Persero) — Region JBB', badge: 'Terkalibrasi Colab',
+        meta: '709 titik uji deret waktu • 34 anomali aktual • 3 missing values dibersihkan • Subholding Patra Niaga',
+        license: 'Synthetic Calibrated (Original)', totalRows: 709, missingCleaned: 3,
+        riskLabel: 'Potensi Risiko', riskValue: 'Rp 3,15 M', riskSub: 'Deviasi distribusi ERP & anomali pipa JBB',
+        defaultWeights: { ae: 35, lstm: 30, tf: 35, threshold: 50 }, severityDist: { Low: 629, Medium: 8, Critical: 72 },
+        featureMeta: [
+          { key: 'erp_cost_idr', tag: 'SAP / ERP', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Biaya Distribusi ERP', unit: 'Rp/jam', baseline: 'Rp 94–106 Jt', format: 'rp', progress: 79 },
+          { key: 'it_log_events', tag: 'IT LOG', tagColor: 'text-violetBrand-600 bg-violetBrand-50', label: 'IT System Log Events', unit: 'event/jam', baseline: '2–5 event/jam', format: 'int', progress: 68 },
+          { key: 'sensor_metric', tag: 'PIPELINE', tagColor: 'text-sky-600 bg-sky-50', label: 'Sensor Tekanan Pipa', unit: '%', baseline: '99,0–99,8%', format: 'pct', progress: 94 },
+        ],
+        evalTable: [
+          { Model: 'Baseline: Rule-Based Statis', Precision: 0.6250, Recall: 0.2941, F1: 0.4000, FPR: 0.0089, TP: 10, FP: 6, FN: 24 },
+          { Model: '3a. Autoencoder', Precision: 0.4416, Recall: 1.0000, F1: 0.6126, FPR: 0.0637, TP: 34, FP: 43, FN: 0 },
+          { Model: '3b. LSTM', Precision: 0.4416, Recall: 1.0000, F1: 0.6126, FPR: 0.0637, TP: 34, FP: 43, FN: 0 },
+          { Model: '3c. Transformer', Precision: 0.4474, Recall: 1.0000, F1: 0.6182, FPR: 0.0622, TP: 34, FP: 42, FN: 0 },
+          { Model: 'ARTIVIGIL Ensemble (Fusion)', Precision: 0.4359, Recall: 1.0000, F1: 0.6071, FPR: 0.0652, TP: 34, FP: 44, FN: 0 },
+        ],
+        rows: generateSimulatedSeries('PERTAMINA_SIMULASI'),
+      },
+      AI4I_2020_PUBLIC: {
+        key: 'AI4I_2020_PUBLIC', name: 'Benchmark Publik — UCI AI4I 2020', badge: 'UCI CC BY 4.0',
+        meta: '9.995 titik uji sensor industri • 339 anomali aktual • 0 missing values (jendela grafik 240 titik)',
+        license: 'CC BY 4.0 (UCI ML Repository)', totalRows: 9995, missingCleaned: 0,
+        riskLabel: 'Kegagalan Terdeteksi', riskValue: '133 / 339', riskSub: '1,93x lebih tinggi dari Rule-Based (69)',
+        defaultWeights: { ae: 55, lstm: 20, tf: 25, threshold: 50 }, severityDist: { Low: 9281, Medium: 247, Critical: 467 },
+        featureMeta: [
+          { key: 'erp_cost_idr', tag: 'THERMAL', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Air Temperature [K]', unit: 'K', baseline: '298–302 K', format: 'dec', progress: 88 },
+          { key: 'it_log_events', tag: 'TORQUE', tagColor: 'text-violetBrand-600 bg-violetBrand-50', label: 'Torque [Nm]', unit: 'Nm', baseline: '30–50 Nm', format: 'dec', progress: 64 },
+          { key: 'sensor_metric', tag: 'WEAR', tagColor: 'text-sky-600 bg-sky-50', label: 'Tool Wear [min]', unit: 'min', baseline: '0–190 min', format: 'int', progress: 76 },
+        ],
+        evalTable: [
+          { Model: 'Baseline: Rule-Based Statis', Precision: 0.1241, Recall: 0.2035, F1: 0.1542, FPR: 0.0504, TP: 69, FP: 487, FN: 270 },
+          { Model: '3a. Autoencoder', Precision: 0.2093, Recall: 0.1593, F1: 0.1809, FPR: 0.0211, TP: 54, FP: 204, FN: 285 },
+          { Model: '3b. LSTM', Precision: 0.1649, Recall: 0.1386, F1: 0.1506, FPR: 0.0246, TP: 47, FP: 238, FN: 292 },
+          { Model: '3c. Transformer', Precision: 0.1309, Recall: 0.6637, F1: 0.2187, FPR: 0.1547, TP: 225, FP: 1494, FN: 114 },
+          { Model: 'ARTIVIGIL Ensemble (Fusion)', Precision: 0.2046, Recall: 0.3923, F1: 0.2690, FPR: 0.0535, TP: 133, FP: 517, FN: 206 },
+        ],
+        rows: generateSimulatedSeries('AI4I_2020_PUBLIC'),
+      },
+    };
+
+    const STORAGE_KEY = 'artivigil_demo_state_v2';
+    const USERS_STORAGE_KEY = 'artivigil_users_v1';
+    const ROLE_LABELS = { DIRECTOR: 'Direktur Risiko & Audit', ANALYST: 'Analis Operasi & SOC', VIEWER: 'Komisaris / Executive Viewer' };
+    const ROLE_GREETING = { DIRECTOR: 'Direktur', ANALYST: 'Analis SOC', VIEWER: 'Komisaris' };
+    const ROLE_INITIALS = { DIRECTOR: 'DR', ANALYST: 'AS', VIEWER: 'KM' };
+
+    let state = {
+      role: 'DIRECTOR', user: null, authMode: 'login', activeTab: 'overview', datasetKey: 'PLN_SIMULASI',
+      timelineWindow: 'all', visibleSeries: { fused: true, ae: false, lstm: false, tf: false },
+      calibration: { threshold: 50, ae: 35, lstm: 30, tf: 35, isCustom: false },
+      triageMap: {}, auditLog: [], customDataset: null, selectedIncidentId: null, portalSeen: false,
+      calendarDate: new Date(2026, 11, 14), selectedDay: 14,
+    };
+
+    let charts = { timeline: null, severity: null, comparison: null };
+
+    function getRegisteredUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveRegisteredUser(u) {
+      const list = getRegisteredUsers().filter((x) => x.email.toLowerCase() !== u.email.toLowerCase());
+      list.push(u);
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(list));
+    }
+    function getInitials(name, role) {
+      if (name && name.trim()) {
+        const parts = name.trim().split(/\s+/);
+        return ((parts[0][0] || '') + (parts[1] ? parts[1][0] : (parts[0][1] || ''))).toUpperCase();
+      }
+      return ROLE_INITIALS[role] || 'DR';
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.role = parsed.role || 'DIRECTOR';
+          state.user = parsed.user || null;
+          state.triageMap = parsed.triageMap || {};
+          state.auditLog = Array.isArray(parsed.auditLog) ? parsed.auditLog : [];
+          state.portalSeen = Boolean(parsed.portalSeen);
+        }
+      } catch (e) { console.error(e); }
+      if (state.auditLog.length === 0) addAudit('Sistem', 'Inisialisasi sesi ARTIVIGIL dengan kalibrasi PyTorch Google Colab', false);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          role: state.role, user: state.user, triageMap: state.triageMap,
+          auditLog: state.auditLog.slice(0, 100), portalSeen: state.portalSeen,
+        }));
+      } catch (e) { console.error(e); }
+    }
+
+    function addAudit(category, detail, shouldRender = true) {
+      const ts = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' });
+      state.auditLog.unshift({ timestamp: ts, role: ROLE_LABELS[state.role], category, detail });
+      saveState();
+      if (shouldRender && state.activeTab === 'audit') renderAuditTable();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = { info: 'bg-ink text-white border-violetBrand-700', success: 'bg-emerald-600 text-white border-emerald-500', warn: 'bg-amber-500 text-white border-amber-400' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      const isLogin = mode === 'login';
+      document.getElementById('auth-login-view').classList.toggle('hidden', !isLogin);
+      document.getElementById('auth-signup-view').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-tab-login').className = isLogin
+        ? 'px-3.5 py-1.5 rounded-full bg-white text-violetBrand-700 shadow-card transition'
+        : 'px-3.5 py-1.5 rounded-full text-slate-500 hover:text-ink transition';
+      document.getElementById('auth-tab-signup').className = !isLogin
+        ? 'px-3.5 py-1.5 rounded-full bg-white text-violetBrand-700 shadow-card transition'
+        : 'px-3.5 py-1.5 rounded-full text-slate-500 hover:text-ink transition';
+      document.getElementById('auth-switch-text').textContent = isLogin ? 'Belum memiliki akun?' : 'Sudah memiliki akun?';
+      document.getElementById('auth-switch-btn').textContent = isLogin ? 'Daftar sekarang' : 'Masuk di sini';
+    }
+    function toggleAuthMode() { setAuthMode(state.authMode === 'login' ? 'signup' : 'login'); }
+    function togglePasswordVisibility(id) { const el = document.getElementById(id); if (el) el.type = el.type === 'password' ? 'text' : 'password'; }
+
+    function enterDashboardAs(userObj, entityKey) {
+      state.user = userObj;
+      state.role = userObj.role || 'DIRECTOR';
+      state.portalSeen = true;
+      if (entityKey && BUILTIN_DATASETS[entityKey]) {
+        state.datasetKey = entityKey;
+        document.getElementById('dataset-selector').value = entityKey;
+        const ds = getActiveDataset();
+        state.calibration = { threshold: ds.defaultWeights.threshold, ae: ds.defaultWeights.ae, lstm: ds.defaultWeights.lstm, tf: ds.defaultWeights.tf, isCustom: false };
+        syncCalibrationSliders();
+      }
+      document.getElementById('role-selector').value = state.role;
+      document.getElementById('role-avatar').textContent = getInitials(userObj.name, state.role);
+      document.getElementById('auth-screen').classList.add('hidden');
+      saveState();
+      switchTab('overview');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = (document.getElementById('login-email').value || '').trim();
+      const password = document.getElementById('login-password').value || '';
+      const found = getRegisteredUsers().find((u) => u.email.toLowerCase() === email.toLowerCase());
+      if (found) {
+        if (found.password !== password) { showToast('Kata sandi tidak sesuai untuk akun terdaftar.', 'warn'); return; }
+        addAudit('Autentikasi', `Login berhasil: ${found.name} (${found.email})`, false);
+        showToast(`Selamat datang kembali, ${found.name}!`, 'success');
+        enterDashboardAs(found, found.entity);
+        return;
+      }
+      const inferredRole = email.toLowerCase().includes('analis') || email.toLowerCase().includes('soc') ? 'ANALYST' : email.toLowerCase().includes('komisaris') ? 'VIEWER' : 'DIRECTOR';
+      const displayName = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      addAudit('Autentikasi', `Login korporasi: ${displayName} (${email})`, false);
+      showToast(`Login berhasil sebagai ${ROLE_LABELS[inferredRole]}!`, 'success');
+      enterDashboardAs({ name: displayName, email, role: inferredRole });
+    }
+
+    function handleSignupSubmit(e) {
+      e.preventDefault();
+      const name = (document.getElementById('signup-name').value || '').trim();
+      const email = (document.getElementById('signup-email').value || '').trim();
+      const entity = document.getElementById('signup-entity').value;
+      const role = document.getElementById('signup-role').value;
+      const password = document.getElementById('signup-password').value || '';
+      if (!name || !email || password.length < 6) { showToast('Lengkapi seluruh kolom pendaftaran (sandi minimal 6 karakter).', 'warn'); return; }
+      const newUser = { name, email, entity, role, password };
+      saveRegisteredUser(newUser);
+      addAudit('Pendaftaran', `Akun baru terdaftar: ${name} (${email}) — ${ROLE_LABELS[role]}`, false);
+      showToast(`Akun ${name} berhasil dibuat!`, 'success');
+      enterDashboardAs(newUser, entity);
+    }
+
+    function quickDemoLogin(role) {
+      const profiles = {
+        DIRECTOR: { name: 'Direktur SPI', email: 'direktur.spi@pln.co.id', role: 'DIRECTOR' },
+        ANALYST: { name: 'Analis SOC', email: 'analis.soc@pln.co.id', role: 'ANALYST' },
+        VIEWER: { name: 'Komisaris BUMN', email: 'komisaris@pln.co.id', role: 'VIEWER' },
+      };
+      const p = profiles[role] || profiles.DIRECTOR;
+      addAudit('Autentikasi', `Akses cepat demo: ${p.name} (${ROLE_LABELS[p.role]})`, false);
+      showToast(`Masuk sebagai ${ROLE_LABELS[p.role]}`, 'success');
+      enterDashboardAs(p);
+    }
+
+    function handleLogout() {
+      addAudit('Autentikasi', `Keluar sesi: ${(state.user && state.user.name) || ROLE_LABELS[state.role]}`, false);
+      state.user = null;
+      saveState();
+      toggleMobileSidebar(false);
+      setAuthMode('login');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      showToast('Anda telah keluar dari sesi ARTIVIGIL.', 'info');
+    }
+
+    function getActiveDataset() {
+      if (state.datasetKey === 'CUSTOM_CSV' && state.customDataset) return state.customDataset;
+      return BUILTIN_DATASETS[state.datasetKey] || BUILTIN_DATASETS.PLN_SIMULASI;
+    }
+    function getNormalizedWeights() {
+      const sum = state.calibration.ae + state.calibration.lstm + state.calibration.tf;
+      if (sum <= 0) return { ae: 0.34, lstm: 0.33, tf: 0.33 };
+      return { ae: state.calibration.ae / sum, lstm: state.calibration.lstm / sum, tf: state.calibration.tf / sum };
+    }
+
+    function computeActiveViewData() {
+      const ds = getActiveDataset();
+      const w = getNormalizedWeights();
+      const thr = state.calibration.threshold;
+      const rows = ds.rows.map((r) => {
+        const fused = state.calibration.isCustom ? Math.min(100, Math.max(0, w.ae * r.score_autoencoder + w.lstm * r.score_lstm + w.tf * r.score_transformer)) : r.fused_risk_score;
+        return { ...r, fused_risk_score: Number(fused.toFixed(2)), severity: fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low' };
+      });
+      if (!state.calibration.isCustom && ds.key !== 'CUSTOM_CSV') return { ds, rows, evalTable: ds.evalTable, severityDist: ds.severityDist };
+      const severityDist = { Low: 0, Medium: 0, Critical: 0 };
+      let tp = 0, fp = 0, fn = 0, tn = 0;
+      rows.forEach((r) => {
+        severityDist[r.severity]++;
+        const pred = r.fused_risk_score >= thr ? 1 : 0;
+        if (r.actual_anomaly === 1 && pred === 1) tp++; else if (r.actual_anomaly === 0 && pred === 1) fp++; else if (r.actual_anomaly === 1 && pred === 0) fn++; else tn++;
+      });
+      const prec = tp + fp > 0 ? tp / (tp + fp) : 0, rec = tp + fn > 0 ? tp / (tp + fn) : 0;
+      const evalTable = ds.evalTable.map((row) => row.Model.startsWith('ARTIVIGIL') ? { ...row, Precision: prec, Recall: rec, F1: prec + rec > 0 ? (2 * prec * rec) / (prec + rec) : 0, FPR: fp + tn > 0 ? fp / (fp + tn) : 0, TP: tp, FP: fp, FN: fn } : row);
+      return { ds, rows, evalTable, severityDist };
+    }
+
+    const TAB_META = {
+      overview: { title: () => `Selamat datang kembali, ${(state.user && state.user.name) ? state.user.name : ROLE_GREETING[state.role]}!`, sub: 'Pantau deteksi dini anomali keuangan & operasional BUMN secara real-time' },
+      triage: { title: () => 'Peringatan & Investigasi', sub: 'Incident Triage, Root-Cause Tracing lintas sumber & catatan SPI' },
+      modellab: { title: () => 'Evaluasi AI & Kalibrasi', sub: 'Benchmark PyTorch Deep Learning Ensemble vs Baseline Rule-Based' },
+      csv: { title: () => 'Unggah & Skoring CSV', sub: 'Pipeline Pre-processing & Skoring Multi-Sumber langsung di peramban' },
+      audit: { title: () => 'Log Audit & Laporan SPI', sub: 'Jejak Audit RBAC & Ekspor Bukti Pendukung Pemeriksaan BPK RI' },
+      plans: { title: () => 'Skema Implementasi BUMN', sub: 'Paket Pilot PoC, Integrasi ERP & Annual License selaras siklus RKAP' },
+    };
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-view').forEach((el) => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${tab}`);
+      if (target) target.classList.remove('hidden');
+      document.getElementById('header-page-title').textContent = TAB_META[tab].title();
+      document.getElementById('header-page-subtitle').textContent = TAB_META[tab].sub;
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-bold transition bg-violetBrand-50 text-violetBrand-600'
+          : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition text-slate-500 hover:bg-[#F8F8FD] hover:text-ink';
+      });
+      toggleMobileSidebar(false);
+      renderAll();
+    }
+
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+    function openAccessModal() { const dlg = document.getElementById('access-modal'); if (!dlg.open) dlg.showModal(); }
+    function closeAccessModal() { state.portalSeen = true; saveState(); const dlg = document.getElementById('access-modal'); if (dlg.open) dlg.close(); }
+    document.getElementById('access-modal').addEventListener('close', () => { state.portalSeen = true; saveState(); });
+    function selectRoleAndEnter(role) { state.portalSeen = true; handleRoleChange(role); closeAccessModal(); }
+
+    function handleRoleChange(role) {
+      state.role = role;
+      if (state.user) state.user.role = role;
+      document.getElementById('role-selector').value = role;
+      document.getElementById('role-avatar').textContent = getInitials(state.user && state.user.name, role);
+      document.getElementById('header-page-title').textContent = TAB_META[state.activeTab].title();
+      applyRBAC();
+      saveState();
+      addAudit('RBAC', `Beralih peran aktif ke ${ROLE_LABELS[role]}`);
+      showToast(`Peran aktif: ${ROLE_LABELS[role]}`, 'info');
+    }
+
+    function applyRBAC() {
+      const isDirector = state.role === 'DIRECTOR';
+      const isViewer = state.role === 'VIEWER';
+      ['sim-threshold', 'sim-ae', 'sim-lstm', 'sim-tf', 'btn-reset-calib'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) { el.disabled = !isDirector; el.classList.toggle('opacity-50', !isDirector); el.classList.toggle('cursor-not-allowed', !isDirector); }
+      });
+      document.getElementById('calib-lock-badge').classList.toggle('hidden', isDirector);
+      const dz = document.getElementById('csv-dropzone'), hint = document.getElementById('csv-rbac-hint');
+      if (dz && hint) { dz.classList.toggle('opacity-60', isViewer); hint.classList.toggle('hidden', !isViewer); }
+      const ro = document.getElementById('drawer-readonly-notice'), ac = document.getElementById('drawer-action-controls');
+      if (ro && ac) { ro.classList.toggle('hidden', !isViewer); ac.classList.toggle('hidden', isViewer); }
+    }
+
+    function handleDatasetChange(key) {
+      state.datasetKey = key;
+      const ds = getActiveDataset();
+      state.calibration = { threshold: ds.defaultWeights.threshold, ae: ds.defaultWeights.ae, lstm: ds.defaultWeights.lstm, tf: ds.defaultWeights.tf, isCustom: false };
+      syncCalibrationSliders();
+      addAudit('Dataset', `Mengganti entitas/dataset aktif ke ${ds.name}`);
+      showToast(`Dataset aktif: ${ds.name}`, 'info');
+      renderAll();
+    }
+
+    function renderAll() {
+      const viewData = computeActiveViewData();
+      document.getElementById('sidebar-critical-badge').textContent = fmtInt(viewData.severityDist.Critical);
+      if (state.activeTab === 'overview') renderOverview(viewData);
+      if (state.activeTab === 'triage') renderTriageTable(viewData);
+      if (state.activeTab === 'modellab') renderModelLab(viewData);
+      if (state.activeTab === 'audit') renderAuditTable();
+      applyRBAC();
+    }
+
+    function renderOverview(viewData) {
+      const { ds, rows, evalTable, severityDist } = viewData;
+      const rule = evalTable[0], artivigil = evalTable[evalTable.length - 1], w = getNormalizedWeights();
+      document.getElementById('ov-entity-title').textContent = ds.name;
+      document.getElementById('ov-dataset-badge').textContent = state.calibration.isCustom ? 'Simulasi What-If' : ds.badge;
+      document.getElementById('ov-entity-meta').textContent = ds.meta;
+      document.getElementById('ov-weights-pill').textContent = `AE ${Math.round(w.ae * 100)}% • LSTM ${Math.round(w.lstm * 100)}% • TF ${Math.round(w.tf * 100)}%`;
+      document.getElementById('ov-threshold-pill').textContent = `Threshold ${state.calibration.threshold}`;
+
+      const mult = rule.Recall > 0 ? (artivigil.Recall / rule.Recall) : 1;
+      document.getElementById('kpi-recall-val').textContent = fmtPct(artivigil.Recall);
+      document.getElementById('kpi-recall-badge').textContent = `${fmtDec(mult, 1)}x Rule`;
+      document.getElementById('kpi-recall-sub').textContent = `vs ${fmtPct(rule.Recall)} Rule-Based`;
+
+      const f1Gain = rule.F1 > 0 ? ((artivigil.F1 - rule.F1) / rule.F1) * 100 : 0;
+      document.getElementById('kpi-f1-val').textContent = fmtPct(artivigil.F1);
+      document.getElementById('kpi-f1-badge').textContent = `${f1Gain >= 0 ? '+' : ''}${fmtDec(f1Gain, 1)}%`;
+      document.getElementById('kpi-f1-sub').textContent = `Prec ${fmtPct(artivigil.Precision)} • FPR ${fmtPct(artivigil.FPR)}`;
+
+      document.getElementById('kpi-critical-val').textContent = fmtInt(severityDist.Critical);
+      document.getElementById('kpi-medium-val').textContent = fmtInt(severityDist.Medium);
+      document.getElementById('kpi-alerts-sub').textContent = `${fmtInt(severityDist.Low)} titik normal (Low)`;
+      document.getElementById('kpi-risk-label').textContent = ds.riskLabel;
+      document.getElementById('kpi-risk-val').textContent = ds.riskValue;
+      document.getElementById('kpi-risk-sub').textContent = ds.riskSub;
+
+      document.querySelectorAll('.win-btn').forEach((b) => {
+        const act = b.dataset.win === state.timelineWindow;
+        b.className = act ? 'win-btn px-3 py-1 rounded-full transition bg-white text-violetBrand-700 font-bold shadow-card' : 'win-btn px-3 py-1 rounded-full transition text-slate-500 hover:text-ink';
+      });
+
+      renderCrossSourceCards(ds, rows);
+      renderTimelineChart(rows);
+      renderPriorityList(rows);
+      renderMiniCalendar();
+      renderSeverityChart(severityDist);
+      renderRightRailTimeline(rows);
+    }
+
+    function formatFeatureValue(val, fmt) {
+      if (fmt === 'rp') return fmtRp(val);
+      if (fmt === 'pct') return fmtDec(val, 2) + '%';
+      if (fmt === 'dec') return fmtDec(val, 1);
+      return fmtInt(val);
+    }
+
+    function renderCrossSourceCards(ds, rows) {
+      const anomRows = rows.filter((r) => r.actual_anomaly === 1 || r.fused_risk_score >= 70);
+      const sampleAnom = anomRows.length ? anomRows[0] : rows[rows.length - 1];
+      document.getElementById('cross-source-grid').innerHTML = ds.featureMeta.map((fm) => {
+        const vals = rows.map((r) => r[fm.key]).filter((v) => typeof v === 'number' && !isNaN(v));
+        const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
+        const peak = sampleAnom ? sampleAnom[fm.key] : avg;
+        return `
+          <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-extrabold tracking-wider px-2.5 py-0.5 rounded-full ${fm.tagColor || 'text-violetBrand-600 bg-violetBrand-50'}">${fm.tag || 'SIGNAL'}</span>
+                <span class="text-[10px] text-slate-400 font-medium">${fm.unit}</span>
+              </div>
+              <div class="font-display font-bold text-ink text-xs sm:text-[13px] leading-snug">${fm.label}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Baseline: ${fm.baseline}</div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1.5">
+                <span class="text-slate-500">Avg: <strong class="text-ink">${formatFeatureValue(avg, fm.format)}</strong></span>
+                <span class="text-rose-600 font-bold">Peak: ${formatFeatureValue(peak, fm.format)}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#F1F0FA] overflow-hidden">
+                <div class="h-full rounded-full hero-gradient" style="width: ${fm.progress || 80}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPriorityList(rows) {
+      const top = rows.filter((r) => r.severity === 'Critical' || r.severity === 'Medium').sort((a, b) => b.fused_risk_score - a.fused_risk_score).slice(0, 4);
+      const container = document.getElementById('overview-priority-list');
+      if (top.length === 0) { container.innerHTML = `<div class="bg-white rounded-2xl border border-[#ECEEF6] p-6 text-center text-xs text-slate-400">Tidak ada insiden prioritas saat ini.</div>`; return; }
+      container.innerHTML = top.map((r) => {
+        const tr = getIncidentTriage(r.id), isDone = tr.status === 'Resolved';
+        return `
+          <div onclick="openIncidentDrawer('${r.id}')" class="bg-white rounded-2xl border border-[#ECEEF6] hover:border-violetBrand-300 px-4 py-3.5 shadow-card hover:shadow-soft transition cursor-pointer flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-2xl ${r.severity === 'Critical' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'} flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="font-display font-bold text-ink text-xs sm:text-[13px] truncate">${r.rootCause}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
+                  <span>${r.timestamp}</span><span>•</span><span>${r.unit}</span><span>•</span>
+                  <span class="font-semibold text-violetBrand-600">Skor ${fmtDec(r.fused_risk_score, 1)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full ${isDone ? 'bg-emerald-50 text-emerald-700' : 'bg-violetBrand-50 text-violetBrand-700'}">${isDone ? '✓ Selesai' : tr.status}</span>
+              <span class="w-6 h-6 rounded-lg border ${isDone ? 'bg-violetBrand-600 border-violetBrand-600 text-white' : 'border-slate-300 text-slate-400'} flex items-center justify-center text-xs font-bold">${isDone ? '✓' : '›'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    function shiftCalendarMonth(delta) { state.calendarDate = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() + delta, 1); renderMiniCalendar(); }
+    function selectCalendarDay(day) { state.selectedDay = day; renderMiniCalendar(); showToast(`Ringkasan monitoring tanggal ${day} ${MONTH_NAMES[state.calendarDate.getMonth()]}`, 'info'); }
+    function renderMiniCalendar() {
+      const y = state.calendarDate.getFullYear(), m = state.calendarDate.getMonth();
+      document.getElementById('calendar-month-label').textContent = `${MONTH_NAMES[m]} ${y}`;
+      const startOffset = (new Date(y, m, 1).getDay() + 6) % 7, daysInMonth = new Date(y, m + 1, 0).getDate(), anomDays = new Set([4, 10, 14, 21]);
+      let html = '';
+      for (let i = 0; i < startOffset; i++) html += `<div class="py-1.5 text-slate-300"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isSelected = d === state.selectedDay, hasAnom = anomDays.has(d);
+        html += `<button type="button" onclick="selectCalendarDay(${d})" class="relative py-1.5 rounded-full font-semibold transition ${isSelected ? 'hero-gradient text-white shadow-sm' : 'text-slate-600 hover:bg-violetBrand-50 hover:text-violetBrand-700'}">${d}${hasAnom && !isSelected ? '<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-rose-500"></span>' : ''}</button>`;
+      }
+      document.getElementById('mini-calendar-grid').innerHTML = html;
+    }
+
+    function renderRightRailTimeline(rows) {
+      const events = rows.filter((r) => r.actual_anomaly === 1 || r.fused_risk_score >= 70).slice(-4).reverse();
+      const styles = ['bg-violetBrand-50 border-violetBrand-200 text-violetBrand-900', 'bg-rose-50 border-rose-200 text-rose-900', 'bg-amber-50 border-amber-200 text-amber-900', 'bg-emerald-50 border-emerald-200 text-emerald-900'];
+      document.getElementById('right-rail-timeline').innerHTML = events.map((ev, idx) => `
+        <div class="flex items-start gap-3">
+          <div class="w-11 text-[11px] font-semibold text-slate-400 pt-2 shrink-0">${ev.timestamp.split(' ')[1] || '09:00'}</div>
+          <button type="button" onclick="openIncidentDrawer('${ev.id}')" class="flex-1 text-left p-3 rounded-2xl border transition hover:scale-[1.01] ${styles[idx % styles.length]}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold truncate">${ev.unit}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/80">${fmtDec(ev.fused_risk_score, 1)}</span>
+            </div>
+            <p class="text-[11px] opacity-80 mt-1 line-clamp-1">${ev.rootCause}</p>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function setTimelineWindow(win) { state.timelineWindow = win; renderAll(); }
+    function toggleSeries(key) {
+      state.visibleSeries[key] = !state.visibleSeries[key];
+      const btn = document.getElementById(`toggle-${key}`);
+      if (state.visibleSeries[key]) { btn.classList.add('bg-violetBrand-50', 'border-violetBrand-200', 'text-violetBrand-700', 'font-semibold'); btn.classList.remove('bg-white', 'border-[#ECEEF6]', 'text-slate-500'); }
+      else { btn.classList.remove('bg-violetBrand-50', 'border-violetBrand-200', 'text-violetBrand-700', 'font-semibold'); btn.classList.add('bg-white', 'border-[#ECEEF6]', 'text-slate-500'); }
+      renderAll();
+    }
+
+    function renderTimelineChart(rows) {
+      let subset = rows;
+      if (state.timelineWindow === '7d') subset = rows.slice(-168);
+      else if (state.timelineWindow === 'anomaly') { const fa = rows.findIndex((r) => r.actual_anomaly === 1 || r.fused_risk_score >= 70); const s = Math.max(0, fa - 24); subset = rows.slice(s, s + 140); }
+      const labels = subset.map((r) => r.timestamp.slice(5)), thr = state.calibration.threshold, datasets = [];
+      if (state.visibleSeries.fused) datasets.push({ label: 'ARTIVIGIL Fused Score', data: subset.map((r) => r.fused_risk_score), borderColor: '#6C5CE7', backgroundColor: 'rgba(108, 92, 231, 0.10)', borderWidth: 2.2, pointRadius: 0, fill: true, tension: 0.25 });
+      if (state.visibleSeries.ae) datasets.push({ label: '3a. Autoencoder', data: subset.map((r) => r.score_autoencoder), borderColor: '#10B981', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
+      if (state.visibleSeries.lstm) datasets.push({ label: '3b. LSTM', data: subset.map((r) => r.score_lstm), borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
+      if (state.visibleSeries.tf) datasets.push({ label: '3c. Transformer', data: subset.map((r) => r.score_transformer), borderColor: '#0EA5E9', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
+      datasets.push({ label: `Threshold (${thr})`, data: subset.map(() => thr), borderColor: '#F59E0B', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 });
+      datasets.push({ label: 'Anomali Aktual', data: subset.map((r) => (r.actual_anomaly === 1 ? r.fused_risk_score : null)), borderColor: '#EF4444', backgroundColor: '#EF4444', showLine: false, pointRadius: 4, pointHoverRadius: 6 });
+
+      const ctx = document.getElementById('timelineChart').getContext('2d');
+      if (charts.timeline) charts.timeline.destroy();
+      charts.timeline = new Chart(ctx, {
+        type: 'line', data: { labels, datasets },
+        options: {
+          responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1E1B4B', padding: 10, cornerRadius: 10 } },
+          scales: { x: { ticks: { maxTicksLimit: 7, font: { size: 10 }, color: '#94A3B8' }, grid: { display: false } }, y: { min: 0, max: 105, ticks: { font: { size: 10 }, color: '#94A3B8' }, grid: { color: '#F1F2F9' } } },
+        },
+      });
+    }
+
+    function renderSeverityChart(dist) {
+      const total = dist.Low + dist.Medium + dist.Critical || 1;
+      const ctx = document.getElementById('severityChart').getContext('2d');
+      if (charts.severity) charts.severity.destroy();
+      charts.severity = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: ['Low (Normal)', 'Medium (Waspada)', 'Critical (Kritis)'], datasets: [{ data: [dist.Low, dist.Medium, dist.Critical], backgroundColor: ['#6C5CE7', '#F59E0B', '#F43F5E'], borderWidth: 3, borderColor: '#FFFFFF' }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } },
+      });
+      const items = [
+        { name: 'Low (0–44,9)', val: dist.Low, color: 'bg-violetBrand-600' },
+        { name: 'Medium (45–69,9)', val: dist.Medium, color: 'bg-amber-500' },
+        { name: 'Critical (70–100)', val: dist.Critical, color: 'bg-rose-500' },
+      ];
+      document.getElementById('severity-legend').innerHTML = items.map((it) => `
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-slate-500"><span class="w-2.5 h-2.5 rounded-full ${it.color}"></span>${it.name}</span>
+          <span class="font-bold text-ink">${fmtInt(it.val)} <span class="text-slate-400 font-normal">(${fmtPct1(it.val / total)})</span></span>
+        </div>
+      `).join('');
+    }
+
+    function getIncidentTriage(id) { return state.triageMap[id] || { status: 'Open', notes: [] }; }
+
+    function renderTriageTable(viewData) {
+      const { rows } = viewData || computeActiveViewData();
+      const q = (document.getElementById('triage-search').value || '').toLowerCase();
+      const sevFilter = document.getElementById('triage-severity-filter').value;
+      const statusFilter = document.getElementById('triage-status-filter').value;
+      let filtered = rows.filter((r) => {
+        const tr = getIncidentTriage(r.id);
+        if (sevFilter !== 'ALL' && r.severity !== sevFilter) return false;
+        if (statusFilter !== 'ALL' && tr.status !== statusFilter) return false;
+        if (q && !(r.timestamp.toLowerCase().includes(q) || r.rootCause.toLowerCase().includes(q) || r.unit.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      filtered.sort((a, b) => b.fused_risk_score - a.fused_risk_score);
+      const displayRows = filtered.slice(0, 60);
+      document.getElementById('triage-count-info').textContent = `Menampilkan ${displayRows.length} dari ${fmtInt(filtered.length)} insiden`;
+      const tbody = document.getElementById('triage-table-body');
+      if (displayRows.length === 0) { tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-xs">Tidak ada insiden yang sesuai filter.</td></tr>`; return; }
+      tbody.innerHTML = displayRows.map((r) => {
+        const tr = getIncidentTriage(r.id);
+        const sevClass = r.severity === 'Critical' ? 'bg-rose-50 text-rose-600' : r.severity === 'Medium' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700';
+        const barColor = r.severity === 'Critical' ? 'bg-rose-500' : r.severity === 'Medium' ? 'bg-amber-500' : 'bg-violetBrand-500';
+        const ruleBadge = (r.rule_flag === 0 && r.fused_risk_score >= state.calibration.threshold)
+          ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-violetBrand-50 text-violetBrand-700">Lolos Rule-Based</span>'
+          : (r.rule_flag === 1 ? '<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Terdeteksi Rule</span>' : '<span class="text-[11px] text-slate-400">Normal</span>');
+        const statusClass = tr.status === 'Resolved' ? 'bg-emerald-50 text-emerald-700' : tr.status === 'Investigating' ? 'bg-amber-50 text-amber-700' : tr.status === 'False Positive' ? 'bg-slate-100 text-slate-600' : 'bg-rose-50 text-rose-600';
+        return `
+          <tr class="hover:bg-[#FAF9FF] transition">
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${r.timestamp}</td>
+            <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap">${r.unit}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap"><div class="flex items-center gap-2"><span class="font-bold text-ink w-10">${fmtDec(r.fused_risk_score, 1)}</span><div class="w-16 h-1.5 rounded-full bg-[#ECEEF6] overflow-hidden"><div class="h-full ${barColor}" style="width: ${Math.min(100, r.fused_risk_score)}%"></div></div></div></td>
+            <td class="py-3.5 px-4"><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${sevClass}">${r.severity}</span></td>
+            <td class="py-3.5 px-4 text-slate-600 max-w-[220px] truncate" title="${r.rootCause}">${r.rootCause}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${ruleBadge}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap"><span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${statusClass}">${tr.status}</span></td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap"><button type="button" onclick="openIncidentDrawer('${r.id}')" class="px-3.5 py-1.5 rounded-full bg-violetBrand-50 hover:bg-violetBrand-600 text-violetBrand-700 hover:text-white text-xs font-bold transition">Investigasi</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openIncidentDrawer(id) {
+      const { ds, rows } = computeActiveViewData();
+      const row = rows.find((r) => r.id === id);
+      if (!row) return;
+      state.selectedIncidentId = id;
+      const tr = getIncidentTriage(id);
+      document.getElementById('drawer-timestamp').textContent = `${row.timestamp} • ${row.unit}`;
+      document.getElementById('drawer-fused-score').textContent = fmtDec(row.fused_risk_score, 2);
+      document.getElementById('drawer-ae-score').textContent = fmtDec(row.score_autoencoder, 1);
+      document.getElementById('drawer-lstm-score').textContent = fmtDec(row.score_lstm, 1);
+      document.getElementById('drawer-tf-score').textContent = fmtDec(row.score_transformer, 1);
+      const badge = document.getElementById('drawer-severity-badge');
+      badge.textContent = row.severity;
+      badge.className = row.severity === 'Critical' ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700' : row.severity === 'Medium' ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800' : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+      document.getElementById('drawer-status-pill').textContent = tr.status;
+      document.getElementById('drawer-features').innerHTML = ds.featureMeta.map((fm) => `<div class="flex items-center justify-between p-3 rounded-xl bg-[#F8F8FD] border border-[#ECEEF6]"><div><div class="font-semibold text-ink">${fm.label}</div><div class="text-[11px] text-slate-400">Baseline: ${fm.baseline}</div></div><div class="font-bold text-ink">${formatFeatureValue(row[fm.key], fm.format)}</div></div>`).join('');
+      document.getElementById('drawer-recommendation').textContent = row.severity === 'Critical' ? 'Lakukan verifikasi silang tiket pengadaan ERP dengan log akses IT dan inspeksi lapangan sensor dalam < 2 jam. Eskalasikan ke Kepala SPI bila deviasi biaya melebihi toleransi RKAP.' : row.severity === 'Medium' ? 'Pantau tren 6 jam ke depan melalui kanal LSTM & Transformer. Jadwalkan pemeriksaan preventif pada unit terkait.' : 'Operasi dalam batas normal. Tidak diperlukan tindakan mitigasi segera.';
+      renderDrawerNotes(tr.notes);
+      applyRBAC();
+      document.getElementById('detail-drawer-backdrop').classList.remove('hidden');
+      const drawer = document.getElementById('detail-drawer');
+      drawer.classList.remove('slide-over-enter'); drawer.classList.add('slide-over-open');
+    }
+
+    function closeIncidentDrawer() {
+      document.getElementById('detail-drawer-backdrop').classList.add('hidden');
+      const drawer = document.getElementById('detail-drawer');
+      drawer.classList.remove('slide-over-open'); drawer.classList.add('slide-over-enter');
+    }
+
+    function renderDrawerNotes(notes) {
+      const el = document.getElementById('drawer-notes-list');
+      if (!notes || notes.length === 0) { el.innerHTML = '<div class="text-[11px] text-slate-400">Belum ada catatan investigasi.</div>'; return; }
+      el.innerHTML = notes.map((n) => `<div class="p-3 rounded-xl bg-[#F8F8FD] border border-[#ECEEF6] text-xs"><div class="flex justify-between text-[10px] text-slate-400 mb-1"><span class="font-semibold text-violetBrand-700">${n.role}</span><span>${n.time}</span></div><p class="text-slate-700">${n.text}</p></div>`).join('');
+    }
+
+    function updateIncidentStatus(newStatus) {
+      if (state.role === 'VIEWER') return;
+      const id = state.selectedIncidentId; if (!id) return;
+      state.triageMap[id] = { ...getIncidentTriage(id), status: newStatus };
+      saveState();
+      document.getElementById('drawer-status-pill').textContent = newStatus;
+      addAudit('Triage Insiden', `Mengubah status insiden ${id} menjadi "${newStatus}"`);
+      showToast(`Status insiden diperbarui: ${newStatus}`, 'success');
+      renderAll();
+    }
+
+    function saveIncidentNote() {
+      if (state.role === 'VIEWER') return;
+      const id = state.selectedIncidentId, input = document.getElementById('drawer-note-input'), text = (input.value || '').trim();
+      if (!id || !text) { showToast('Masukkan catatan investigasi terlebih dahulu.', 'warn'); return; }
+      const cur = getIncidentTriage(id);
+      state.triageMap[id] = { ...cur, notes: [{ role: ROLE_LABELS[state.role], time: new Date().toLocaleTimeString('id-ID'), text }, ...(cur.notes || [])] };
+      input.value = ''; saveState(); renderDrawerNotes(state.triageMap[id].notes);
+      addAudit('Catatan Audit', `Menambahkan catatan pada insiden ${id}: "${text}"`);
+      showToast('Catatan audit tersimpan.', 'success');
+    }
+
+    function syncCalibrationSliders() {
+      document.getElementById('sim-threshold').value = state.calibration.threshold;
+      document.getElementById('sim-ae').value = state.calibration.ae;
+      document.getElementById('sim-lstm').value = state.calibration.lstm;
+      document.getElementById('sim-tf').value = state.calibration.tf;
+      updateSliderLabels();
+    }
+    function updateSliderLabels() {
+      const w = getNormalizedWeights();
+      document.getElementById('sim-threshold-val').textContent = state.calibration.threshold;
+      document.getElementById('sim-ae-val').textContent = Math.round(w.ae * 100) + '%';
+      document.getElementById('sim-lstm-val').textContent = Math.round(w.lstm * 100) + '%';
+      document.getElementById('sim-tf-val').textContent = Math.round(w.tf * 100) + '%';
+    }
+    function handleCalibrationChange() {
+      if (state.role !== 'DIRECTOR') return;
+      state.calibration.threshold = Number(document.getElementById('sim-threshold').value);
+      state.calibration.ae = Number(document.getElementById('sim-ae').value);
+      state.calibration.lstm = Number(document.getElementById('sim-lstm').value);
+      state.calibration.tf = Number(document.getElementById('sim-tf').value);
+      state.calibration.isCustom = true;
+      updateSliderLabels(); renderAll();
+    }
+    function resetCalibration() {
+      if (state.role !== 'DIRECTOR') return;
+      const ds = getActiveDataset();
+      state.calibration = { threshold: ds.defaultWeights.threshold, ae: ds.defaultWeights.ae, lstm: ds.defaultWeights.lstm, tf: ds.defaultWeights.tf, isCustom: false };
+      syncCalibrationSliders();
+      addAudit('Kalibrasi AI', `Mengembalikan bobot & threshold ke konfigurasi default (${ds.key})`);
+      showToast('Kalibrasi dikembalikan ke default Colab.', 'info');
+      renderAll();
+    }
+
+    function renderModelLab(viewData) {
+      const { evalTable } = viewData, rule = evalTable[0], artivigil = evalTable[evalTable.length - 1];
+      document.getElementById('modellab-mode-badge').textContent = state.calibration.isCustom ? 'Simulasi What-If Aktif' : 'Kalibrasi Default Colab';
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+      if (charts.comparison) charts.comparison.destroy();
+      charts.comparison = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Precision', 'Recall (ADR)', 'F1-Score'],
+          datasets: [
+            { label: 'Baseline Rule-Based', data: [rule.Precision * 100, rule.Recall * 100, rule.F1 * 100], backgroundColor: '#D6D9EC', borderRadius: 10 },
+            { label: 'ARTIVIGIL Ensemble', data: [artivigil.Precision * 100, artivigil.Recall * 100, artivigil.F1 * 100], backgroundColor: '#6C5CE7', borderRadius: 10 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { font: { size: 11 } } }, tooltip: { backgroundColor: '#1E1B4B', cornerRadius: 10, callbacks: { label: (c) => `${c.dataset.label}: ${fmtDec(c.parsed.y, 2)}%` } } },
+          scales: { y: { beginAtZero: true, max: 110, ticks: { callback: (v) => v + '%', font: { size: 10 }, color: '#94A3B8' }, grid: { color: '#F1F2F9' } }, x: { grid: { display: false }, ticks: { color: '#475569', font: { weight: '600' } } } },
+        },
+      });
+      document.getElementById('eval-table-body').innerHTML = evalTable.map((r, idx) => {
+        const isEnsemble = idx === evalTable.length - 1;
+        return `<tr class="${isEnsemble ? 'bg-violetBrand-50/70 font-semibold' : 'hover:bg-[#FAF9FF]'}"><td class="py-3.5 px-4 ${isEnsemble ? 'text-violetBrand-800 font-bold' : 'text-ink'}">${r.Model}</td><td class="py-3.5 px-4 text-right">${fmtPct(r.Precision)}</td><td class="py-3.5 px-4 text-right ${isEnsemble ? 'text-emerald-600 font-bold' : ''}">${fmtPct(r.Recall)}</td><td class="py-3.5 px-4 text-right ${isEnsemble ? 'text-violetBrand-700 font-bold' : ''}">${fmtPct(r.F1)}</td><td class="py-3.5 px-4 text-right">${fmtPct(r.FPR)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.TP)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.FP)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.FN)}</td></tr>`;
+      }).join('');
+    }
+
+    function triggerCsvInput() { if (state.role === 'VIEWER') { showToast('Mode Komisaris (Read-Only) tidak dapat mengunggah CSV.', 'warn'); return; } document.getElementById('csv-file-input').click(); }
+    const dropzone = document.getElementById('csv-dropzone');
+    ['dragenter', 'dragover'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); if (state.role !== 'VIEWER') dropzone.classList.add('border-violetBrand-500', 'bg-violetBrand-50'); }));
+    ['dragleave', 'drop'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('border-violetBrand-500', 'bg-violetBrand-50'); }));
+    dropzone.addEventListener('drop', (e) => { if (state.role === 'VIEWER') { showToast('Mode Komisaris (Read-Only) tidak dapat mengunggah CSV.', 'warn'); return; } if (e.dataTransfer.files && e.dataTransfer.files[0]) handleCsvFile(e.dataTransfer.files[0]); });
+    function handleCsvFile(file) { if (!file) return; const reader = new FileReader(); reader.onload = (e) => { try { processUploadedCSV(file.name, e.target.result); } catch { showToast('Gagal memproses CSV.', 'warn'); } }; reader.readAsText(file); }
+
+    function processUploadedCSV(fileName, text) {
+      const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 10) { showToast('CSV minimal memiliki 10 baris data.', 'warn'); return; }
+      const headers = lines[0].split(',').map((h) => h.trim());
+      const rawObjects = lines.slice(1).map((line) => { const vals = line.split(','), obj = {}; headers.forEach((h, idx) => { obj[h] = (vals[idx] || '').trim(); }); return obj; });
+      const hasPreScored = headers.includes('fused_risk_score') && headers.includes('score_autoencoder');
+      const timeCol = headers.find((h) => h.toLowerCase().includes('time') || h.toLowerCase().includes('date')) || headers[0];
+      const excludeCols = new Set([timeCol, 'actual_anomaly', 'rule_flag', 'score_autoencoder', 'score_lstm', 'score_transformer', 'fused_risk_score', 'severity', 'artix_pred', 'artivigil_pred']);
+      const featureCols = headers.filter((h) => !excludeCols.has(h)).slice(0, 3);
+      if (featureCols.length === 0) { showToast('Tidak ditemukan kolom fitur numerik.', 'warn'); return; }
+
+      let missingCount = 0;
+      const matrix = featureCols.map((col) => {
+        const arr = rawObjects.map((o) => { const v = parseFloat(o[col]); if (isNaN(v)) { missingCount++; return null; } return v; });
+        for (let i = 0; i < arr.length; i++) {
+          if (arr[i] === null) {
+            let prev = i - 1; while (prev >= 0 && arr[prev] === null) prev--;
+            let next = i + 1; while (next < arr.length && arr[next] === null) next++;
+            arr[i] = (prev >= 0 && next < arr.length) ? (arr[prev] + arr[next]) / 2 : (prev >= 0 ? arr[prev] : (next < arr.length ? arr[next] : 0));
+          }
+        }
+        return arr;
+      });
+
+      const n = rawObjects.length, trainEnd = Math.max(5, Math.floor(n * 0.4));
+      const stats = matrix.map((arr) => {
+        const s = arr.slice(0, trainEnd).slice().sort((a, b) => a - b);
+        return { med: s[Math.floor(s.length / 2)] || 0, iqr: Math.abs((s[Math.floor(s.length * 0.75)] || 0) - (s[Math.floor(s.length * 0.25)] || 0)) + 1e-6 };
+      });
+
+      const scoredRows = rawObjects.map((o, i) => {
+        const actual = parseInt(o.actual_anomaly, 10) === 1 ? 1 : 0, ruleFlag = parseInt(o.rule_flag, 10) === 1 ? 1 : 0;
+        let ae, lstm, tf, fused;
+        if (hasPreScored) { ae = parseFloat(o.score_autoencoder) || 0; lstm = parseFloat(o.score_lstm) || 0; tf = parseFloat(o.score_transformer) || 0; fused = parseFloat(o.fused_risk_score) || 0; }
+        else {
+          const zVals = matrix.map((arr, fIdx) => Math.abs((arr[i] - stats[fIdx].med) / stats[fIdx].iqr));
+          const maxZ = Math.max(...zVals), meanZ = zVals.reduce((a, b) => a + b, 0) / zVals.length;
+          const prevZ = i > 0 ? matrix.map((arr, fIdx) => Math.abs((arr[i] - arr[i - 1]) / stats[fIdx].iqr)).reduce((a, b) => a + b, 0) / matrix.length : 0;
+          ae = Math.min(100, meanZ * 16); lstm = Math.min(100, meanZ * 10 + prevZ * 12); tf = Math.min(100, maxZ * 14);
+          fused = Math.min(100, 0.35 * ae + 0.30 * lstm + 0.35 * tf);
+        }
+        const severity = fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low';
+        return { id: `CSV-${i}`, timestamp: o[timeCol] || `Row ${i + 1}`, unit: fileName.replace('.csv', ''), erp_cost_idr: matrix[0][i], it_log_events: matrix[1] ? matrix[1][i] : 0, sensor_metric: matrix[2] ? matrix[2][i] : 0, actual_anomaly: actual, rule_flag: ruleFlag, score_autoencoder: Number(ae.toFixed(2)), score_lstm: Number(lstm.toFixed(2)), score_transformer: Number(tf.toFixed(2)), fused_risk_score: Number(fused.toFixed(2)), severity, rootCause: severity === 'Critical' ? 'Deviasi Multi-Fitur CSV Unggahan' : severity === 'Medium' ? 'Peringatan Dini CSV' : 'Operasi Normal' };
+      });
+
+      const calcMetrics = (predFn, name) => {
+        let tp = 0, fp = 0, fn = 0, tn = 0;
+        scoredRows.forEach((r) => { const p = predFn(r) ? 1 : 0; if (r.actual_anomaly === 1 && p === 1) tp++; else if (r.actual_anomaly === 0 && p === 1) fp++; else if (r.actual_anomaly === 1 && p === 0) fn++; else tn++; });
+        const Precision = tp + fp > 0 ? tp / (tp + fp) : 0, Recall = tp + fn > 0 ? tp / (tp + fn) : 0;
+        return { Model: name, Precision, Recall, F1: Precision + Recall > 0 ? (2 * Precision * Recall) / (Precision + Recall) : 0, FPR: fp + tn > 0 ? fp / (fp + tn) : 0, TP: tp, FP: fp, FN: fn };
+      };
+
+      const sevDist = { Low: 0, Medium: 0, Critical: 0 };
+      scoredRows.forEach((r) => sevDist[r.severity]++);
+
+      state.customDataset = {
+        key: 'CUSTOM_CSV', name: `CSV Unggahan — ${fileName}`, badge: hasPreScored ? 'Colab Pre-Scored' : 'Client-Side Scored',
+        meta: `${fmtInt(n)} baris dievaluasi • ${fmtInt(missingCount)} missing values dibersihkan`,
+        license: 'User Uploaded Dataset', totalRows: n, missingCleaned: missingCount,
+        riskLabel: 'Anomali CSV', riskValue: `${fmtInt(sevDist.Critical)} Critical`, riskSub: `${fmtInt(sevDist.Medium)} Medium • ${fmtInt(sevDist.Low)} Low`,
+        defaultWeights: { ae: 35, lstm: 30, tf: 35, threshold: 50 }, severityDist: sevDist,
+        featureMeta: featureCols.map((col, idx) => ({ key: idx === 0 ? 'erp_cost_idr' : idx === 1 ? 'it_log_events' : 'sensor_metric', tag: `FITUR ${idx + 1}`, tagColor: 'text-violetBrand-600 bg-violetBrand-50', label: col, unit: 'nilai', baseline: `Median ${fmtDec(stats[idx].med, 1)}`, format: 'dec', progress: 75 })),
+        evalTable: [calcMetrics((r) => r.rule_flag === 1, 'Baseline: Rule-Based Statis'), calcMetrics((r) => r.score_autoencoder >= 50, '3a. Autoencoder'), calcMetrics((r) => r.score_lstm >= 50, '3b. LSTM'), calcMetrics((r) => r.score_transformer >= 50, '3c. Transformer'), calcMetrics((r) => r.fused_risk_score >= 50, 'ARTIVIGIL Ensemble (Fusion)')],
+        rows: scoredRows,
+      };
+
+      const sel = document.getElementById('dataset-selector');
+      if (!sel.querySelector('option[value="CUSTOM_CSV"]')) { const opt = document.createElement('option'); opt.value = 'CUSTOM_CSV'; sel.appendChild(opt); }
+      sel.querySelector('option[value="CUSTOM_CSV"]').textContent = `CSV: ${fileName}`;
+      sel.value = 'CUSTOM_CSV'; state.datasetKey = 'CUSTOM_CSV';
+      state.calibration = { threshold: 50, ae: 35, lstm: 30, tf: 35, isCustom: false };
+      syncCalibrationSliders();
+
+      document.getElementById('csv-verify-empty').classList.add('hidden');
+      document.getElementById('csv-verify-card').classList.remove('hidden');
+      document.getElementById('btn-view-csv-results').classList.remove('hidden');
+      document.getElementById('csv-v-name').textContent = fileName;
+      document.getElementById('csv-v-rows').textContent = fmtInt(n);
+      document.getElementById('csv-v-missing').textContent = `${missingCount} → 0`;
+      document.getElementById('csv-v-mode').textContent = hasPreScored ? 'Colab Pre-Scored' : 'Client-Side Fusion';
+      document.getElementById('csv-v-cols').innerHTML = featureCols.map((c) => `<span class="px-2.5 py-0.5 rounded-full bg-violetBrand-50 text-violetBrand-700 font-semibold">${c}</span>`).join('');
+      addAudit('Unggah CSV', `Memproses ${fileName} (${n} baris)`);
+      showToast(`Berhasil memproses ${fileName}!`, 'success');
+      renderAll();
+    }
+
+    function downloadTemplateCSV() {
+      const lines = ['timestamp,erp_cost_idr,it_log_events,sensor_metric,actual_anomaly,rule_flag'];
+      const start = new Date('2026-12-01T00:00:00');
+      for (let i = 0; i < 120; i++) {
+        const ts = new Date(start.getTime() + i * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ');
+        const isAnom = (i >= 72 && i <= 79) || (i >= 102 && i <= 107);
+        const erp = i === 15 ? '' : Math.round((isAnom ? 275000000 : 195000000) + (Math.random() - 0.5) * 12000000);
+        const it = i === 45 ? '' : Math.round(isAnom ? 22 + Math.random() * 10 : 2 + Math.random() * 3);
+        const sensor = i === 88 ? '' : (isAnom ? 78.5 - Math.random() * 3 : 86.8 + (Math.random() - 0.5) * 1.4).toFixed(2);
+        lines.push(`${ts},${erp},${it},${sensor},${isAnom ? 1 : 0},${(isAnom && i % 2 === 0) ? 1 : 0}`);
+      }
+      triggerDownload('artivigil_template_simulasi.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+      addAudit('Unduh Template', 'Mengunduh artivigil_template_simulasi.csv');
+      showToast('Template CSV berhasil diunduh.', 'success');
+    }
+
+    function renderAuditTable() {
+      document.getElementById('audit-table-body').innerHTML = state.auditLog.map((item) => `
+        <tr class="hover:bg-[#FAF9FF]">
+          <td class="py-3.5 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">${item.timestamp}</td>
+          <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap">${item.role}</td>
+          <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full bg-violetBrand-50 text-violetBrand-700 text-[11px] font-bold">${item.category}</span></td>
+          <td class="py-3.5 px-4 text-slate-600">${item.detail}</td>
+        </tr>
+      `).join('');
+    }
+    function triggerDownload(filename, content, mime) {
+      const url = URL.createObjectURL(new Blob([content], { type: mime }));
+      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+    function exportScoredCSV() {
+      const { ds, rows } = computeActiveViewData();
+      const header = 'timestamp,unit,feature_1,feature_2,feature_3,score_autoencoder,score_lstm,score_transformer,fused_risk_score,severity,actual_anomaly,rule_flag,triage_status';
+      const body = rows.map((r) => `${r.timestamp},"${r.unit}",${r.erp_cost_idr},${r.it_log_events},${r.sensor_metric},${r.score_autoencoder},${r.score_lstm},${r.score_transformer},${r.fused_risk_score},${r.severity},${r.actual_anomaly},${r.rule_flag},${getIncidentTriage(r.id).status}`);
+      const fname = `artivigil_${ds.key.toLowerCase()}_scored.csv`;
+      triggerDownload(fname, [header, ...body].join('\n'), 'text/csv;charset=utf-8;');
+      addAudit('Ekspor CSV', `Mengekspor ${rows.length} baris (${fname})`);
+      showToast(`Berkas ${fname} berhasil diunduh.`, 'success');
+    }
+    function exportSummaryJSON() {
+      const { ds, evalTable, severityDist } = computeActiveViewData();
+      triggerDownload('artivigil_evaluation_summary.json', JSON.stringify({ brand: 'ARTIVIGIL', data_mode: ds.key, entity_name: ds.name, total_rows_evaluated: ds.totalRows, calibration_weights: getNormalizedWeights(), threshold: state.calibration.threshold, severity_distribution: severityDist, evaluation_table: evalTable }, null, 2), 'application/json');
+      addAudit('Ekspor JSON', `Mengekspor artivigil_evaluation_summary.json untuk ${ds.name}`);
+      showToast('Ringkasan evaluasi JSON berhasil diunduh.', 'success');
+    }
+    function printExecutiveReport() { addAudit('Cetak Laporan', 'Membuka pratinjau cetak Laporan Eksekutif ARTIVIGIL'); window.print(); }
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.triageMap = {}; state.auditLog = []; state.portalSeen = false;
+      addAudit('Reset Demo', 'Seluruh status triage dan audit log telah diatur ulang', true);
+      showToast('Data demo berhasil diatur ulang.', 'info');
+      renderAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('role-selector').value = state.role;
+      document.getElementById('role-avatar').textContent = getInitials(state.user && state.user.name, state.role);
+      syncCalibrationSliders();
+      switchTab('overview');
+      if (state.user) {
+        document.getElementById('auth-screen').classList.add('hidden');
+      } else {
+        setAuthMode('login');
+        document.getElementById('auth-screen').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
