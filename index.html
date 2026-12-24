@@ -843,10 +843,10 @@
                   <h3 class="font-display font-bold text-ink text-[15px]">Grafik Skor Risiko (0 sampai 100)</h3>
                   <p class="text-xs text-slate-400 mt-0.5">Skor gabungan Autoencoder, LSTM, dan Transformer dibandingkan dengan batas peringatan</p>
                 </div>
-                <div class="inline-flex rounded-full bg-[#F5F6FB] p-1 text-xs font-medium self-start">
-                  <button type="button" onclick="setTimelineWindow('all')" data-win="all" class="win-btn px-3 py-1 rounded-full transition">Semua</button>
-                  <button type="button" onclick="setTimelineWindow('7d')" data-win="7d" class="win-btn px-3 py-1 rounded-full transition">7 Hari</button>
-                  <button type="button" onclick="setTimelineWindow('anomaly')" data-win="anomaly" class="win-btn px-3 py-1 rounded-full transition">Episode</button>
+                <div class="inline-flex items-center rounded-full bg-[#F5F6FB] p-1 text-xs font-medium self-start shrink-0">
+                  <button type="button" onclick="setTimelineWindow('all')" data-win="all" class="win-btn px-3 py-1 rounded-full transition whitespace-nowrap">Semua</button>
+                  <button type="button" onclick="setTimelineWindow('7d')" data-win="7d" class="win-btn px-3 py-1 rounded-full transition whitespace-nowrap">7 Hari</button>
+                  <button type="button" onclick="setTimelineWindow('anomaly')" data-win="anomaly" class="win-btn px-3 py-1 rounded-full transition whitespace-nowrap">Episode</button>
                 </div>
               </div>
 
@@ -897,6 +897,7 @@
                 <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
               </div>
               <div id="mini-calendar-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+              <div id="calendar-day-summary" class="mt-3 pt-3 border-t border-[#ECEEF6] flex items-center justify-between gap-2 text-[11px] text-slate-500"></div>
             </div>
 
             <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card print-break">
@@ -1919,7 +1920,7 @@
       timelineWindow: 'all', visibleSeries: { fused: true, ae: false, lstm: false, tf: false },
       calibration: { threshold: 50, ae: 35, lstm: 30, tf: 35, isCustom: false },
       triageMap: {}, auditLog: [], customDataset: null, selectedIncidentId: null,
-      calendarDate: new Date(2026, 11, 14), selectedDay: 14,
+      calendarDate: new Date(2026, 11, 1), selectedDateStr: null,
     };
 
     const escapeHtml = (str) => String(str ?? '')
@@ -2243,9 +2244,23 @@
       if (ro && ac) { ro.classList.toggle('hidden', !isViewer); ac.classList.toggle('hidden', isViewer); }
     }
 
+    function syncCalendarToDataset(ds) {
+      state.selectedDateStr = null;
+      const rows = (ds && ds.rows) || [];
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const m = String(rows[i].timestamp || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) {
+          state.calendarDate = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+          return;
+        }
+      }
+      state.calendarDate = new Date(2026, 11, 1);
+    }
+
     function handleDatasetChange(key) {
       state.datasetKey = key;
       const ds = getActiveDataset();
+      syncCalendarToDataset(ds);
       state.calibration = { threshold: ds.defaultWeights.threshold, ae: ds.defaultWeights.ae, lstm: ds.defaultWeights.lstm, tf: ds.defaultWeights.tf, isCustom: false };
       syncCalibrationSliders();
       addAudit('Dataset', `Mengganti entitas/dataset aktif ke ${ds.name}`);
@@ -2309,16 +2324,20 @@
       document.getElementById('kpi-risk-sub').textContent = L(ds.riskSub, riskSubEn);
 
       document.querySelectorAll('.win-btn').forEach((b) => {
-        const act = b.dataset.win === state.timelineWindow;
-        b.className = act ? 'win-btn px-3 py-1 rounded-full transition bg-white text-violetBrand-700 font-bold shadow-card' : 'win-btn px-3 py-1 rounded-full transition text-slate-500 hover:text-ink';
+        const act = !state.selectedDateStr && b.dataset.win === state.timelineWindow;
+        b.className = act ? 'win-btn px-3 py-1 rounded-full transition whitespace-nowrap bg-white text-violetBrand-700 font-bold shadow-card' : 'win-btn px-3 py-1 rounded-full transition whitespace-nowrap text-slate-500 hover:text-ink';
       });
+
+      const activeRows = state.selectedDateStr
+        ? rows.filter((r) => String(r.timestamp || '').startsWith(state.selectedDateStr))
+        : rows;
 
       renderCrossSourceCards(ds, rows);
       renderTimelineChart(rows);
-      renderPriorityList(rows);
-      renderMiniCalendar();
+      renderPriorityList(activeRows);
+      renderMiniCalendar(rows);
       renderSeverityChart(severityDist);
-      renderRightRailTimeline(rows);
+      renderRightRailTimeline(activeRows);
     }
 
     function formatFeatureValue(val, fmt) {
@@ -2394,24 +2413,100 @@
     const MONTH_NAMES_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     const MONTH_NAMES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const getMonthName = (m) => (isEn() ? MONTH_NAMES_EN[m] : MONTH_NAMES_ID[m]);
-    function shiftCalendarMonth(delta) { state.calendarDate = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() + delta, 1); renderMiniCalendar(); }
-    function selectCalendarDay(day) { state.selectedDay = day; renderMiniCalendar(); showToast(L(`Ringkasan monitoring tanggal ${day} ${getMonthName(state.calendarDate.getMonth())}`, `Monitoring summary for ${getMonthName(state.calendarDate.getMonth())} ${day}`), 'info'); }
-    function renderMiniCalendar() {
+
+    function shiftCalendarMonth(delta) {
+      state.calendarDate = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() + delta, 1);
+      renderMiniCalendar(computeActiveViewData().rows);
+    }
+
+    function clearCalendarDateFilter() {
+      state.selectedDateStr = null;
+      renderAll();
+    }
+
+    function selectCalendarDay(dateStr) {
+      if (state.selectedDateStr === dateStr) {
+        state.selectedDateStr = null;
+        renderAll();
+        showToast(L('Filter tanggal dihapus — menampilkan seluruh periode.', 'Date filter cleared — showing full period.'), 'info');
+        return;
+      }
+      state.selectedDateStr = dateStr;
+      renderAll();
+      const [yy, mm, dd] = dateStr.split('-').map(Number);
+      showToast(L(`Menampilkan data tanggal ${dd} ${getMonthName(mm - 1)} ${yy}`, `Showing data for ${getMonthName(mm - 1)} ${dd}, ${yy}`), 'info');
+    }
+
+    function renderMiniCalendar(rows) {
+      const activeRows = rows || computeActiveViewData().rows;
       const y = state.calendarDate.getFullYear(), m = state.calendarDate.getMonth();
       document.getElementById('calendar-month-label').textContent = `${getMonthName(m)} ${y}`;
-      const startOffset = (new Date(y, m, 1).getDay() + 6) % 7, daysInMonth = new Date(y, m + 1, 0).getDate(), anomDays = new Set([4, 10, 14, 21]);
+
+      const dayStats = {};
+      activeRows.forEach((r) => {
+        const match = String(r.timestamp || '').match(/^(\d{4}-\d{2}-\d{2})/);
+        if (!match) return;
+        const key = match[1];
+        if (!dayStats[key]) dayStats[key] = { total: 0, critical: 0, medium: 0, actual: 0, maxScore: 0 };
+        dayStats[key].total++;
+        if (r.severity === 'Critical') dayStats[key].critical++;
+        else if (r.severity === 'Medium') dayStats[key].medium++;
+        if (r.actual_anomaly === 1) dayStats[key].actual++;
+        if (r.fused_risk_score > dayStats[key].maxScore) dayStats[key].maxScore = r.fused_risk_score;
+      });
+
+      const startOffset = (new Date(y, m, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const pad2 = (n) => String(n).padStart(2, '0');
       let html = '';
-      for (let i = 0; i < startOffset; i++) html += `<div class="py-1.5 text-slate-300"></div>`;
+      for (let i = 0; i < startOffset; i++) html += `<div class="py-1.5"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
-        const isSelected = d === state.selectedDay, hasAnom = anomDays.has(d);
-        html += `<button type="button" onclick="selectCalendarDay(${d})" class="relative py-1.5 rounded-full font-semibold transition ${isSelected ? 'hero-gradient text-white shadow-sm' : 'text-slate-600 hover:bg-violetBrand-50 hover:text-violetBrand-700'}">${d}${hasAnom && !isSelected ? '<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-rose-500"></span>' : ''}</button>`;
+        const dateStr = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+        const st = dayStats[dateStr];
+        const hasData = Boolean(st);
+        const isSelected = state.selectedDateStr === dateStr;
+        const hasCrit = st && (st.critical > 0 || st.actual > 0);
+        const hasMed = st && !hasCrit && st.medium > 0;
+        const dot = !isSelected
+          ? (hasCrit ? '<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-500"></span>'
+            : hasMed ? '<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-amber-400"></span>' : '')
+          : '';
+        if (!hasData) {
+          html += `<span class="py-1.5 rounded-full text-slate-300 opacity-40 select-none">${d}</span>`;
+        } else {
+          html += `<button type="button" onclick="selectCalendarDay('${dateStr}')" title="${st.total} data • ${st.critical} ${L('Kritis', 'Critical')}" class="relative py-1.5 rounded-full font-semibold transition ${isSelected ? 'hero-gradient text-white shadow-sm' : 'text-ink hover:bg-violetBrand-50 hover:text-violetBrand-700'}">${d}${dot}</button>`;
+        }
       }
       document.getElementById('mini-calendar-grid').innerHTML = html;
+
+      const summaryEl = document.getElementById('calendar-day-summary');
+      if (summaryEl) {
+        if (state.selectedDateStr && dayStats[state.selectedDateStr]) {
+          const st = dayStats[state.selectedDateStr];
+          const [yy, mm, dd] = state.selectedDateStr.split('-').map(Number);
+          summaryEl.innerHTML = `
+            <span class="truncate"><strong class="text-ink">${dd} ${getMonthName(mm - 1)} ${yy}</strong> • ${st.total} data • <span class="${st.critical > 0 ? 'text-rose-600 font-bold' : 'text-emerald-600 font-semibold'}">${st.critical} ${L('Kritis', 'Critical')}</span></span>
+            <button type="button" onclick="clearCalendarDateFilter()" class="text-violetBrand-600 hover:underline font-bold shrink-0">${L('Semua', 'Reset')}</button>
+          `;
+        } else {
+          const totalDays = Object.keys(dayStats).length;
+          const anomDaysCount = Object.values(dayStats).filter((s) => s.critical > 0 || s.actual > 0).length;
+          summaryEl.innerHTML = `
+            <span>${L(`Klik tanggal aktif (${totalDays} hari) untuk memfilter grafik`, `Click an active date (${totalDays} days) to filter chart`)}</span>
+            <span class="text-rose-500 font-bold shrink-0">• ${anomDaysCount} ${L('hari kritis', 'critical days')}</span>
+          `;
+        }
+      }
     }
 
     function renderRightRailTimeline(rows) {
       const events = rows.filter((r) => r.actual_anomaly === 1 || r.fused_risk_score >= 70).slice(-4).reverse();
-      document.getElementById('right-rail-timeline').innerHTML = events.map((ev) => `
+      const el = document.getElementById('right-rail-timeline');
+      if (events.length === 0) {
+        el.innerHTML = `<div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] text-center text-xs text-slate-400">${L('Tidak ada temuan risiko tinggi pada tanggal ini.', 'No high-risk findings on this date.')}</div>`;
+        return;
+      }
+      el.innerHTML = events.map((ev) => `
         <div class="flex items-start gap-3">
           <div class="w-11 text-[11px] font-semibold text-slate-400 pt-2.5 shrink-0">${ev.timestamp.split(' ')[1] || '09:00'}</div>
           <button type="button" onclick="openIncidentDrawer('${ev.id}')" class="flex-1 text-left p-3 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] hover:border-violetBrand-300 transition">
@@ -2425,7 +2520,7 @@
       `).join('');
     }
 
-    function setTimelineWindow(win) { state.timelineWindow = win; renderAll(); }
+    function setTimelineWindow(win) { state.selectedDateStr = null; state.timelineWindow = win; renderAll(); }
     function toggleSeries(key) {
       state.visibleSeries[key] = !state.visibleSeries[key];
       const btn = document.getElementById(`toggle-${key}`);
@@ -2436,9 +2531,12 @@
 
     function renderTimelineChart(rows) {
       let subset = rows;
-      if (state.timelineWindow === '7d') subset = rows.slice(-168);
+      if (state.selectedDateStr) {
+        const daySubset = rows.filter((r) => String(r.timestamp || '').startsWith(state.selectedDateStr));
+        if (daySubset.length > 0) subset = daySubset;
+      } else if (state.timelineWindow === '7d') subset = rows.slice(-168);
       else if (state.timelineWindow === 'anomaly') { const fa = rows.findIndex((r) => r.actual_anomaly === 1 || r.fused_risk_score >= 70); const s = Math.max(0, fa - 24); subset = rows.slice(s, s + 140); }
-      const labels = subset.map((r) => r.timestamp.slice(5)), thr = state.calibration.threshold, datasets = [];
+      const labels = subset.map((r) => state.selectedDateStr ? (r.timestamp.split(' ')[1] || r.timestamp) : r.timestamp.slice(5)), thr = state.calibration.threshold, datasets = [];
       if (state.visibleSeries.fused) datasets.push({ label: 'ARTIVIGIL Fused Score', data: subset.map((r) => r.fused_risk_score), borderColor: '#6C5CE7', backgroundColor: 'rgba(108, 92, 231, 0.10)', borderWidth: 2.2, pointRadius: 0, fill: true, tension: 0.25 });
       if (state.visibleSeries.ae) datasets.push({ label: '3a. Autoencoder', data: subset.map((r) => r.score_autoencoder), borderColor: '#10B981', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
       if (state.visibleSeries.lstm) datasets.push({ label: '3b. LSTM', data: subset.map((r) => r.score_lstm), borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
@@ -3690,6 +3788,7 @@
       sel.querySelector('option[value="CUSTOM_CSV"]').textContent = `CSV: ${csvPipeline.fileName} (${activeFeatures.length} Fitur)`;
       sel.value = 'CUSTOM_CSV';
       state.datasetKey = 'CUSTOM_CSV';
+      syncCalendarToDataset(state.customDataset);
       state.calibration = { threshold: 50, ae: 35, lstm: 30, tf: 35, isCustom: false };
       syncCalibrationSliders();
 
@@ -4157,6 +4256,7 @@
       loadState();
       document.getElementById('role-selector').value = state.role;
       document.getElementById('role-avatar').textContent = getInitials(state.user && state.user.name, state.role);
+      syncCalendarToDataset(getActiveDataset());
       syncCalibrationSliders();
       switchTab('overview');
       setLanguage(state.lang, true);
