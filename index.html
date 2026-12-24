@@ -735,55 +735,47 @@
               </div>
             </div>
 
-            <!-- 4 KPI Cards Row (Restrained Text Colors) -->
+            <!-- 4 KPI Cards Row (Symmetrical Top-Aligned Layout) -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break flex flex-col justify-between">
-                <div class="flex items-start justify-between gap-2 mb-2">
-                  <span class="text-xs font-semibold text-slate-500 leading-snug">Anomali Tertangkap (Recall)</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-semibold text-slate-500">Anomali Tertangkap</span>
                   <span id="kpi-recall-badge" class="text-[11px] font-bold text-violetBrand-600 shrink-0">3,4x</span>
                 </div>
-                <div>
-                  <div id="kpi-recall-val" class="font-display text-2xl font-extrabold text-ink">100,00%</div>
-                  <p id="kpi-recall-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">vs 29,41% cara manual</p>
-                </div>
+                <div id="kpi-recall-val" class="font-display text-2xl font-extrabold text-ink leading-tight">100,00%</div>
+                <p id="kpi-recall-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">vs 29,41% cara manual</p>
               </div>
 
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break flex flex-col justify-between">
-                <div class="flex items-start justify-between gap-2 mb-2">
-                  <span class="text-xs font-semibold text-slate-500 leading-snug">Akurasi Gabungan (F1)</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-semibold text-slate-500">Akurasi AI (F1)</span>
                   <span id="kpi-f1-badge" class="text-[11px] font-bold text-violetBrand-600 shrink-0">+53,2%</span>
                 </div>
-                <div>
-                  <div id="kpi-f1-val" class="font-display text-2xl font-extrabold text-ink">61,26%</div>
-                  <p id="kpi-f1-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">Ketepatan 44,16% • Alarm palsu 6,37%</p>
-                </div>
+                <div id="kpi-f1-val" class="font-display text-2xl font-extrabold text-ink leading-tight">61,26%</div>
+                <p id="kpi-f1-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">Tepat 44,16% • Palsu 6,37%</p>
               </div>
 
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break flex flex-col justify-between">
-                <div class="flex items-start justify-between gap-2 mb-2">
-                  <span class="text-xs font-semibold text-slate-500 leading-snug">Peringatan Aktif</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-semibold text-slate-500">Peringatan Aktif</span>
                   <span class="text-[11px] font-bold text-rose-600 shrink-0">Kritis</span>
                 </div>
-                <div>
-                  <div class="flex items-baseline gap-2">
-                    <span id="kpi-critical-val" class="font-display text-2xl font-extrabold text-rose-600">75</span>
-                    <span class="text-xs text-slate-300">/</span>
-                    <span id="kpi-medium-val" class="font-display text-base font-bold text-slate-600">6</span>
-                    <span class="text-[11px] text-slate-400 font-medium">Waspada</span>
-                  </div>
-                  <p id="kpi-alerts-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">628 kondisi normal</p>
+                <div class="flex items-baseline gap-2 leading-tight">
+                  <span id="kpi-critical-val" class="font-display text-2xl font-extrabold text-rose-600">75</span>
+                  <span class="text-xs text-slate-300">/</span>
+                  <span id="kpi-medium-val" class="font-display text-base font-bold text-slate-600">6</span>
+                  <span class="text-[11px] text-slate-400 font-medium">Waspada</span>
                 </div>
+                <p id="kpi-alerts-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">628 kondisi normal</p>
               </div>
 
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break flex flex-col justify-between">
-                <div class="flex items-start justify-between gap-2 mb-2">
-                  <span id="kpi-risk-label" class="text-xs font-semibold text-slate-500 leading-snug">Nilai Risiko Terdeteksi</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span id="kpi-risk-label" class="text-xs font-semibold text-slate-500">Nilai Risiko</span>
                   <span class="text-[11px] font-semibold text-slate-400 shrink-0">Mitigasi</span>
                 </div>
-                <div>
-                  <div id="kpi-risk-val" class="font-display text-2xl font-extrabold text-ink">Rp 4,82 M</div>
-                  <p id="kpi-risk-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">Potensi kerugian yang bisa dicegah</p>
-                </div>
+                <div id="kpi-risk-val" class="font-display text-2xl font-extrabold text-ink leading-tight">Rp 4,82 M</div>
+                <p id="kpi-risk-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">Potensi kerugian terdeteksi</p>
               </div>
             </div>
 
@@ -1807,7 +1799,7 @@
         key: 'PLN_SIMULASI', name: 'PT PLN (Persero) — PLTU Paiton', badge: 'Pengaturan Bawaan',
         meta: '709 data per jam • 34 anomali aktual • 3 model AI aktif memantau biaya, log IT, dan sensor.',
         license: 'Synthetic Calibrated (Original)', totalRows: 709, missingCleaned: 3,
-        riskLabel: 'Nilai Risiko Terdeteksi', riskValue: 'Rp 4,82 M', riskSub: 'Potensi kerugian biaya & gangguan yang bisa dicegah',
+        riskLabel: 'Nilai Risiko', riskValue: 'Rp 4,82 M', riskSub: 'Potensi kerugian terdeteksi',
         defaultWeights: { ae: 35, lstm: 30, tf: 35, threshold: 50 }, severityDist: { Low: 628, Medium: 6, Critical: 75 },
         featureMeta: [
           { key: 'erp_cost_idr', tag: 'KEUANGAN / ERP', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Biaya Operasional ERP', unit: 'Rp/jam', baseline: 'Rp 185–208 Jt', format: 'rp', progress: 84 },
@@ -1827,7 +1819,7 @@
         key: 'PERTAMINA_SIMULASI', name: 'PT Pertamina (Persero) — Region JBB', badge: 'Pengaturan Bawaan',
         meta: '709 data per jam • 34 anomali aktual • 3 model AI aktif memantau biaya distribusi, log IT, dan tekanan pipa.',
         license: 'Synthetic Calibrated (Original)', totalRows: 709, missingCleaned: 3,
-        riskLabel: 'Nilai Risiko Terdeteksi', riskValue: 'Rp 3,15 M', riskSub: 'Potensi deviasi distribusi & gangguan pipa yang dicegah',
+        riskLabel: 'Nilai Risiko', riskValue: 'Rp 3,15 M', riskSub: 'Potensi deviasi terdeteksi',
         defaultWeights: { ae: 35, lstm: 30, tf: 35, threshold: 50 }, severityDist: { Low: 629, Medium: 8, Critical: 72 },
         featureMeta: [
           { key: 'erp_cost_idr', tag: 'KEUANGAN / ERP', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Biaya Distribusi ERP', unit: 'Rp/jam', baseline: 'Rp 94–106 Jt', format: 'rp', progress: 79 },
@@ -1847,7 +1839,7 @@
         key: 'AI4I_2020_PUBLIC', name: 'Benchmark Publik — UCI AI4I 2020', badge: 'Data Publik UCI',
         meta: '9.995 data sensor mesin • 339 kerusakan aktual • Uji perbandingan pada data publik.',
         license: 'CC BY 4.0 (UCI ML Repository)', totalRows: 9995, missingCleaned: 0,
-        riskLabel: 'Kerusakan Terdeteksi', riskValue: '133 / 339', riskSub: '1,93x lebih banyak dibanding sistem lama (69 kasus)',
+        riskLabel: 'Kerusakan Mesin', riskValue: '133 / 339', riskSub: '1,93x lebih tinggi dari manual',
         defaultWeights: { ae: 55, lstm: 20, tf: 25, threshold: 50 }, severityDist: { Low: 9281, Medium: 247, Critical: 467 },
         featureMeta: [
           { key: 'erp_cost_idr', tag: 'THERMAL', tagColor: 'text-emerald-600 bg-emerald-50', label: 'Air Temperature [K]', unit: 'K', baseline: '298–302 K', format: 'dec', progress: 88 },
@@ -2171,7 +2163,7 @@
       const f1Gain = rule.F1 > 0 ? ((artivigil.F1 - rule.F1) / rule.F1) * 100 : 0;
       document.getElementById('kpi-f1-val').textContent = fmtPct(artivigil.F1);
       document.getElementById('kpi-f1-badge').textContent = `${f1Gain >= 0 ? '+' : ''}${fmtDec(f1Gain, 1)}%`;
-      document.getElementById('kpi-f1-sub').textContent = `Ketepatan ${fmtPct(artivigil.Precision)} • Alarm palsu ${fmtPct(artivigil.FPR)}`;
+      document.getElementById('kpi-f1-sub').textContent = `Tepat ${fmtPct(artivigil.Precision)} • Palsu ${fmtPct(artivigil.FPR)}`;
 
       document.getElementById('kpi-critical-val').textContent = fmtInt(severityDist.Critical);
       document.getElementById('kpi-medium-val').textContent = fmtInt(severityDist.Medium);
@@ -3461,7 +3453,7 @@
         missingCleaned: totalMissingCleaned,
         riskLabel: 'Anomali CSV',
         riskValue: `${fmtInt(sevDist.Critical)} Critical`,
-        riskSub: `${fmtInt(sevDist.Medium)} Medium • ${fmtInt(sevDist.Low)} Low`,
+        riskSub: `${fmtInt(sevDist.Medium)} Waspada • ${fmtInt(sevDist.Low)} Normal`,
         defaultWeights: { ae: 35, lstm: 30, tf: 35, threshold: 50 },
         severityDist: sevDist,
         featureMeta: activeFeatures.map((f) => {
