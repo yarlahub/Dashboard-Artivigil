@@ -827,7 +827,7 @@
                   <h3 class="font-display font-bold text-ink text-sm">Distribusi Severity</h3>
                   <p class="text-[11px] text-slate-400">Klasifikasi Fused Risk Score</p>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-violetBrand-50 text-violetBrand-700">Live</span>
+                <span class="text-[11px] font-bold text-violetBrand-600">Live</span>
               </div>
               <div class="relative h-[180px] w-full my-2 flex items-center justify-center">
                 <canvas id="severityChart"></canvas>
@@ -909,7 +909,7 @@
                 <h2 class="font-display font-bold text-ink text-base">ARTIVIGIL Ensemble vs Baseline Rule-Based</h2>
                 <p class="text-xs text-slate-500">Perbandingan Precision, Recall (ADR), dan F1-Score hasil pengujian PyTorch</p>
               </div>
-              <span id="modellab-mode-badge" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-violetBrand-50 text-violetBrand-700 self-start">Kalibrasi Default Colab</span>
+              <span id="modellab-mode-badge" class="text-xs font-semibold text-violetBrand-600 self-start">Kalibrasi Default Colab</span>
             </div>
             <div class="relative h-[300px] w-full">
               <canvas id="comparisonChart"></canvas>
@@ -1043,11 +1043,9 @@
 
             <div id="csv-dropzone" class="border-2 border-dashed border-violetBrand-200 hover:border-violetBrand-500 rounded-3xl p-10 text-center transition bg-violetBrand-50/40 cursor-pointer" onclick="triggerCsvInput()">
               <input id="csv-file-input" type="file" accept=".csv" class="hidden" onchange="handleCsvFile(this.files[0])" />
-              <div class="w-14 h-14 rounded-2xl bg-white text-violetBrand-600 shadow-card flex items-center justify-center mx-auto mb-3">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                </svg>
-              </div>
+              <svg class="w-8 h-8 text-violetBrand-600 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
               <p class="text-sm font-bold text-ink">Tarik &amp; lepaskan berkas .csv di sini, atau klik untuk memilih</p>
               <p class="text-xs text-slate-500 mt-1.5">
                 Kolom: <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">timestamp</code>, <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">erp_cost_idr</code>, <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">it_log_events</code>, <code class="bg-white px-2 py-0.5 rounded-md border border-[#ECEEF6]">sensor_metric</code>
@@ -1116,13 +1114,8 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card flex flex-col justify-between gap-4">
             <div>
-              <div class="w-10 h-10 rounded-2xl bg-violetBrand-50 text-violetBrand-600 flex items-center justify-center mb-3">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                </svg>
-              </div>
               <h3 class="font-display font-bold text-ink text-sm">Ekspor Data Skoring (CSV)</h3>
-              <p class="text-xs text-slate-500 mt-1">Unduh seluruh baris deret waktu beserta skor AE, LSTM, Transformer, dan status triage SPI.</p>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Unduh seluruh baris deret waktu beserta skor AE, LSTM, Transformer, dan status triage SPI.</p>
             </div>
             <button type="button" onclick="exportScoredCSV()" class="w-full py-2.5 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white text-xs font-bold transition">
               Unduh CSV Terkalibrasi
@@ -1131,13 +1124,8 @@
 
           <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card flex flex-col justify-between gap-4">
             <div>
-              <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
-                </svg>
-              </div>
               <h3 class="font-display font-bold text-ink text-sm">Ringkasan Evaluasi (JSON)</h3>
-              <p class="text-xs text-slate-500 mt-1">Format terstruktur untuk integrasi API pelaporan tata kelola TI &amp; manajemen risiko BUMN.</p>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Format terstruktur untuk integrasi API pelaporan tata kelola TI &amp; manajemen risiko BUMN.</p>
             </div>
             <button type="button" onclick="exportSummaryJSON()" class="w-full py-2.5 rounded-full bg-violetBrand-50 hover:bg-violetBrand-100 text-violetBrand-700 text-xs font-bold transition">
               Unduh Summary JSON
@@ -1146,13 +1134,8 @@
 
           <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 shadow-card flex flex-col justify-between gap-4">
             <div>
-              <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
-                </svg>
-              </div>
               <h3 class="font-display font-bold text-ink text-sm">Cetak Laporan Eksekutif</h3>
-              <p class="text-xs text-slate-500 mt-1">Siap cetak atau simpan PDF sebagai bukti pendukung pemeriksaan SPI &amp; audit eksternal BPK RI.</p>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Siap cetak atau simpan PDF sebagai bukti pendukung pemeriksaan SPI &amp; audit eksternal BPK RI.</p>
             </div>
             <button type="button" onclick="printExecutiveReport()" class="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-ink text-xs font-bold transition">
               Cetak / Simpan PDF
@@ -1190,8 +1173,8 @@
       <section id="view-plans" class="tab-view hidden space-y-6">
         <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 sm:p-8 shadow-card">
           <div class="max-w-2xl mb-8">
-            <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-violetBrand-50 text-violetBrand-700">Model Bisnis B2B / B2G BUMN</span>
-            <h2 class="font-display font-extrabold text-ink text-xl sm:text-2xl mt-3">Skema Adopsi &amp; Lisensi ARTIVIGIL</h2>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-violetBrand-600">Model Bisnis B2B / B2G BUMN</span>
+            <h2 class="font-display font-extrabold text-ink text-xl sm:text-2xl mt-1.5">Skema Adopsi &amp; Lisensi ARTIVIGIL</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
               Dirancang selaras dengan siklus anggaran RKAP tahunan BUMN, kedaulatan data on-premise/private cloud, serta kepatuhan UU No. 1/2025 dan Permen BUMN PER-2/MBU/03/2023.
             </p>
@@ -1200,7 +1183,7 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div class="rounded-3xl border border-[#ECEEF6] p-6 flex flex-col justify-between bg-[#FAF9FF]">
               <div>
-                <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm mb-4">01</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Tahap 01</div>
                 <h3 class="font-display font-bold text-ink text-base">Pilot Project (PoC)</h3>
                 <p class="text-xs text-slate-500 mt-1">Uji coba 3 bulan pada 1 unit pembangkit, kilang, atau wilayah distribusi.</p>
                 <div class="mt-5 mb-6">
@@ -1220,7 +1203,7 @@
 
             <div class="rounded-3xl border border-[#ECEEF6] p-6 flex flex-col justify-between bg-white">
               <div>
-                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm mb-4">02</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Tahap 02</div>
                 <h3 class="font-display font-bold text-ink text-base">Setup &amp; Integrasi ERP</h3>
                 <p class="text-xs text-slate-500 mt-1">Biaya integrasi awal satu kali dengan SAP/ERP, IT Log, dan Sensor.</p>
                 <div class="mt-5 mb-6">
@@ -1241,7 +1224,7 @@
             <div class="rounded-3xl border-2 border-violetBrand-500 p-6 flex flex-col justify-between bg-white shadow-soft relative">
               <span class="absolute -top-3 right-6 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full hero-gradient text-white shadow-sm">Utama (ACV)</span>
               <div>
-                <div class="w-10 h-10 rounded-2xl bg-violetBrand-100 text-violetBrand-700 flex items-center justify-center font-bold text-sm mb-4">03</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-violetBrand-600 mb-2">Tahap 03</div>
                 <h3 class="font-display font-bold text-ink text-base">Annual License (ACV)</h3>
                 <p class="text-xs text-slate-500 mt-1">Lisensi tahunan berulang per unit operasional dengan SLA penuh.</p>
                 <div class="mt-5 mb-6">
@@ -1932,8 +1915,8 @@
         return `
           <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition flex flex-col justify-between gap-3">
             <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-[10px] font-extrabold tracking-wider px-2.5 py-0.5 rounded-full ${fm.tagColor || 'text-violetBrand-600 bg-violetBrand-50'}">${fm.tag || 'SIGNAL'}</span>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-bold tracking-wider uppercase text-violetBrand-600">${fm.tag || 'SIGNAL'}</span>
                 <span class="text-[10px] text-slate-400 font-medium">${fm.unit}</span>
               </div>
               <div class="font-display font-bold text-ink text-xs sm:text-[13px] leading-snug">${fm.label}</div>
@@ -1961,12 +1944,8 @@
         const tr = getIncidentTriage(r.id), isDone = tr.status === 'Resolved';
         return `
           <div onclick="openIncidentDrawer('${r.id}')" class="bg-white rounded-2xl border border-[#ECEEF6] hover:border-violetBrand-300 px-4 py-3.5 shadow-card hover:shadow-soft transition cursor-pointer flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-10 h-10 rounded-2xl ${r.severity === 'Critical' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'} flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126z" />
-                </svg>
-              </div>
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full ${r.severity === 'Critical' ? 'bg-rose-500' : 'bg-amber-500'} shrink-0"></span>
               <div class="min-w-0">
                 <div class="font-display font-bold text-ink text-xs sm:text-[13px] truncate">${r.rootCause}</div>
                 <div class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
@@ -1976,7 +1955,7 @@
               </div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
-              <span class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full ${isDone ? 'bg-emerald-50 text-emerald-700' : 'bg-violetBrand-50 text-violetBrand-700'}">${isDone ? '✓ Selesai' : tr.status}</span>
+              <span class="hidden sm:inline-block text-[11px] font-semibold ${isDone ? 'text-emerald-600' : 'text-slate-500'}">${isDone ? 'Selesai' : tr.status}</span>
               <span class="w-6 h-6 rounded-lg border ${isDone ? 'bg-violetBrand-600 border-violetBrand-600 text-white' : 'border-slate-300 text-slate-400'} flex items-center justify-center text-xs font-bold">${isDone ? '✓' : '›'}</span>
             </div>
           </div>
