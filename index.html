@@ -493,14 +493,12 @@
           <span>Dashboard</span>
         </button>
 
-        <button type="button" onclick="switchTab('triage')" data-tab="triage" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
-          <span class="flex items-center gap-3">
-            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-            </svg>
-            <span>Peringatan</span>
-          </span>
-          <span id="sidebar-critical-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">0</span>
+        <button type="button" onclick="switchTab('triage')" data-tab="triage" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+          <span>Peringatan</span>
+          <span id="sidebar-critical-badge" class="ml-auto text-xs font-bold text-rose-600">0</span>
         </button>
 
         <button type="button" onclick="switchTab('modellab')" data-tab="modellab" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
@@ -1753,8 +1751,8 @@
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         const active = btn.dataset.tab === tab;
         btn.className = active
-          ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-bold transition bg-violetBrand-50 text-violetBrand-600'
-          : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition text-slate-500 hover:bg-[#F8F8FD] hover:text-ink';
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-bold transition bg-violetBrand-50 text-violetBrand-600'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition text-slate-500 hover:bg-[#F8F8FD] hover:text-ink';
       });
       document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
         const active = btn.dataset.mobileTab === tab;
