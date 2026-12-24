@@ -7,6 +7,20 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('artivigil_theme_v1') === 'dark') {
+          document.documentElement.classList.add('dark');
+          var mt = document.querySelector('meta[name="theme-color"]');
+          if (mt) mt.setAttribute('content', '#131726');
+        }
+        var raw = localStorage.getItem('artivigil_demo_state_v2');
+        var hasUser = raw && JSON.parse(raw) && JSON.parse(raw).user;
+        if (!hasUser) document.documentElement.classList.add('auth-active');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="assets/logo-icon.png" />
   <link rel="apple-touch-icon" href="assets/logo-icon.png" />
@@ -200,6 +214,17 @@
       border-top-color: #252B43 !important;
     }
 
+    /* Hide dashboard chrome completely while Auth Screen is active (prevents Android bottom nav leakage) */
+    html.auth-active #sidebar,
+    html.auth-active #sidebar-backdrop,
+    html.auth-active #main-wrapper,
+    html.auth-active #mobile-bottom-nav {
+      display: none !important;
+    }
+    html.auth-active body {
+      overflow: hidden;
+    }
+
     @media print {
       html.dark, html.dark body { background: #FFFFFF !important; color: #111827 !important; }
       html.dark .bg-white, html.dark .bg-\[\#F8F8FD\] { background: #FFFFFF !important; }
@@ -267,6 +292,17 @@
       background: linear-gradient(145deg, #8269FF 0%, #6C5CE7 60%, #5842D6 100%);
     }
 
+    /* Hide dashboard chrome completely while Auth Screen is active (prevents Android bottom nav leakage) */
+    html.auth-active #sidebar,
+    html.auth-active #sidebar-backdrop,
+    html.auth-active #main-wrapper,
+    html.auth-active #mobile-bottom-nav {
+      display: none !important;
+    }
+    html.auth-active body {
+      overflow: hidden;
+    }
+
     @media print {
       #sidebar, #top-controls, #mobile-bottom-nav, .no-print, #detail-drawer-backdrop, #detail-drawer, #toast-container, #auth-screen {
         display: none !important;
@@ -289,46 +325,49 @@
     <div class="w-full max-w-5xl bg-white sm:rounded-[28px] sm:shadow-2xl sm:border border-[#ECEEF6] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[100dvh] sm:min-h-[620px]">
 
       <!-- Left Panel: Login / Sign Up Form -->
-      <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between bg-white">
-        <div>
-          <!-- Brand Header -->
-          <div class="flex items-center justify-between mb-7">
-            <div class="flex items-center gap-4">
-              <span class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center shadow-md">
-                <img src="assets/logo-icon.png" alt="ARTIVIGIL Icon" class="logo-icon-img w-full h-full object-cover" />
-              </span>
-              <div class="flex flex-col">
-                <img src="assets/logo-wordmark.png" alt="ARTIVIGIL" class="logo-wordmark-img h-7 w-auto object-contain object-left" />
-                <div class="text-xs font-medium tracking-wide text-slate-400 mt-0.5">Enterprise AI Anomaly Detection</div>
+      <div class="lg:col-span-6 px-6 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:p-10 flex flex-col justify-start sm:justify-between bg-white gap-6">
+        <div class="space-y-6">
+          <!-- Brand Header (Clean Mobile Stacking, Zero Overlap) -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center shadow-md">
+                  <img src="assets/logo-icon.png" alt="ARTIVIGIL Icon" class="logo-icon-img w-full h-full object-cover" />
+                </span>
+                <div class="flex flex-col min-w-0">
+                  <img src="assets/logo-wordmark.png" alt="ARTIVIGIL" class="logo-wordmark-img h-5 sm:h-7 w-auto object-contain object-left" />
+                  <div class="text-[11px] sm:text-xs font-medium tracking-wide text-slate-400 mt-0.5 truncate">Enterprise AI Anomaly Detection</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="inline-flex rounded-full bg-[#F5F6FB] border border-[#ECEEF6] p-0.5 text-[11px] font-bold shrink-0" role="group" aria-label="Pilih Bahasa">
+                  <button type="button" onclick="setLanguage('id')" class="lang-btn-id px-2.5 py-1 rounded-full bg-white text-violetBrand-700 shadow-card transition">ID</button>
+                  <button type="button" onclick="setLanguage('en')" class="lang-btn-en px-2.5 py-1 rounded-full text-slate-500 hover:text-ink transition">EN</button>
+                </div>
+                <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap/terang" title="Ganti Tema" class="w-9 h-9 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] hover:border-violetBrand-300 flex items-center justify-center text-slate-600 transition shrink-0">
+                  <svg class="theme-icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                  </svg>
+                  <svg class="theme-icon-sun hidden w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                  </svg>
+                </button>
               </div>
             </div>
 
-            <div class="flex items-center gap-2">
-              <div class="inline-flex rounded-full bg-[#F5F6FB] border border-[#ECEEF6] p-0.5 text-[11px] font-bold shrink-0" role="group" aria-label="Pilih Bahasa">
-                <button type="button" onclick="setLanguage('id')" class="lang-btn-id px-2.5 py-1 rounded-full bg-white text-violetBrand-700 shadow-card transition">ID</button>
-                <button type="button" onclick="setLanguage('en')" class="lang-btn-en px-2.5 py-1 rounded-full text-slate-500 hover:text-ink transition">EN</button>
-              </div>
-              <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap/terang" title="Ganti Tema" class="w-9 h-9 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] hover:border-violetBrand-300 flex items-center justify-center text-slate-600 transition shrink-0">
-                <svg class="theme-icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
-                </svg>
-                <svg class="theme-icon-sun hidden w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-                </svg>
-              </button>
-              <!-- Mode Switcher Pill -->
-              <div class="inline-flex rounded-full bg-[#F5F6FB] p-1 text-xs font-semibold">
-                <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="px-3.5 py-1.5 rounded-full bg-white text-violetBrand-700 shadow-card transition">Masuk</button>
-                <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="px-3.5 py-1.5 rounded-full text-slate-500 hover:text-ink transition">Daftar</button>
-              </div>
+            <!-- Spacious Segmented Mode Switcher -->
+            <div class="grid grid-cols-2 rounded-2xl bg-[#F5F6FB] border border-[#ECEEF6] p-1 text-xs font-semibold">
+              <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-xl bg-white text-violetBrand-700 shadow-card transition whitespace-nowrap">Masuk</button>
+              <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="py-2 rounded-xl text-slate-500 hover:text-ink transition whitespace-nowrap">Daftar</button>
             </div>
           </div>
 
           <!-- LOGIN FORM -->
-          <div id="auth-login-view" class="space-y-4">
+          <div id="auth-login-view" class="space-y-5">
             <div>
-              <h1 class="font-display font-extrabold text-ink text-2xl tracking-tight">Masuk ke ARTIVIGIL</h1>
-              <p class="text-xs text-slate-500 mt-1">Akses dasbor monitoring &amp; deteksi dini anomali kinerja keuangan BUMN.</p>
+              <h1 class="font-display font-extrabold text-ink text-2xl sm:text-[26px] tracking-tight">Masuk ke ARTIVIGIL</h1>
+              <p class="text-xs sm:text-[13px] text-slate-500 mt-1.5 leading-relaxed">Akses dasbor monitoring &amp; deteksi dini anomali kinerja keuangan BUMN.</p>
             </div>
 
             <!-- Corporate SSO Buttons -->
@@ -1961,11 +2000,11 @@
       document.getElementById('auth-login-view').classList.toggle('hidden', !isLogin);
       document.getElementById('auth-signup-view').classList.toggle('hidden', isLogin);
       document.getElementById('auth-tab-login').className = isLogin
-        ? 'px-3.5 py-1.5 rounded-full bg-white text-violetBrand-700 shadow-card transition'
-        : 'px-3.5 py-1.5 rounded-full text-slate-500 hover:text-ink transition';
+        ? 'py-2 rounded-xl bg-white text-violetBrand-700 shadow-card transition whitespace-nowrap'
+        : 'py-2 rounded-xl text-slate-500 hover:text-ink transition whitespace-nowrap';
       document.getElementById('auth-tab-signup').className = !isLogin
-        ? 'px-3.5 py-1.5 rounded-full bg-white text-violetBrand-700 shadow-card transition'
-        : 'px-3.5 py-1.5 rounded-full text-slate-500 hover:text-ink transition';
+        ? 'py-2 rounded-xl bg-white text-violetBrand-700 shadow-card transition whitespace-nowrap'
+        : 'py-2 rounded-xl text-slate-500 hover:text-ink transition whitespace-nowrap';
       document.getElementById('auth-switch-text').textContent = isLogin ? L('Belum memiliki akun?', "Don't have an account yet?") : L('Sudah memiliki akun?', 'Already have an account?');
       document.getElementById('auth-switch-btn').textContent = isLogin ? L('Daftar sekarang', 'Sign up now') : L('Masuk di sini', 'Sign in here');
     }
@@ -1984,6 +2023,7 @@
       }
       document.getElementById('role-selector').value = state.role;
       document.getElementById('role-avatar').textContent = getInitials(userObj.name, state.role);
+      document.documentElement.classList.remove('auth-active');
       document.getElementById('auth-screen').classList.add('hidden');
       saveState();
       switchTab('overview');
@@ -2041,6 +2081,7 @@
       saveState();
       toggleMobileSidebar(false);
       setAuthMode('login');
+      document.documentElement.classList.add('auth-active');
       document.getElementById('auth-screen').classList.remove('hidden');
       showToast('Anda telah keluar dari sesi ARTIVIGIL.', 'info');
     }
@@ -4120,9 +4161,11 @@
       switchTab('overview');
       setLanguage(state.lang, true);
       if (state.user) {
+        document.documentElement.classList.remove('auth-active');
         document.getElementById('auth-screen').classList.add('hidden');
       } else {
         setAuthMode('login');
+        document.documentElement.classList.add('auth-active');
         document.getElementById('auth-screen').classList.remove('hidden');
       }
     });
