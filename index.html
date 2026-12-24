@@ -737,45 +737,53 @@
 
             <!-- 4 KPI Cards Row (Restrained Text Colors) -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="text-xs font-semibold text-slate-500">Anomali Tertangkap (Recall)</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <span class="text-xs font-semibold text-slate-500 leading-snug">Anomali Tertangkap (Recall)</span>
                   <span id="kpi-recall-badge" class="text-[11px] font-bold text-violetBrand-600 shrink-0">3,4x</span>
                 </div>
-                <div id="kpi-recall-val" class="font-display text-2xl font-extrabold text-ink">100,00%</div>
-                <p id="kpi-recall-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">vs 29,41% cara manual</p>
+                <div>
+                  <div id="kpi-recall-val" class="font-display text-2xl font-extrabold text-ink">100,00%</div>
+                  <p id="kpi-recall-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">vs 29,41% cara manual</p>
+                </div>
               </div>
 
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="text-xs font-semibold text-slate-500">Akurasi Gabungan (F1)</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <span class="text-xs font-semibold text-slate-500 leading-snug">Akurasi Gabungan (F1)</span>
                   <span id="kpi-f1-badge" class="text-[11px] font-bold text-violetBrand-600 shrink-0">+53,2%</span>
                 </div>
-                <div id="kpi-f1-val" class="font-display text-2xl font-extrabold text-ink">61,26%</div>
-                <p id="kpi-f1-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">Ketepatan 44,16% • Alarm palsu 6,37%</p>
+                <div>
+                  <div id="kpi-f1-val" class="font-display text-2xl font-extrabold text-ink">61,26%</div>
+                  <p id="kpi-f1-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">Ketepatan 44,16% • Alarm palsu 6,37%</p>
+                </div>
               </div>
 
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="text-xs font-semibold text-slate-500">Peringatan Aktif</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <span class="text-xs font-semibold text-slate-500 leading-snug">Peringatan Aktif</span>
                   <span class="text-[11px] font-bold text-rose-600 shrink-0">Kritis</span>
                 </div>
-                <div class="flex items-baseline gap-2">
-                  <span id="kpi-critical-val" class="font-display text-2xl font-extrabold text-rose-600">75</span>
-                  <span class="text-xs text-slate-300">/</span>
-                  <span id="kpi-medium-val" class="font-display text-base font-bold text-slate-600">6</span>
-                  <span class="text-[11px] text-slate-400 font-medium">Waspada</span>
+                <div>
+                  <div class="flex items-baseline gap-2">
+                    <span id="kpi-critical-val" class="font-display text-2xl font-extrabold text-rose-600">75</span>
+                    <span class="text-xs text-slate-300">/</span>
+                    <span id="kpi-medium-val" class="font-display text-base font-bold text-slate-600">6</span>
+                    <span class="text-[11px] text-slate-400 font-medium">Waspada</span>
+                  </div>
+                  <p id="kpi-alerts-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">628 kondisi normal</p>
                 </div>
-                <p id="kpi-alerts-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">628 kondisi normal</p>
               </div>
 
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                  <span id="kpi-risk-label" class="text-xs font-semibold text-slate-500">Nilai Risiko Terdeteksi</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <span id="kpi-risk-label" class="text-xs font-semibold text-slate-500 leading-snug">Nilai Risiko Terdeteksi</span>
                   <span class="text-[11px] font-semibold text-slate-400 shrink-0">Mitigasi</span>
                 </div>
-                <div id="kpi-risk-val" class="font-display text-2xl font-extrabold text-ink">Rp 4,82 M</div>
-                <p id="kpi-risk-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">Potensi kerugian yang bisa dicegah</p>
+                <div>
+                  <div id="kpi-risk-val" class="font-display text-2xl font-extrabold text-ink">Rp 4,82 M</div>
+                  <p id="kpi-risk-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">Potensi kerugian yang bisa dicegah</p>
+                </div>
               </div>
             </div>
 
