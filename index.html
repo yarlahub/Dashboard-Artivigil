@@ -866,6 +866,70 @@
           </div>
         </div>
 
+        <!-- AI FINANCIAL RISK & MODEL ADVISORY CARD -->
+        <div id="ai-advisory-card" class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break space-y-5">
+          <!-- 1. Header & Model Readiness Status -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="font-display font-bold text-ink text-base">Ringkasan Saran dari AI (Financial Risk &amp; Model Advisory)</h2>
+                <span id="ai-adv-status" class="inline-flex items-center gap-1.5 text-xs font-bold text-violetBrand-600">
+                  <span id="ai-adv-status-dot" class="w-2 h-2 rounded-full bg-violetBrand-600"></span>
+                  <span id="ai-adv-status-text">Optimal untuk Early Warning</span>
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Interpretasi otomatis metrik ensemble menjadi rekomendasi mitigasi risiko keuangan &amp; kalibrasi BUMN</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+              <button type="button" onclick="copyAiAdvisory()" class="px-4 py-2 rounded-full border border-[#ECEEF6] bg-[#F8F8FD] hover:border-violetBrand-300 text-xs font-semibold text-ink transition">
+                Salin Ringkasan
+              </button>
+              <button type="button" id="btn-apply-ai-calib" onclick="applyAiSuggestedCalibration()" class="px-4 py-2 rounded-full hero-gradient hover:opacity-95 text-white text-xs font-bold transition shadow-sm">
+                Terapkan Saran Kalibrasi
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Executive Financial & Detection Summary -->
+          <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-violetBrand-600 mb-1">Ringkasan Eksekutif Kinerja Keuangan &amp; Deteksi</div>
+            <p id="ai-adv-summary" class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">-</p>
+          </div>
+
+          <!-- 3. Three Structured Advisory Cards -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Card A: Financial Risk & SPI Audit -->
+            <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-white space-y-2.5">
+              <div class="text-xs font-bold text-ink">Mitigasi Risiko Keuangan &amp; Audit SPI</div>
+              <ul id="ai-adv-financial" class="space-y-2 text-xs text-slate-600 leading-relaxed list-disc pl-4"></ul>
+            </div>
+
+            <!-- Card B: Architecture & Calibration Optimization -->
+            <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-white flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <div class="text-xs font-bold text-ink">Optimasi Arsitektur &amp; Kalibrasi AI</div>
+                <ul id="ai-adv-calibration" class="space-y-2 text-xs text-slate-600 leading-relaxed list-disc pl-4"></ul>
+              </div>
+              <div class="pt-2.5 border-t border-[#F1F2F9]">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Rekomendasi Parameter AI</div>
+                <div id="ai-adv-calib-target" class="font-mono text-xs font-bold text-violetBrand-700 mt-0.5">-</div>
+              </div>
+            </div>
+
+            <!-- Card C: Governance & Executive Follow-up -->
+            <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-white space-y-2.5">
+              <div class="text-xs font-bold text-ink">Tata Kelola &amp; Tindak Lanjut Eksekutif</div>
+              <ul id="ai-adv-governance" class="space-y-2 text-xs text-slate-600 leading-relaxed list-disc pl-4"></ul>
+            </div>
+          </div>
+
+          <!-- 4. Model Transparency Footer -->
+          <div class="pt-3 border-t border-[#F1F2F9] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-400">
+            <span id="ai-adv-footer-left">Sumber evaluasi: Kalibrasi Default Colab • 709 titik uji</span>
+            <span>Saran dihasilkan secara real-time dari analisis metrik kuantitatif ensemble (AE · LSTM · Transformer).</span>
+          </div>
+        </div>
+
         <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break">
           <div class="mb-4">
             <h2 class="font-display font-bold text-ink text-base">Tabel Evaluasi Lengkap 5 Model</h2>
@@ -1909,7 +1973,7 @@
     function applyRBAC() {
       const isDirector = state.role === 'DIRECTOR';
       const isViewer = state.role === 'VIEWER';
-      ['sim-threshold', 'sim-ae', 'sim-lstm', 'sim-tf', 'btn-reset-calib'].forEach((id) => {
+      ['sim-threshold', 'sim-ae', 'sim-lstm', 'sim-tf', 'btn-reset-calib', 'btn-apply-ai-calib'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) { el.disabled = !isDirector; el.classList.toggle('opacity-50', !isDirector); el.classList.toggle('cursor-not-allowed', !isDirector); }
       });
@@ -2319,6 +2383,258 @@
         const isEnsemble = idx === evalTable.length - 1;
         return `<tr class="${isEnsemble ? 'bg-violetBrand-50/70 font-semibold' : 'hover:bg-[#FAF9FF]'}"><td class="py-3.5 px-4 ${isEnsemble ? 'text-violetBrand-800 font-bold' : 'text-ink'}">${r.Model}</td><td class="py-3.5 px-4 text-right">${fmtPct(r.Precision)}</td><td class="py-3.5 px-4 text-right ${isEnsemble ? 'text-violetBrand-700 font-bold' : ''}">${fmtPct(r.Recall)}</td><td class="py-3.5 px-4 text-right ${isEnsemble ? 'text-violetBrand-700 font-bold' : ''}">${fmtPct(r.F1)}</td><td class="py-3.5 px-4 text-right">${fmtPct(r.FPR)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.TP)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.FP)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.FN)}</td></tr>`;
       }).join('');
+
+      renderAiAdvisory(viewData);
+    }
+
+    // =========================================================================
+    // 8b. AI FINANCIAL RISK & MODEL ADVISORY ENGINE
+    // =========================================================================
+    function generateAiAdvisory(viewData) {
+      const { ds, rows, evalTable, severityDist } = viewData;
+      const rule = evalTable[0];
+      const singles = evalTable.slice(1, 4); // Autoencoder, LSTM, Transformer
+      const ens = evalTable[evalTable.length - 1];
+      const w = getNormalizedWeights();
+      const curThr = state.calibration.threshold;
+      const totalActual = ens.TP + ens.FN;
+
+      // 1. Model Readiness Status
+      let status = 'Optimal untuk Early Warning';
+      let statusTone = 'optimal';
+      if (ens.Recall < 0.35 || (totalActual > 0 && ens.FN > ens.TP)) {
+        status = 'Terlalu Konservatif (Risiko Kebocoran)';
+        statusTone = 'danger';
+      } else if (ens.FPR > 0.08 || (ens.TP > 0 && ens.FP > ens.TP * 2.5)) {
+        status = 'Waspada Alert Fatigue';
+        statusTone = 'warn';
+      } else if ((ens.Recall >= 0.70 && ens.FPR <= 0.08) || (ens.F1 > rule.F1 * 1.15 && ens.FPR <= 0.06)) {
+        status = 'Optimal untuk Early Warning';
+        statusTone = 'optimal';
+      } else if (ens.FPR > 0.06) {
+        status = 'Waspada Alert Fatigue';
+        statusTone = 'warn';
+      }
+
+      // 2. Analyze single models (best F1 vs highest FP)
+      const bestSingle = singles.slice().sort((a, b) => b.F1 - a.F1)[0] || singles[0];
+      const highestFpSingle = singles.slice().sort((a, b) => b.FP - a.FP)[0] || singles[2];
+      const bestRecallSingle = singles.slice().sort((a, b) => b.Recall - a.Recall)[0] || singles[0];
+
+      // 3. Identify dominant deviating features on Critical rows (especially for CUSTOM_CSV)
+      const critRows = rows.filter((r) => r.severity === 'Critical');
+      let dominantFeatures = [];
+      if (ds.key === 'CUSTOM_CSV' && critRows.length > 0 && ds.featureMeta.length > 0) {
+        const featScores = ds.featureMeta.map((fm) => {
+          const avgAbs = critRows.reduce((acc, r) => {
+            const nv = r.normFeatures && Object.prototype.hasOwnProperty.call(r.normFeatures, fm.key) ? Math.abs(r.normFeatures[fm.key]) : 0;
+            return acc + nv;
+          }, 0) / critRows.length;
+          return { name: fm.label, domain: fm.domain || fm.tag || 'Umum', avgAbs };
+        }).sort((a, b) => b.avgAbs - a.avgAbs);
+        dominantFeatures = featScores.slice(0, 2);
+      }
+
+      // 4. Compute Suggested Calibration (Threshold + AE/LSTM/TF weights summing to 100)
+      let sugThr = ds.defaultWeights.threshold;
+      let sugAe = 35, sugLstm = 35, sugTf = 30;
+      if (statusTone === 'danger') {
+        sugThr = Math.max(38, Math.min(50, curThr - 12));
+        if (bestRecallSingle.Model.includes('Transformer')) { sugAe = 30; sugLstm = 25; sugTf = 45; }
+        else if (bestRecallSingle.Model.includes('LSTM')) { sugAe = 30; sugLstm = 45; sugTf = 25; }
+        else { sugAe = 45; sugLstm = 30; sugTf = 25; }
+      } else if (statusTone === 'warn') {
+        sugThr = Math.min(72, Math.max(58, curThr + 10));
+        if (highestFpSingle.Model.includes('Transformer')) { sugAe = 45; sugLstm = 35; sugTf = 20; }
+        else if (highestFpSingle.Model.includes('LSTM')) { sugAe = 45; sugLstm = 20; sugTf = 35; }
+        else { sugAe = 25; sugLstm = 40; sugTf = 35; }
+      } else {
+        sugThr = ds.key === 'AI4I_2020_PUBLIC' ? 52 : 55;
+        if (bestSingle.Model.includes('LSTM')) { sugAe = 35; sugLstm = 40; sugTf = 25; }
+        else if (bestSingle.Model.includes('Autoencoder')) { sugAe = 45; sugLstm = 30; sugTf = 25; }
+        else { sugAe = 40; sugLstm = 25; sugTf = 35; }
+      }
+      const suggested_calibration = { threshold: sugThr, ae: sugAe, lstm: sugLstm, tf: sugTf };
+
+      // 5. Executive Summary Paragraph
+      const recallMult = rule.Recall > 0 ? (ens.Recall / rule.Recall) : 1;
+      const fnReduced = Math.max(0, rule.FN - ens.FN);
+      const summaryParts = [];
+      if (totalActual > 0) {
+        summaryParts.push(
+          `Pada entitas ${ds.name}, ARTIVIGIL Ensemble mencapai Recall (ADR) ${fmtPct(ens.Recall)} (${fmtDec(recallMult, 2)}x dibanding Rule-Based ${fmtPct(rule.Recall)}) dengan menangkap ${fmtInt(ens.TP)} dari ${fmtInt(totalActual)} anomali aktual dan menekan ${fmtInt(fnReduced)} potensi kebocoran (False Negative).`
+        );
+      } else {
+        summaryParts.push(
+          `Pada entitas ${ds.name}, ARTIVIGIL Ensemble mendeteksi ${fmtInt(severityDist.Critical)} insiden Critical dan ${fmtInt(severityDist.Medium)} peringatan Medium pada Threshold ${curThr} (bobot AE ${Math.round(w.ae * 100)}% · LSTM ${Math.round(w.lstm * 100)}% · TF ${Math.round(w.tf * 100)}%).`
+        );
+      }
+      summaryParts.push(
+        statusTone === 'danger'
+          ? `Saat ini konfigurasi masih terlalu ketat (${fmtInt(ens.FN)} anomali terlewat), berisiko meloloskan deviasi terhadap potensi eksposur ${ds.riskValue}; turunkan ambang batas untuk memperketat deteksi dini.`
+          : statusTone === 'warn'
+          ? `Namun rasio False Positive (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}) cukup tinggi sehingga berpotensi memicu alert fatigue pada tim audit; penyesuaian threshold diperlukan agar biaya verifikasi tetap proporsional terhadap mitigasi risiko ${ds.riskValue}.`
+          : `Dengan FPR terkendali di ${fmtPct(ens.FPR)} (${fmtInt(ens.FP)} False Positive), biaya verifikasi tim SPI tetap efisien dan jauh lebih rendah dibanding potensi eksposur risiko ${ds.riskValue}.`
+      );
+      const executive_summary = summaryParts.join(' ');
+
+      // 6. Card A: Financial Risk & SPI Audit Recommendations (Entity-Specific)
+      let financial_recommendations = [];
+      if (ds.key === 'PLN_SIMULASI') {
+        financial_recommendations = [
+          'Lakukan rekonsiliasi silang tiket pengadaan ERP PLTU Paiton dengan log otorisasi IT setiap kali Fused Score >= 70 untuk mencegah pembengkakan biaya operasional tak wajar.',
+          'Kontrol deviasi realisasi biaya pembangkitan terhadap pagu RKAP bulanan saat efisiensi sensor turbin turun di bawah 85,5% agar downtime tidak menggerus margin.',
+          'Jadwalkan inspeksi preventif turbin & SCADA pada episode anomali berulang sebelum gangguan teknis berkembang menjadi biaya pemeliharaan darurat.',
+        ];
+      } else if (ds.key === 'PERTAMINA_SIMULASI') {
+        financial_recommendations = [
+          'Audit tiket biaya distribusi ERP Region JBB secara real-time bersama lonjakan log akses IT untuk mendeteksi kebocoran rantai pasokan sejak dini.',
+          'Verifikasi deviasi tekanan/aliran pipa (< 99,0%) terhadap laporan kehilangan (losses) dan realisasi anggaran RKAP distribusi energi.',
+          'Terapkan eskalasi otomatis ke tim operasi & pengendalian biaya bila anomali multi-sumber bertahan lebih dari 2 jam berturut-turut.',
+        ];
+      } else if (ds.key === 'AI4I_2020_PUBLIC') {
+        financial_recommendations = [
+          'Prioritaskan inspeksi lini produksi saat kombinasi Torque tinggi dan Tool Wear > 200 menit terdeteksi guna mencegah kegagalan mesin dan biaya scrap tak terencana.',
+          'Gunakan hasil benchmark publik (F1 ' + fmtPct(ens.F1) + ' vs Rule-Based ' + fmtPct(rule.F1) + ') sebagai validasi kesiapan replikasi model ke BUMN Klaster Industri Manufaktur.',
+          'Integrasikan peringatan overstrain sensor dengan pos biaya pemeliharaan ERP agar pengadaan suku cadang lebih terprediksi.',
+        ];
+      } else {
+        const topFeatText = dominantFeatures.length > 0
+          ? dominantFeatures.map((f) => `${f.name} (${f.domain})`).join(' dan ')
+          : ds.featureMeta.slice(0, 2).map((f) => f.label).join(' dan ');
+        financial_recommendations = [
+          `Fokuskan audit investigasi pada indikator paling dominan memicu anomali Critical, yaitu ${topFeatText}.`,
+          `Verifikasi korelasi penyimpangan pada ${ds.featureMeta.length} fitur aktif terhadap realisasi anggaran RKAP unit terkait untuk mencegah kebocoran biaya.`,
+          'Lakukan kalibrasi ulang baseline normal secara berkala setiap perubahan siklus operasional agar deteksi tetap akurat tanpa data leakage.',
+        ];
+      }
+
+      // 7. Card B: Architecture & Calibration Recommendations
+      const calibration_recommendation = [
+        `Model tunggal paling seimbang saat ini adalah ${bestSingle.Model} (F1 ${fmtPct(bestSingle.F1)}, Precision ${fmtPct(bestSingle.Precision)}), sedangkan pemicu False Positive terbanyak berasal dari ${highestFpSingle.Model} (${fmtInt(highestFpSingle.FP)} FP).`,
+        statusTone === 'warn'
+          ? `Disarankan menaikkan Threshold ke ${sugThr} dan mengurangi bobot ${highestFpSingle.Model.replace(/^3[a-c]\.\s*/, '')} untuk menekan beban verifikasi False Positive.`
+          : statusTone === 'danger'
+          ? `Disarankan menurunkan Threshold ke ${sugThr} dan memperkuat bobot ${bestRecallSingle.Model.replace(/^3[a-c]\.\s*/, '')} agar kasus anomali tidak terlewat (FN turun).`
+          : `Konfigurasi sudah solid; untuk efisiensi optimal tim audit, pertimbangkan penyelarasan halus ke Threshold ${sugThr} dengan prioritas pada ${bestSingle.Model.replace(/^3[a-c]\.\s*/, '')}.`,
+      ];
+
+      // 8. Card C: Governance & Executive Follow-up
+      const governance_recommendations = [
+        `Terdapat ${fmtInt(severityDist.Critical)} peringatan Critical dan ${fmtInt(severityDist.Medium)} Medium; prioritaskan triage status Open pada tab Peringatan dalam SLA < 2 jam untuk insiden Critical.`,
+        'Dokumentasikan setiap keputusan triage dan catatan investigasi pada Audit Log agar siap diekspor sebagai bukti pemeriksaan Satuan Pengawasan Intern (SPI) & BPK RI.',
+        'Selaraskan evaluasi berkala model ini dengan kewajiban manajemen risiko terintegrasi dan tata kelola TI dalam Permen BUMN Nomor PER-2/MBU/03/2023.',
+      ];
+
+      return {
+        status,
+        status_tone: statusTone,
+        executive_summary,
+        financial_recommendations,
+        calibration_recommendation,
+        governance_recommendations,
+        suggested_calibration,
+        source_mode: state.calibration.isCustom ? 'Simulasi What-If' : 'Kalibrasi Default Colab',
+        total_rows: ds.totalRows,
+      };
+    }
+
+    function renderAiAdvisory(viewData) {
+      const adv = generateAiAdvisory(viewData);
+      state.lastAiAdvisory = adv;
+
+      const statusTextEl = document.getElementById('ai-adv-status-text');
+      const statusWrapEl = document.getElementById('ai-adv-status');
+      const statusDotEl = document.getElementById('ai-adv-status-dot');
+      if (statusTextEl) statusTextEl.textContent = adv.status;
+
+      if (statusWrapEl && statusDotEl) {
+        if (adv.status_tone === 'danger') {
+          statusWrapEl.className = 'inline-flex items-center gap-1.5 text-xs font-bold text-rose-600';
+          statusDotEl.className = 'w-2 h-2 rounded-full bg-rose-600';
+        } else if (adv.status_tone === 'warn') {
+          statusWrapEl.className = 'inline-flex items-center gap-1.5 text-xs font-bold text-ink';
+          statusDotEl.className = 'w-2 h-2 rounded-full bg-amber-500';
+        } else {
+          statusWrapEl.className = 'inline-flex items-center gap-1.5 text-xs font-bold text-violetBrand-600';
+          statusDotEl.className = 'w-2 h-2 rounded-full bg-violetBrand-600';
+        }
+      }
+
+      document.getElementById('ai-adv-summary').textContent = adv.executive_summary;
+      document.getElementById('ai-adv-financial').innerHTML = adv.financial_recommendations.map((t) => `<li>${t}</li>`).join('');
+      document.getElementById('ai-adv-calibration').innerHTML = adv.calibration_recommendation.map((t) => `<li>${t}</li>`).join('');
+      document.getElementById('ai-adv-governance').innerHTML = adv.governance_recommendations.map((t) => `<li>${t}</li>`).join('');
+
+      const sc = adv.suggested_calibration;
+      document.getElementById('ai-adv-calib-target').textContent = `Threshold ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`;
+      document.getElementById('ai-adv-footer-left').textContent = `Sumber evaluasi: ${adv.source_mode} • ${fmtInt(adv.total_rows)} titik uji`;
+    }
+
+    function copyAiAdvisory() {
+      const viewData = computeActiveViewData();
+      const adv = state.lastAiAdvisory || generateAiAdvisory(viewData);
+      const sc = adv.suggested_calibration;
+      const plainText = [
+        `RINGKASAN SARAN AI — ARTIVIGIL (${viewData.ds.name})`,
+        `Status Kesiapan Model: ${adv.status}`,
+        '',
+        '1. Ringkasan Eksekutif:',
+        adv.executive_summary,
+        '',
+        '2. Mitigasi Risiko Keuangan & Audit SPI:',
+        ...adv.financial_recommendations.map((x) => `- ${x}`),
+        '',
+        '3. Optimasi Arsitektur & Kalibrasi AI:',
+        ...adv.calibration_recommendation.map((x) => `- ${x}`),
+        `Rekomendasi Parameter: Threshold ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`,
+        '',
+        '4. Tata Kelola & Tindak Lanjut Eksekutif:',
+        ...adv.governance_recommendations.map((x) => `- ${x}`),
+      ].join('\n');
+
+      const done = () => {
+        addAudit('Evaluasi AI', `Menyalin Ringkasan Saran AI untuk ${viewData.ds.name} (${adv.status})`);
+        showToast('Ringkasan saran AI berhasil disalin ke clipboard.', 'success');
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(plainText).then(done).catch(() => fallbackCopyText(plainText, done));
+      } else {
+        fallbackCopyText(plainText, done);
+      }
+    }
+
+    function fallbackCopyText(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); cb(); } catch { showToast('Gagal menyalin ke clipboard.', 'warn'); }
+      ta.remove();
+    }
+
+    function applyAiSuggestedCalibration() {
+      if (state.role !== 'DIRECTOR') {
+        showToast('Hanya Direktur Risiko & Audit yang dapat menerapkan kalibrasi AI.', 'warn');
+        return;
+      }
+      const viewData = computeActiveViewData();
+      const adv = state.lastAiAdvisory || generateAiAdvisory(viewData);
+      const sc = adv.suggested_calibration;
+      state.calibration = {
+        threshold: sc.threshold,
+        ae: sc.ae,
+        lstm: sc.lstm,
+        tf: sc.tf,
+        isCustom: true,
+      };
+      syncCalibrationSliders();
+      addAudit('Kalibrasi AI', `Menerapkan Saran Kalibrasi AI (${viewData.ds.key}): Threshold ${sc.threshold}, AE ${sc.ae}%, LSTM ${sc.lstm}%, TF ${sc.tf}%`);
+      showToast(`Saran kalibrasi diterapkan: Threshold ${sc.threshold} (AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%)`, 'success');
+      renderAll();
     }
 
     // =========================================================================
@@ -3098,8 +3414,27 @@
       showToast(`Berkas ${fname} (${featCols.length} fitur) berhasil diunduh.`, 'success');
     }
     function exportSummaryJSON() {
-      const { ds, evalTable, severityDist } = computeActiveViewData();
-      triggerDownload('artivigil_evaluation_summary.json', JSON.stringify({ brand: 'ARTIVIGIL', data_mode: ds.key, entity_name: ds.name, total_rows_evaluated: ds.totalRows, calibration_weights: getNormalizedWeights(), threshold: state.calibration.threshold, severity_distribution: severityDist, evaluation_table: evalTable }, null, 2), 'application/json');
+      const viewData = computeActiveViewData();
+      const { ds, evalTable, severityDist } = viewData;
+      const adv = generateAiAdvisory(viewData);
+      const payload = {
+        brand: 'ARTIVIGIL',
+        data_mode: ds.key,
+        entity_name: ds.name,
+        total_rows_evaluated: ds.totalRows,
+        calibration_weights: getNormalizedWeights(),
+        threshold: state.calibration.threshold,
+        severity_distribution: severityDist,
+        evaluation_table: evalTable,
+        ai_advisory_summary: {
+          status: adv.status,
+          executive_summary: adv.executive_summary,
+          financial_recommendations: adv.financial_recommendations,
+          calibration_recommendation: adv.calibration_recommendation,
+          suggested_calibration: adv.suggested_calibration,
+        },
+      };
+      triggerDownload('artivigil_evaluation_summary.json', JSON.stringify(payload, null, 2), 'application/json');
       addAudit('Ekspor JSON', `Mengekspor artivigil_evaluation_summary.json untuk ${ds.name}`);
       showToast('Ringkasan evaluasi JSON berhasil diunduh.', 'success');
     }
