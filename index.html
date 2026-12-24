@@ -2,7 +2,12 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#6C5CE7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="/manifest.json" />
   <title>ARTIVIGIL — Enterprise AI Anomaly Detection &amp; Risk Monitoring</title>
 
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -58,9 +63,46 @@
       --border: #ECEEF6;
     }
 
+    html {
+      scroll-padding-top: 4.5rem;
+      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+    }
+
     body {
       background-color: var(--canvas);
       color: #1F2233;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+    p, li {
+      text-wrap: pretty;
+    }
+
+    /* Touch-friendly target sizing on Android / coarse pointers (WCAG 2.5.5) */
+    @media (pointer: coarse) {
+      button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+        min-height: 44px;
+      }
+      input[type="range"] {
+        min-height: 36px;
+      }
+    }
+
+    /* Android bottom navigation safe area */
+    .mobile-bottom-nav {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px));
+      padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+      padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+    }
+
+    /* Smooth touch scrolling for tables */
+    .table-wrapper {
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Custom subtle scrollbar */
@@ -125,7 +167,7 @@
     }
 
     @media print {
-      #sidebar, #top-controls, .no-print, #access-modal, #detail-drawer-backdrop, #detail-drawer, #toast-container, #auth-screen {
+      #sidebar, #top-controls, #mobile-bottom-nav, .no-print, #access-modal, #detail-drawer-backdrop, #detail-drawer, #toast-container, #auth-screen {
         display: none !important;
       }
       #main-wrapper { margin-left: 0 !important; padding: 0 !important; }
@@ -136,14 +178,14 @@
 </head>
 <body class="font-sans antialiased selection:bg-violetBrand-100 selection:text-violetBrand-800">
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" aria-live="polite" class="fixed bottom-5 right-5 z-[95] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+  <!-- Toast Notification Container (Positioned above Android bottom nav on mobile) -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-20 lg:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-[95] flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
   <!-- =========================================================================
-       FULL-SCREEN SPLIT LOGIN & SIGN UP UI (Matching Reference Top-Right)
+       FULL-SCREEN SPLIT LOGIN & SIGN UP UI (Android & Desktop Friendly)
   ========================================================================== -->
-  <div id="auth-screen" class="fixed inset-0 z-[85] bg-[#EAE9F9] overflow-y-auto flex items-center justify-center p-3 sm:p-6">
-    <div class="w-full max-w-5xl bg-white rounded-[28px] shadow-2xl border border-[#ECEEF6] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[620px]">
+  <div id="auth-screen" class="fixed inset-0 z-[85] bg-[#EAE9F9] overflow-y-auto flex items-start sm:items-center justify-center p-0 sm:p-6 min-h-[100dvh]">
+    <div class="w-full max-w-5xl bg-white sm:rounded-[28px] sm:shadow-2xl sm:border border-[#ECEEF6] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[100dvh] sm:min-h-[620px]">
 
       <!-- Left Panel: Login / Sign Up Form -->
       <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between bg-white">
@@ -202,7 +244,7 @@
             <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
               <div>
                 <label for="login-email" class="block text-xs font-semibold text-ink mb-1.5">Email Korporasi</label>
-                <input id="login-email" type="email" autocomplete="email" required placeholder="nama@bumn.co.id" value="direktur.spi@pln.co.id" class="w-full px-4 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                <input id="login-email" type="email" inputmode="email" autocomplete="email" required placeholder="nama@bumn.co.id" value="direktur.spi@pln.co.id" class="w-full px-4 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-base sm:text-sm text-ink transition" />
               </div>
 
               <div>
@@ -211,7 +253,7 @@
                   <button type="button" onclick="showToast('Tautan reset kata sandi telah dikirim ke email korporasi Anda.', 'info')" class="text-[11px] font-semibold text-violetBrand-600 hover:underline">Lupa kata sandi?</button>
                 </div>
                 <div class="relative">
-                  <input id="login-password" type="password" autocomplete="current-password" required placeholder="••••••••" value="artivigil2026" class="w-full px-4 py-2.5 pr-10 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                  <input id="login-password" type="password" autocomplete="current-password" required placeholder="••••••••" value="artivigil2026" class="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-base sm:text-sm text-ink transition" />
                   <button type="button" onclick="togglePasswordVisibility('login-password')" aria-label="Tampilkan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-violetBrand-600">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
@@ -245,12 +287,12 @@
             <form id="signup-form" onsubmit="handleSignupSubmit(event)" class="space-y-3">
               <div>
                 <label for="signup-name" class="block text-xs font-semibold text-ink mb-1">Nama Lengkap</label>
-                <input id="signup-name" type="text" autocomplete="name" required placeholder="Contoh: Raynaldi Raton Racitra" class="w-full px-4 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                <input id="signup-name" type="text" autocomplete="name" required placeholder="Contoh: Raynaldi Raton Racitra" class="w-full px-4 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-base sm:text-sm text-ink transition" />
               </div>
 
               <div>
                 <label for="signup-email" class="block text-xs font-semibold text-ink mb-1">Email Korporasi</label>
-                <input id="signup-email" type="email" autocomplete="email" required placeholder="nama@pln.co.id / @pertamina.com" class="w-full px-4 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                <input id="signup-email" type="email" inputmode="email" autocomplete="email" required placeholder="nama@pln.co.id / @pertamina.com" class="w-full px-4 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-base sm:text-sm text-ink transition" />
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -275,7 +317,7 @@
               <div>
                 <label for="signup-password" class="block text-xs font-semibold text-ink mb-1">Kata Sandi</label>
                 <div class="relative">
-                  <input id="signup-password" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimal 6 karakter" class="w-full px-4 py-2.5 pr-10 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                  <input id="signup-password" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimal 6 karakter" class="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-base sm:text-sm text-ink transition" />
                   <button type="button" onclick="togglePasswordVisibility('signup-password')" aria-label="Tampilkan kata sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-violetBrand-600">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
@@ -550,42 +592,51 @@
   ========================================================================== -->
   <div id="main-wrapper" class="lg:ml-[252px] min-h-screen flex flex-col">
 
-    <header id="top-controls" class="sticky top-0 z-30 bg-[#F5F6FB]/90 backdrop-blur-md px-4 sm:px-7 py-4">
-      <div class="max-w-[1380px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-white border border-[#ECEEF6] text-slate-600 hover:text-violetBrand-600 shadow-card" aria-label="Buka Menu">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-          <div>
-            <h1 id="header-page-title" class="font-display font-extrabold text-ink text-lg sm:text-xl tracking-tight leading-tight">Selamat datang kembali, Direktur!</h1>
-            <p id="header-page-subtitle" class="text-xs text-slate-500 mt-0.5">Pantau deteksi dini anomali keuangan &amp; operasional BUMN secara real-time</p>
+    <header id="top-controls" class="sticky top-0 z-30 bg-[#F5F6FB]/95 backdrop-blur-md px-3.5 sm:px-7 py-3 sm:py-4 border-b border-[#ECEEF6]/70 lg:border-none">
+      <div class="max-w-[1380px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden w-10 h-10 rounded-xl bg-white border border-[#ECEEF6] text-slate-600 hover:text-violetBrand-600 shadow-card flex items-center justify-center shrink-0" aria-label="Buka Menu">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div class="min-w-0">
+              <h1 id="header-page-title" class="font-display font-extrabold text-ink text-base sm:text-xl tracking-tight leading-tight truncate">Selamat datang kembali, Direktur!</h1>
+              <p id="header-page-subtitle" class="hidden sm:block text-xs text-slate-500 mt-0.5">Pantau deteksi dini anomali keuangan &amp; operasional BUMN secara real-time</p>
+            </div>
           </div>
+          <!-- Mobile quick notification bell -->
+          <button type="button" onclick="switchTab('triage')" aria-label="Lihat Peringatan Kritis" class="md:hidden relative w-10 h-10 rounded-full bg-white border border-[#ECEEF6] flex items-center justify-center text-slate-500 shrink-0 shadow-card">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+            </svg>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="flex items-center gap-2 bg-white border border-[#ECEEF6] rounded-full px-3.5 py-2 shadow-card">
+        <div class="flex items-center gap-2 w-full md:w-auto">
+          <div class="flex-1 md:flex-none flex items-center gap-2 bg-white border border-[#ECEEF6] rounded-full px-3 py-1.5 shadow-card min-w-0">
             <svg class="w-4 h-4 text-violetBrand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
             </svg>
-            <select id="dataset-selector" aria-label="Pilih Entitas BUMN" onchange="handleDatasetChange(this.value)" class="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer pr-1">
+            <select id="dataset-selector" aria-label="Pilih Entitas BUMN" onchange="handleDatasetChange(this.value)" class="w-full bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer truncate">
               <option value="PLN_SIMULASI">PT PLN — PLTU Paiton</option>
               <option value="PERTAMINA_SIMULASI">PT Pertamina — Region JBB</option>
               <option value="AI4I_2020_PUBLIC">Benchmark — UCI AI4I 2020</option>
             </select>
           </div>
 
-          <button type="button" onclick="switchTab('triage')" title="Lihat Peringatan Kritis" class="relative w-9 h-9 rounded-full bg-white border border-[#ECEEF6] flex items-center justify-center text-slate-500 hover:text-violetBrand-600 hover:border-violetBrand-200 transition shadow-card">
+          <button type="button" onclick="switchTab('triage')" title="Lihat Peringatan Kritis" aria-label="Lihat Peringatan Kritis" class="hidden md:flex relative w-9 h-9 rounded-full bg-white border border-[#ECEEF6] items-center justify-center text-slate-500 hover:text-violetBrand-600 hover:border-violetBrand-200 transition shadow-card shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
             </svg>
             <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
           </button>
 
-          <div class="flex items-center gap-2 bg-white border border-[#ECEEF6] rounded-full pl-2 pr-3.5 py-1.5 shadow-card">
+          <div class="flex items-center gap-1.5 bg-white border border-[#ECEEF6] rounded-full pl-1.5 pr-2.5 py-1 shadow-card shrink-0">
             <div id="role-avatar" class="w-7 h-7 rounded-full hero-gradient text-white text-[11px] font-bold flex items-center justify-center shrink-0">DR</div>
-            <select id="role-selector" aria-label="Pilih Peran RBAC" onchange="handleRoleChange(this.value)" class="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer">
+            <select id="role-selector" aria-label="Pilih Peran RBAC" onchange="handleRoleChange(this.value)" class="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer max-w-[104px] sm:max-w-none truncate">
               <option value="DIRECTOR">Direktur Risiko</option>
               <option value="ANALYST">Analis SOC</option>
               <option value="VIEWER">Komisaris</option>
@@ -595,7 +646,7 @@
       </div>
     </header>
 
-    <main class="flex-1 px-4 sm:px-7 pb-8 max-w-[1380px] w-full mx-auto">
+    <main class="flex-1 px-3.5 sm:px-7 pt-3 lg:pt-0 pb-24 lg:pb-8 max-w-[1380px] w-full mx-auto">
 
       <!-- VIEW 1: DASHBOARD -->
       <section id="view-overview" class="tab-view">
@@ -1249,9 +1300,52 @@
     </main>
   </div>
 
+  <!-- =========================================================================
+       ANDROID BOTTOM NAVIGATION BAR (Mobile < lg only)
+  ========================================================================== -->
+  <nav id="mobile-bottom-nav" aria-label="Navigasi Mobile" class="mobile-bottom-nav lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#ECEEF6] pt-1.5 shadow-[0_-4px_20px_rgba(30,27,75,0.06)]">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
+      <button type="button" onclick="switchTab('overview')" data-mobile-tab="overview" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold transition text-violetBrand-600">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm9 0a2 2 0 012-2h3a2 2 0 012 2v5a2 2 0 01-2 2h-3a2 2 0 01-2-2V6zM4 15a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3zm9 2a2 2 0 012-2h3a2 2 0 012 2v1a2 2 0 01-2 2h-3a2 2 0 01-2-2v-1z" />
+        </svg>
+        <span>Beranda</span>
+      </button>
+
+      <button type="button" onclick="switchTab('triage')" data-mobile-tab="triage" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium transition text-slate-400">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+        </svg>
+        <span id="mobile-critical-badge" class="absolute top-0.5 right-3 text-[9px] font-bold px-1.5 rounded-full bg-rose-500 text-white leading-tight">0</span>
+        <span>Peringatan</span>
+      </button>
+
+      <button type="button" onclick="switchTab('modellab')" data-mobile-tab="modellab" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium transition text-slate-400">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+        </svg>
+        <span>Model AI</span>
+      </button>
+
+      <button type="button" onclick="switchTab('csv')" data-mobile-tab="csv" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium transition text-slate-400">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+        </svg>
+        <span>CSV</span>
+      </button>
+
+      <button type="button" onclick="toggleMobileSidebar(true)" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium transition text-slate-400 hover:text-violetBrand-600">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+        </svg>
+        <span>Menu</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- SLIDE-OVER DRAWER -->
   <div id="detail-drawer-backdrop" onclick="closeIncidentDrawer()" class="fixed inset-0 bg-ink/35 backdrop-blur-xs z-[60] hidden"></div>
-  <aside id="detail-drawer" aria-label="Detail Investigasi Insiden" class="fixed top-0 right-0 z-[70] h-screen w-full max-w-md bg-white shadow-2xl border-l border-[#ECEEF6] flex flex-col transition-transform duration-200 slide-over-enter">
+  <aside id="detail-drawer" aria-label="Detail Investigasi Insiden" class="fixed top-0 right-0 z-[70] h-[100dvh] w-full max-w-md bg-white shadow-2xl border-l border-[#ECEEF6] flex flex-col transition-transform duration-200 slide-over-enter">
     <div class="px-6 py-5 border-b border-[#ECEEF6] flex items-center justify-between bg-[#FAF9FF]">
       <div>
         <div class="flex items-center gap-2">
@@ -1733,7 +1827,14 @@
           ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-bold transition bg-violetBrand-50 text-violetBrand-600'
           : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition text-slate-500 hover:bg-[#F8F8FD] hover:text-ink';
       });
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        const active = btn.dataset.mobileTab === tab;
+        btn.className = active
+          ? 'mobile-nav-btn relative flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold transition text-violetBrand-600 bg-violetBrand-50/70'
+          : 'mobile-nav-btn relative flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium transition text-slate-400';
+      });
       toggleMobileSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'instant' });
       renderAll();
     }
 
@@ -1784,7 +1885,10 @@
 
     function renderAll() {
       const viewData = computeActiveViewData();
-      document.getElementById('sidebar-critical-badge').textContent = fmtInt(viewData.severityDist.Critical);
+      const critCount = fmtInt(viewData.severityDist.Critical);
+      document.getElementById('sidebar-critical-badge').textContent = critCount;
+      const mobBadge = document.getElementById('mobile-critical-badge');
+      if (mobBadge) mobBadge.textContent = critCount;
       if (state.activeTab === 'overview') renderOverview(viewData);
       if (state.activeTab === 'triage') renderTriageTable(viewData);
       if (state.activeTab === 'modellab') renderModelLab(viewData);

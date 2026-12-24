@@ -1,0 +1,10 @@
+{
+  "name": "ARTIVIGIL — AI Anomaly Detection BUMN",
+  "short_name": "ARTIVIGIL",
+  "description": "Platform monitoring dan deteksi dini anomali kinerja keuangan & operasional BUMN berbasis AI.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F6FB",
+  "theme_color": "#6C5CE7"
+}
