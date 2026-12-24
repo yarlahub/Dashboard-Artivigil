@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/jpeg" href="assets/logo-icon.jpg?v=2" />
-  <link rel="apple-touch-icon" href="assets/logo-icon.jpg?v=2" />
+  <link rel="icon" type="image/jpeg" href="assets/logo-icon.jpg?v=3" />
+  <link rel="apple-touch-icon" href="assets/logo-icon.jpg?v=3" />
   <title>ARTIVIGIL — Enterprise AI Anomaly Detection &amp; Risk Monitoring</title>
 
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -190,9 +190,8 @@
     }
     html.dark .logo-icon-img {
       mix-blend-mode: normal;
-      background-color: #FFFFFF;
-      padding: 2px;
-      border-radius: 0.65rem;
+      background-color: transparent;
+      padding: 0;
     }
 
     /* Mobile bottom nav shadow in dark mode */
@@ -295,7 +294,9 @@
           <!-- Brand Header -->
           <div class="flex items-center justify-between mb-7">
             <div class="flex items-center gap-2.5">
-              <img src="assets/logo-icon.jpg?v=2" alt="ARTIVIGIL Icon" class="logo-icon-img w-9 h-9 object-contain shrink-0 mix-blend-multiply" />
+              <span class="w-9 h-9 rounded-xl overflow-hidden shrink-0 flex items-center justify-center">
+                <img src="assets/logo-icon.jpg?v=3" alt="ARTIVIGIL Icon" class="logo-icon-img w-full h-full object-cover scale-[1.24]" />
+              </span>
               <div class="flex flex-col">
                 <img src="assets/logo-wordmark.jpg" alt="ARTIVIGIL" class="logo-wordmark-img h-5 w-auto object-contain object-left mix-blend-multiply" />
                 <div class="text-[10px] font-medium text-slate-400 mt-0.5">Enterprise AI Anomaly Detection</div>
@@ -520,7 +521,9 @@
   <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-[252px] bg-white text-slate-600 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 border-r border-[#ECEEF6]">
     <div class="px-6 pt-6 pb-5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <img src="assets/logo-icon.jpg?v=2" alt="ARTIVIGIL Icon" class="logo-icon-img w-8 h-8 object-contain shrink-0 mix-blend-multiply" />
+        <span class="w-8 h-8 rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+          <img src="assets/logo-icon.jpg?v=3" alt="ARTIVIGIL Icon" class="logo-icon-img w-full h-full object-cover scale-[1.24]" />
+        </span>
         <div class="flex flex-col">
           <img src="assets/logo-wordmark.jpg" alt="ARTIVIGIL" class="logo-wordmark-img h-[18px] w-auto object-contain object-left mix-blend-multiply" />
           <div class="text-[10px] font-medium text-slate-400 mt-0.5">AI Risk &amp; Anomaly</div>
