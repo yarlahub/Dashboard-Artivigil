@@ -107,6 +107,106 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    /* =====================================================================
+       DARK THEME (Clean Deep Indigo-Slate Palette)
+    ====================================================================== */
+    html.dark {
+      color-scheme: dark;
+      --canvas: #0B0E18;
+      --surface: #131726;
+      --border: #252B43;
+    }
+    html.dark body {
+      background-color: #0B0E18;
+      color: #E2E8F0;
+    }
+    html.dark ::-webkit-scrollbar-thumb { background: #2E3654; }
+    html.dark ::-webkit-scrollbar-thumb:hover { background: #434E76; }
+
+    /* Surfaces */
+    html.dark #auth-screen { background-color: #0B0E18 !important; }
+    html.dark .bg-white,
+    html.dark .bg-white\/95 { background-color: #131726 !important; }
+    html.dark .bg-\[\#F5F6FB\],
+    html.dark .bg-\[\#F5F6FB\]\/95,
+    html.dark .bg-\[\#F8F8FD\],
+    html.dark .bg-\[\#FAF9FF\],
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-100 { background-color: #1A2035 !important; }
+    html.dark .bg-violetBrand-50,
+    html.dark .bg-violetBrand-50\/70,
+    html.dark .bg-violetBrand-50\/40,
+    html.dark .bg-violetBrand-50\/35 { background-color: rgba(108, 92, 231, 0.16) !important; }
+    html.dark .hover\:bg-\[\#F8F8FD\]:hover,
+    html.dark .hover\:bg-\[\#FAF9FF\]:hover,
+    html.dark .hover\:bg-slate-200:hover,
+    html.dark .hover\:bg-violetBrand-50:hover,
+    html.dark .hover\:bg-violetBrand-100:hover { background-color: #232A45 !important; }
+    html.dark .bg-\[\#F1F0FA\] { background-color: #252B43 !important; }
+
+    /* Borders & Dividers */
+    html.dark .border-\[\#ECEEF6\],
+    html.dark .border-\[\#ECEEF6\]\/70,
+    html.dark .border-\[\#F1F2F9\],
+    html.dark .border-slate-200,
+    html.dark .border-slate-300 { border-color: #252B43 !important; }
+    html.dark .border-violetBrand-200 { border-color: rgba(124, 92, 252, 0.38) !important; }
+    html.dark .divide-\[\#F1F2F9\] > :not([hidden]) ~ :not([hidden]) { border-color: #222840 !important; }
+
+    /* Typography */
+    html.dark .text-ink,
+    html.dark .text-slate-700,
+    html.dark .text-slate-800 { color: #F1F5F9 !important; }
+    html.dark .text-slate-600,
+    html.dark .text-slate-500 { color: #94A3B8 !important; }
+    html.dark .text-slate-400 { color: #7C87A6 !important; }
+    html.dark .text-violetBrand-700,
+    html.dark .text-violetBrand-800,
+    html.dark .text-violetBrand-600 { color: #A89BFF !important; }
+    html.dark .text-rose-600 { color: #FB7185 !important; }
+
+    /* Hero Banner button contrast in dark mode */
+    html.dark .hero-gradient .bg-white {
+      background-color: #FFFFFF !important;
+      color: #5842D6 !important;
+    }
+
+    /* Form Controls */
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      color: #F1F5F9 !important;
+    }
+    html.dark select option {
+      background-color: #131726;
+      color: #F1F5F9;
+    }
+
+    /* Logos in Dark Mode */
+    html.dark .logo-wordmark-img {
+      filter: grayscale(1) invert(1) contrast(1.4);
+      mix-blend-mode: screen;
+    }
+    html.dark .logo-icon-img {
+      mix-blend-mode: normal;
+      background-color: #FFFFFF;
+      padding: 2px;
+      border-radius: 0.65rem;
+    }
+
+    /* Mobile bottom nav shadow in dark mode */
+    html.dark #mobile-bottom-nav {
+      background-color: rgba(19, 23, 38, 0.96) !important;
+      border-top-color: #252B43 !important;
+    }
+
+    @media print {
+      html.dark, html.dark body { background: #FFFFFF !important; color: #111827 !important; }
+      html.dark .bg-white, html.dark .bg-\[\#F8F8FD\] { background: #FFFFFF !important; }
+      html.dark .text-ink, html.dark .text-slate-700 { color: #111827 !important; }
+    }
+
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -195,17 +295,27 @@
           <!-- Brand Header -->
           <div class="flex items-center justify-between mb-7">
             <div class="flex items-center gap-2.5">
-              <img src="assets/logo-icon.jpg?v=2" alt="ARTIVIGIL Icon" class="w-9 h-9 object-contain shrink-0 mix-blend-multiply" />
+              <img src="assets/logo-icon.jpg?v=2" alt="ARTIVIGIL Icon" class="logo-icon-img w-9 h-9 object-contain shrink-0 mix-blend-multiply" />
               <div class="flex flex-col">
-                <img src="assets/logo-wordmark.jpg" alt="ARTIVIGIL" class="h-5 w-auto object-contain object-left mix-blend-multiply" />
+                <img src="assets/logo-wordmark.jpg" alt="ARTIVIGIL" class="logo-wordmark-img h-5 w-auto object-contain object-left mix-blend-multiply" />
                 <div class="text-[10px] font-medium text-slate-400 mt-0.5">Enterprise AI Anomaly Detection</div>
               </div>
             </div>
 
-            <!-- Mode Switcher Pill -->
-            <div class="inline-flex rounded-full bg-[#F5F6FB] p-1 text-xs font-semibold">
-              <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="px-3.5 py-1.5 rounded-full bg-white text-violetBrand-700 shadow-card transition">Masuk</button>
-              <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="px-3.5 py-1.5 rounded-full text-slate-500 hover:text-ink transition">Daftar</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap/terang" title="Ganti Tema" class="w-9 h-9 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] hover:border-violetBrand-300 flex items-center justify-center text-slate-600 transition shrink-0">
+                <svg class="theme-icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                </svg>
+                <svg class="theme-icon-sun hidden w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                </svg>
+              </button>
+              <!-- Mode Switcher Pill -->
+              <div class="inline-flex rounded-full bg-[#F5F6FB] p-1 text-xs font-semibold">
+                <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="px-3.5 py-1.5 rounded-full bg-white text-violetBrand-700 shadow-card transition">Masuk</button>
+                <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="px-3.5 py-1.5 rounded-full text-slate-500 hover:text-ink transition">Daftar</button>
+              </div>
             </div>
           </div>
 
@@ -410,9 +520,9 @@
   <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-[252px] bg-white text-slate-600 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 border-r border-[#ECEEF6]">
     <div class="px-6 pt-6 pb-5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <img src="assets/logo-icon.jpg?v=2" alt="ARTIVIGIL Icon" class="w-8 h-8 object-contain shrink-0 mix-blend-multiply" />
+        <img src="assets/logo-icon.jpg?v=2" alt="ARTIVIGIL Icon" class="logo-icon-img w-8 h-8 object-contain shrink-0 mix-blend-multiply" />
         <div class="flex flex-col">
-          <img src="assets/logo-wordmark.jpg" alt="ARTIVIGIL" class="h-[18px] w-auto object-contain object-left mix-blend-multiply" />
+          <img src="assets/logo-wordmark.jpg" alt="ARTIVIGIL" class="logo-wordmark-img h-[18px] w-auto object-contain object-left mix-blend-multiply" />
           <div class="text-[10px] font-medium text-slate-400 mt-0.5">AI Risk &amp; Anomaly</div>
         </div>
       </div>
@@ -507,13 +617,23 @@
               <p id="header-page-subtitle" class="hidden sm:block text-xs text-slate-500 mt-0.5">Pantau deteksi dini anomali keuangan &amp; operasional BUMN secara real-time</p>
             </div>
           </div>
-          <!-- Mobile quick notification bell -->
-          <button type="button" onclick="switchTab('triage')" aria-label="Lihat Peringatan Kritis" class="md:hidden relative w-10 h-10 rounded-full bg-white border border-[#ECEEF6] flex items-center justify-center text-slate-500 shrink-0 shadow-card">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-            </svg>
-            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
-          </button>
+          <div class="flex items-center gap-2 md:hidden shrink-0">
+            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap/terang" class="w-10 h-10 rounded-full bg-white border border-[#ECEEF6] flex items-center justify-center text-slate-500 shadow-card">
+              <svg class="theme-icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+              </svg>
+              <svg class="theme-icon-sun hidden w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+              </svg>
+            </button>
+            <!-- Mobile quick notification bell -->
+            <button type="button" onclick="switchTab('triage')" aria-label="Lihat Peringatan Kritis" class="relative w-10 h-10 rounded-full bg-white border border-[#ECEEF6] flex items-center justify-center text-slate-500 shadow-card">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+              </svg>
+              <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+            </button>
+          </div>
         </div>
 
         <div class="flex items-center gap-2 w-full md:w-auto">
@@ -527,6 +647,15 @@
               <option value="AI4I_2020_PUBLIC">Benchmark — UCI AI4I 2020</option>
             </select>
           </div>
+
+          <button type="button" onclick="toggleTheme()" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema Gelap / Terang" class="hidden md:flex w-9 h-9 rounded-full bg-white border border-[#ECEEF6] items-center justify-center text-slate-500 hover:text-violetBrand-600 hover:border-violetBrand-200 transition shadow-card shrink-0">
+            <svg class="theme-icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+            <svg class="theme-icon-sun hidden w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+          </button>
 
           <button type="button" onclick="switchTab('triage')" title="Lihat Peringatan Kritis" aria-label="Lihat Peringatan Kritis" class="hidden md:flex relative w-9 h-9 rounded-full bg-white border border-[#ECEEF6] items-center justify-center text-slate-500 hover:text-violetBrand-600 hover:border-violetBrand-200 transition shadow-card shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2175,12 +2304,16 @@
 
       const ctx = document.getElementById('timelineChart').getContext('2d');
       if (charts.timeline) charts.timeline.destroy();
+      const isDark = document.documentElement.classList.contains('dark');
       charts.timeline = new Chart(ctx, {
         type: 'line', data: { labels, datasets },
         options: {
           responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1E1B4B', padding: 10, cornerRadius: 10 } },
-          scales: { x: { ticks: { maxTicksLimit: 7, font: { size: 10 }, color: '#94A3B8' }, grid: { display: false } }, y: { min: 0, max: 105, ticks: { font: { size: 10 }, color: '#94A3B8' }, grid: { color: '#F1F2F9' } } },
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: isDark ? '#0B0E18' : '#1E1B4B', padding: 10, cornerRadius: 10 } },
+          scales: {
+            x: { ticks: { maxTicksLimit: 7, font: { size: 10 }, color: '#94A3B8' }, grid: { display: false } },
+            y: { min: 0, max: 105, ticks: { font: { size: 10 }, color: '#94A3B8' }, grid: { color: isDark ? '#222842' : '#F1F2F9' } },
+          },
         },
       });
     }
@@ -2189,9 +2322,10 @@
       const total = dist.Low + dist.Medium + dist.Critical || 1;
       const ctx = document.getElementById('severityChart').getContext('2d');
       if (charts.severity) charts.severity.destroy();
+      const isDark = document.documentElement.classList.contains('dark');
       charts.severity = new Chart(ctx, {
         type: 'doughnut',
-        data: { labels: ['Low (Normal)', 'Medium (Waspada)', 'Critical (Kritis)'], datasets: [{ data: [dist.Low, dist.Medium, dist.Critical], backgroundColor: ['#6C5CE7', '#F59E0B', '#F43F5E'], borderWidth: 3, borderColor: '#FFFFFF' }] },
+        data: { labels: ['Low (Normal)', 'Medium (Waspada)', 'Critical (Kritis)'], datasets: [{ data: [dist.Low, dist.Medium, dist.Critical], backgroundColor: ['#6C5CE7', '#F59E0B', '#F43F5E'], borderWidth: 3, borderColor: isDark ? '#131726' : '#FFFFFF' }] },
         options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } },
       });
       const items = [
@@ -2364,19 +2498,20 @@
       document.getElementById('modellab-mode-badge').textContent = state.calibration.isCustom ? 'Simulasi What-If Aktif' : 'Kalibrasi Default Colab';
       const ctx = document.getElementById('comparisonChart').getContext('2d');
       if (charts.comparison) charts.comparison.destroy();
+      const isDark = document.documentElement.classList.contains('dark');
       charts.comparison = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: ['Precision', 'Recall (ADR)', 'F1-Score'],
           datasets: [
-            { label: 'Baseline Rule-Based', data: [rule.Precision * 100, rule.Recall * 100, rule.F1 * 100], backgroundColor: '#D6D9EC', borderRadius: 10 },
+            { label: 'Baseline Rule-Based', data: [rule.Precision * 100, rule.Recall * 100, rule.F1 * 100], backgroundColor: isDark ? '#334155' : '#D6D9EC', borderRadius: 10 },
             { label: 'ARTIVIGIL Ensemble', data: [artivigil.Precision * 100, artivigil.Recall * 100, artivigil.F1 * 100], backgroundColor: '#6C5CE7', borderRadius: 10 },
           ],
         },
         options: {
           responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { position: 'top', labels: { font: { size: 11 } } }, tooltip: { backgroundColor: '#1E1B4B', cornerRadius: 10, callbacks: { label: (c) => `${c.dataset.label}: ${fmtDec(c.parsed.y, 2)}%` } } },
-          scales: { y: { beginAtZero: true, max: 110, ticks: { callback: (v) => v + '%', font: { size: 10 }, color: '#94A3B8' }, grid: { color: '#F1F2F9' } }, x: { grid: { display: false }, ticks: { color: '#475569', font: { weight: '600' } } } },
+          plugins: { legend: { position: 'top', labels: { font: { size: 11 }, color: isDark ? '#CBD5E1' : '#475569' } }, tooltip: { backgroundColor: isDark ? '#0B0E18' : '#1E1B4B', cornerRadius: 10, callbacks: { label: (c) => `${c.dataset.label}: ${fmtDec(c.parsed.y, 2)}%` } } },
+          scales: { y: { beginAtZero: true, max: 110, ticks: { callback: (v) => v + '%', font: { size: 10 }, color: '#94A3B8' }, grid: { color: isDark ? '#222842' : '#F1F2F9' } }, x: { grid: { display: false }, ticks: { color: isDark ? '#CBD5E1' : '#475569', font: { weight: '600' } } } },
         },
       });
       document.getElementById('eval-table-body').innerHTML = evalTable.map((r, idx) => {
@@ -3447,7 +3582,30 @@
       renderAll();
     }
 
+    const THEME_STORAGE_KEY = 'artivigil_theme_v1';
+
+    function applyTheme(theme, silent = false) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.querySelectorAll('.theme-icon-moon').forEach((el) => el.classList.toggle('hidden', isDark));
+      document.querySelectorAll('.theme-icon-sun').forEach((el) => el.classList.toggle('hidden', !isDark));
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#131726' : '#6C5CE7');
+      try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch {}
+      if (!silent) {
+        renderAll();
+        showToast(isDark ? 'Tema Gelap diaktifkan.' : 'Tema Terang diaktifkan.', 'info');
+      }
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(next, false);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = (() => { try { return localStorage.getItem(THEME_STORAGE_KEY); } catch { return null; } })();
+      applyTheme(savedTheme === 'dark' ? 'dark' : 'light', true);
       loadState();
       document.getElementById('role-selector').value = state.role;
       document.getElementById('role-avatar').textContent = getInitials(state.user && state.user.name, state.role);
