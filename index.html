@@ -708,64 +708,44 @@
             <!-- 4 KPI Cards Row -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between mb-2.5">
-                  <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <span id="kpi-recall-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">3,4x Rule</span>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-semibold text-slate-500">Recall (ADR)</span>
+                  <span id="kpi-recall-badge" class="text-[11px] font-bold text-emerald-600">3,4x Rule</span>
                 </div>
                 <div id="kpi-recall-val" class="font-display text-2xl font-extrabold text-ink">100,00%</div>
-                <div class="text-[11px] font-semibold text-slate-600 mt-0.5">Recall (ADR)</div>
-                <p id="kpi-recall-sub" class="text-[10px] text-slate-400 mt-1 truncate">vs 29,41% Rule-Based</p>
+                <p id="kpi-recall-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">vs 29,41% Rule-Based</p>
               </div>
 
               <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between mb-2.5">
-                  <div class="w-8 h-8 rounded-xl bg-violetBrand-50 text-violetBrand-600 flex items-center justify-center">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-                    </svg>
-                  </div>
-                  <span id="kpi-f1-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violetBrand-50 text-violetBrand-700">+53,2%</span>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-semibold text-slate-500">F1-Score AI</span>
+                  <span id="kpi-f1-badge" class="text-[11px] font-bold text-violetBrand-600">+53,2%</span>
                 </div>
                 <div id="kpi-f1-val" class="font-display text-2xl font-extrabold text-ink">61,26%</div>
-                <div class="text-[11px] font-semibold text-slate-600 mt-0.5">F1-Score AI</div>
-                <p id="kpi-f1-sub" class="text-[10px] text-slate-400 mt-1 truncate">Precision 44,16% • FPR 6,37%</p>
+                <p id="kpi-f1-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">Precision 44,16% • FPR 6,37%</p>
               </div>
 
               <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between mb-2.5">
-                  <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-                    </svg>
-                  </div>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">Critical</span>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-semibold text-slate-500">Peringatan Aktif</span>
+                  <span class="text-[11px] font-bold text-rose-600">Critical</span>
                 </div>
                 <div class="flex items-baseline gap-2">
                   <span id="kpi-critical-val" class="font-display text-2xl font-extrabold text-rose-600">75</span>
                   <span class="text-xs text-slate-300">/</span>
                   <span id="kpi-medium-val" class="font-display text-base font-bold text-amber-500">6</span>
-                  <span class="text-[10px] text-amber-600 font-semibold">Med</span>
+                  <span class="text-[11px] text-amber-600 font-semibold">Med</span>
                 </div>
-                <div class="text-[11px] font-semibold text-slate-600 mt-0.5">Peringatan Aktif</div>
-                <p id="kpi-alerts-sub" class="text-[10px] text-slate-400 mt-1 truncate">628 titik normal (Low)</p>
+                <p id="kpi-alerts-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">628 titik normal (Low)</p>
               </div>
 
               <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between mb-2.5">
-                  <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Mitigasi</span>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span id="kpi-risk-label" class="text-xs font-semibold text-slate-500">Potensi Risiko</span>
+                  <span class="text-[11px] font-bold text-amber-600">Mitigasi</span>
                 </div>
                 <div id="kpi-risk-val" class="font-display text-2xl font-extrabold text-ink">Rp 4,82 M</div>
-                <div id="kpi-risk-label" class="text-[11px] font-semibold text-slate-600 mt-0.5">Potensi Risiko</div>
-                <p id="kpi-risk-sub" class="text-[10px] text-slate-400 mt-1 truncate">Deviasi biaya terhindarkan</p>
+                <p id="kpi-risk-sub" class="text-[11px] text-slate-400 mt-1.5 truncate">Deviasi biaya terhindarkan</p>
               </div>
             </div>
 
