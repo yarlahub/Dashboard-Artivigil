@@ -304,6 +304,10 @@
             </div>
 
             <div class="flex items-center gap-2">
+              <div class="inline-flex rounded-full bg-[#F5F6FB] border border-[#ECEEF6] p-0.5 text-[11px] font-bold shrink-0" role="group" aria-label="Pilih Bahasa">
+                <button type="button" onclick="setLanguage('id')" class="lang-btn-id px-2.5 py-1 rounded-full bg-white text-violetBrand-700 shadow-card transition">ID</button>
+                <button type="button" onclick="setLanguage('en')" class="lang-btn-en px-2.5 py-1 rounded-full text-slate-500 hover:text-ink transition">EN</button>
+              </div>
               <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap/terang" title="Ganti Tema" class="w-9 h-9 rounded-full border border-[#ECEEF6] bg-[#F5F6FB] hover:border-violetBrand-300 flex items-center justify-center text-slate-600 transition shrink-0">
                 <svg class="theme-icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
@@ -620,8 +624,12 @@
               <p id="header-page-subtitle" class="hidden sm:block text-xs text-slate-500 mt-0.5">Pantau deteksi dini anomali keuangan &amp; operasional BUMN secara real-time</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 md:hidden shrink-0">
-            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap/terang" class="w-10 h-10 rounded-full bg-white border border-[#ECEEF6] flex items-center justify-center text-slate-500 shadow-card">
+          <div class="flex items-center gap-1.5 md:hidden shrink-0">
+            <div class="inline-flex rounded-full bg-white border border-[#ECEEF6] p-0.5 text-[10px] font-bold shadow-card" role="group" aria-label="Pilih Bahasa">
+              <button type="button" onclick="setLanguage('id')" class="lang-btn-id px-2 py-1 rounded-full bg-violetBrand-600 text-white transition">ID</button>
+              <button type="button" onclick="setLanguage('en')" class="lang-btn-en px-2 py-1 rounded-full text-slate-500 transition">EN</button>
+            </div>
+            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap/terang" class="w-9 h-9 rounded-full bg-white border border-[#ECEEF6] flex items-center justify-center text-slate-500 shadow-card">
               <svg class="theme-icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
               </svg>
@@ -649,6 +657,11 @@
               <option value="PERTAMINA_SIMULASI">PT Pertamina — Region JBB</option>
               <option value="AI4I_2020_PUBLIC">Benchmark — UCI AI4I 2020</option>
             </select>
+          </div>
+
+          <div class="hidden md:inline-flex items-center rounded-full bg-white border border-[#ECEEF6] p-0.5 text-[11px] font-bold shadow-card shrink-0" role="group" aria-label="Pilih Bahasa">
+            <button type="button" onclick="setLanguage('id')" class="lang-btn-id px-2.5 py-1 rounded-full bg-violetBrand-600 text-white transition">ID</button>
+            <button type="button" onclick="setLanguage('en')" class="lang-btn-en px-2.5 py-1 rounded-full text-slate-500 hover:text-ink transition">EN</button>
           </div>
 
           <button type="button" onclick="toggleTheme()" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema Gelap / Terang" class="hidden md:flex w-9 h-9 rounded-full bg-white border border-[#ECEEF6] items-center justify-center text-slate-500 hover:text-violetBrand-600 hover:border-violetBrand-200 transition shadow-card shrink-0">
@@ -1859,17 +1872,27 @@
 
     const STORAGE_KEY = 'artivigil_demo_state_v2';
     const USERS_STORAGE_KEY = 'artivigil_users_v1';
-    const ROLE_LABELS = { DIRECTOR: 'Direktur Risiko & Audit', ANALYST: 'Analis Operasi & SOC', VIEWER: 'Komisaris / Executive Viewer' };
-    const ROLE_GREETING = { DIRECTOR: 'Direktur', ANALYST: 'Analis SOC', VIEWER: 'Komisaris' };
+    const LANG_STORAGE_KEY = 'artivigil_lang_v1';
+    const ROLE_LABELS_ID = { DIRECTOR: 'Direktur Risiko & Audit', ANALYST: 'Analis Operasi & SOC', VIEWER: 'Komisaris / Executive Viewer' };
+    const ROLE_LABELS_EN = { DIRECTOR: 'Risk & Audit Director', ANALYST: 'Operations & SOC Analyst', VIEWER: 'Commissioner / Executive Viewer' };
+    const ROLE_GREETING_ID = { DIRECTOR: 'Direktur', ANALYST: 'Analis SOC', VIEWER: 'Komisaris' };
+    const ROLE_GREETING_EN = { DIRECTOR: 'Director', ANALYST: 'SOC Analyst', VIEWER: 'Commissioner' };
     const ROLE_INITIALS = { DIRECTOR: 'DR', ANALYST: 'AS', VIEWER: 'KM' };
 
     let state = {
-      role: 'DIRECTOR', user: null, authMode: 'login', activeTab: 'overview', datasetKey: 'PLN_SIMULASI',
+      lang: 'id', role: 'DIRECTOR', user: null, authMode: 'login', activeTab: 'overview', datasetKey: 'PLN_SIMULASI',
       timelineWindow: 'all', visibleSeries: { fused: true, ae: false, lstm: false, tf: false },
       calibration: { threshold: 50, ae: 35, lstm: 30, tf: 35, isCustom: false },
       triageMap: {}, auditLog: [], customDataset: null, selectedIncidentId: null, portalSeen: false,
       calendarDate: new Date(2026, 11, 14), selectedDay: 14,
     };
+
+    const isEn = () => state.lang === 'en';
+    const L = (idText, enText) => (state.lang === 'en' ? enText : idText);
+    const getRoleLabel = (role) => (isEn() ? ROLE_LABELS_EN[role] : ROLE_LABELS_ID[role]) || role;
+    const getRoleGreeting = (role) => (isEn() ? ROLE_GREETING_EN[role] : ROLE_GREETING_ID[role]) || role;
+    const ROLE_LABELS = new Proxy({}, { get: (_, prop) => getRoleLabel(prop) });
+    const ROLE_GREETING = new Proxy({}, { get: (_, prop) => getRoleGreeting(prop) });
 
     let charts = { timeline: null, severity: null, comparison: null };
 
@@ -1941,8 +1964,8 @@
       document.getElementById('auth-tab-signup').className = !isLogin
         ? 'px-3.5 py-1.5 rounded-full bg-white text-violetBrand-700 shadow-card transition'
         : 'px-3.5 py-1.5 rounded-full text-slate-500 hover:text-ink transition';
-      document.getElementById('auth-switch-text').textContent = isLogin ? 'Belum memiliki akun?' : 'Sudah memiliki akun?';
-      document.getElementById('auth-switch-btn').textContent = isLogin ? 'Daftar sekarang' : 'Masuk di sini';
+      document.getElementById('auth-switch-text').textContent = isLogin ? L('Belum memiliki akun?', "Don't have an account yet?") : L('Sudah memiliki akun?', 'Already have an account?');
+      document.getElementById('auth-switch-btn').textContent = isLogin ? L('Daftar sekarang', 'Sign up now') : L('Masuk di sini', 'Sign in here');
     }
     function toggleAuthMode() { setAuthMode(state.authMode === 'login' ? 'signup' : 'login'); }
     function togglePasswordVisibility(id) { const el = document.getElementById(id); if (el) el.type = el.type === 'password' ? 'text' : 'password'; }
@@ -2052,16 +2075,66 @@
       return { ds, rows, evalTable, severityDist };
     }
 
-    const SEV_LABELS = { Critical: 'Kritis', Medium: 'Waspada', Low: 'Normal' };
-    const STATUS_LABELS = { Open: 'Perlu Dicek', Investigating: 'Sedang Dicek', Resolved: 'Selesai', 'False Positive': 'Alarm Palsu' };
+    const getSevLabel = (sev) => ({
+      Critical: L('Kritis', 'Critical'),
+      Medium: L('Waspada', 'Warning'),
+      Low: L('Normal', 'Normal'),
+    }[sev] || sev);
+    const getStatusLabel = (st) => ({
+      Open: L('Perlu Dicek', 'Needs Review'),
+      Investigating: L('Sedang Dicek', 'Investigating'),
+      Resolved: L('Selesai', 'Resolved'),
+      'False Positive': L('Alarm Palsu', 'False Alarm'),
+    }[st] || st);
+    const SEV_LABELS = new Proxy({}, { get: (_, prop) => getSevLabel(prop) });
+    const STATUS_LABELS = new Proxy({}, { get: (_, prop) => getStatusLabel(prop) });
 
     const TAB_META = {
-      overview: { title: () => `Selamat datang kembali, ${(state.user && state.user.name) ? state.user.name : ROLE_GREETING[state.role]}!`, sub: 'Pantau tanda awal penyimpangan keuangan dan operasional BUMN secara langsung.' },
-      triage: { title: () => 'Peringatan & Tindak Lanjut', sub: 'Daftar temuan anomali, dugaan penyebab, dan tindak lanjut tim audit.' },
-      modellab: { title: () => 'Evaluasi AI & Kalibrasi', sub: 'Perbandingan kinerja deteksi AI melawan aturan manual lama.' },
-      csv: { title: () => 'Unggah & Olah CSV', sub: 'Unggah data CSV, sesuaikan kolom, dan lihat hasil deteksi AI secara langsung.' },
-      audit: { title: () => 'Log Audit & Laporan SPI', sub: 'Catatan aktivitas tim dan unduhan laporan untuk pemeriksaan SPI / BPK RI.' },
-      plans: { title: () => 'Skema Penerapan BUMN', sub: 'Tahapan uji coba, integrasi sistem, dan lisensi tahunan sesuai anggaran RKAP.' },
+      overview: {
+        title: () => L(
+          `Selamat datang kembali, ${(state.user && state.user.name) ? state.user.name : ROLE_GREETING[state.role]}!`,
+          `Welcome back, ${(state.user && state.user.name) ? state.user.name : ROLE_GREETING[state.role]}!`
+        ),
+        sub: () => L(
+          'Pantau tanda awal penyimpangan keuangan dan operasional BUMN secara langsung.',
+          'Monitor early signs of SOE financial and operational anomalies in real time.'
+        ),
+      },
+      triage: {
+        title: () => L('Peringatan & Tindak Lanjut', 'Alerts & Follow-Up'),
+        sub: () => L(
+          'Daftar temuan anomali, dugaan penyebab, dan tindak lanjut tim audit.',
+          'List of detected anomalies, probable causes, and audit team follow-ups.'
+        ),
+      },
+      modellab: {
+        title: () => L('Evaluasi AI & Kalibrasi', 'AI Evaluation & Calibration'),
+        sub: () => L(
+          'Perbandingan kinerja deteksi AI melawan aturan manual lama.',
+          'AI detection performance benchmark against legacy manual rules.'
+        ),
+      },
+      csv: {
+        title: () => L('Unggah & Olah CSV', 'Upload & Process CSV'),
+        sub: () => L(
+          'Unggah data CSV, sesuaikan kolom, dan lihat hasil deteksi AI secara langsung.',
+          'Upload CSV data, map columns, and run real-time AI anomaly scoring.'
+        ),
+      },
+      audit: {
+        title: () => L('Log Audit & Laporan SPI', 'Audit Log & SPI Reports'),
+        sub: () => L(
+          'Catatan aktivitas tim dan unduhan laporan untuk pemeriksaan SPI / BPK RI.',
+          'Team activity trail and report exports for internal audit (SPI / BPK RI).'
+        ),
+      },
+      plans: {
+        title: () => L('Skema Penerapan BUMN', 'SOE Deployment Plans'),
+        sub: () => L(
+          'Tahapan uji coba, integrasi sistem, dan lisensi tahunan sesuai anggaran RKAP.',
+          'Pilot rollout, ERP integration, and annual licensing aligned with RKAP budgets.'
+        ),
+      },
     };
 
     function switchTab(tab) {
@@ -2070,7 +2143,7 @@
       const target = document.getElementById(`view-${tab}`);
       if (target) target.classList.remove('hidden');
       document.getElementById('header-page-title').textContent = TAB_META[tab].title();
-      document.getElementById('header-page-subtitle').textContent = TAB_META[tab].sub;
+      document.getElementById('header-page-subtitle').textContent = TAB_META[tab].sub();
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         const active = btn.dataset.tab === tab;
         btn.className = active
@@ -2150,27 +2223,43 @@
       const { ds, rows, evalTable, severityDist } = viewData;
       const rule = evalTable[0], artivigil = evalTable[evalTable.length - 1], w = getNormalizedWeights();
       document.getElementById('ov-entity-title').textContent = ds.name;
-      document.getElementById('ov-dataset-badge').textContent = state.calibration.isCustom ? 'Simulasi Kustom' : ds.badge;
-      document.getElementById('ov-entity-meta').textContent = ds.meta;
+      const dsBadgeEn = ds.key === 'AI4I_2020_PUBLIC' ? 'UCI Public Data' : ds.key === 'CUSTOM_CSV' ? 'Custom CSV' : 'Default Calibration';
+      document.getElementById('ov-dataset-badge').textContent = state.calibration.isCustom ? L('Simulasi Kustom', 'Custom Simulation') : L(ds.badge, dsBadgeEn);
+      const dsMetaEn = ds.key === 'PLN_SIMULASI'
+        ? '709 hourly records • 34 actual anomalies • 3 AI models actively monitoring costs, IT logs, and sensors.'
+        : ds.key === 'PERTAMINA_SIMULASI'
+        ? '709 hourly records • 34 actual anomalies • 3 AI models monitoring distribution costs, IT logs, and pipeline pressure.'
+        : ds.key === 'AI4I_2020_PUBLIC'
+        ? '9,995 machine sensor records • 339 actual failures • Public dataset benchmark.'
+        : ds.meta;
+      document.getElementById('ov-entity-meta').textContent = L(ds.meta, dsMetaEn);
       document.getElementById('ov-weights-pill').textContent = `AE ${Math.round(w.ae * 100)}% • LSTM ${Math.round(w.lstm * 100)}% • TF ${Math.round(w.tf * 100)}%`;
-      document.getElementById('ov-threshold-pill').textContent = `Batas Peringatan ${state.calibration.threshold}`;
+      document.getElementById('ov-threshold-pill').textContent = L(`Batas Peringatan ${state.calibration.threshold}`, `Alert Threshold ${state.calibration.threshold}`);
 
       const mult = rule.Recall > 0 ? (artivigil.Recall / rule.Recall) : 1;
       document.getElementById('kpi-recall-val').textContent = fmtPct(artivigil.Recall);
       document.getElementById('kpi-recall-badge').textContent = `${fmtDec(mult, 1)}x`;
-      document.getElementById('kpi-recall-sub').textContent = `vs ${fmtPct(rule.Recall)} cara manual`;
+      document.getElementById('kpi-recall-sub').textContent = L(`vs ${fmtPct(rule.Recall)} cara manual`, `vs ${fmtPct(rule.Recall)} manual rules`);
 
       const f1Gain = rule.F1 > 0 ? ((artivigil.F1 - rule.F1) / rule.F1) * 100 : 0;
       document.getElementById('kpi-f1-val').textContent = fmtPct(artivigil.F1);
       document.getElementById('kpi-f1-badge').textContent = `${f1Gain >= 0 ? '+' : ''}${fmtDec(f1Gain, 1)}%`;
-      document.getElementById('kpi-f1-sub').textContent = `Tepat ${fmtPct(artivigil.Precision)} • Palsu ${fmtPct(artivigil.FPR)}`;
+      document.getElementById('kpi-f1-sub').textContent = L(`Tepat ${fmtPct(artivigil.Precision)} • Palsu ${fmtPct(artivigil.FPR)}`, `Prec ${fmtPct(artivigil.Precision)} • FPR ${fmtPct(artivigil.FPR)}`);
 
       document.getElementById('kpi-critical-val').textContent = fmtInt(severityDist.Critical);
       document.getElementById('kpi-medium-val').textContent = fmtInt(severityDist.Medium);
-      document.getElementById('kpi-alerts-sub').textContent = `${fmtInt(severityDist.Low)} kondisi normal`;
-      document.getElementById('kpi-risk-label').textContent = ds.riskLabel;
+      document.getElementById('kpi-alerts-sub').textContent = L(`${fmtInt(severityDist.Low)} kondisi normal`, `${fmtInt(severityDist.Low)} normal points`);
+      const riskLabelEn = ds.key === 'AI4I_2020_PUBLIC' ? 'Machine Failures' : ds.key === 'CUSTOM_CSV' ? 'CSV Anomalies' : 'Risk Exposure';
+      const riskSubEn = ds.key === 'PLN_SIMULASI'
+        ? 'Potential loss detected'
+        : ds.key === 'PERTAMINA_SIMULASI'
+        ? 'Potential deviation detected'
+        : ds.key === 'AI4I_2020_PUBLIC'
+        ? '1.93x higher than manual'
+        : ds.riskSub;
+      document.getElementById('kpi-risk-label').textContent = L(ds.riskLabel, riskLabelEn);
       document.getElementById('kpi-risk-val').textContent = ds.riskValue;
-      document.getElementById('kpi-risk-sub').textContent = ds.riskSub;
+      document.getElementById('kpi-risk-sub').textContent = L(ds.riskSub, riskSubEn);
 
       document.querySelectorAll('.win-btn').forEach((b) => {
         const act = b.dataset.win === state.timelineWindow;
@@ -2212,12 +2301,12 @@
                 <span class="text-[10px] text-slate-400 font-medium">${fm.unit}</span>
               </div>
               <div class="font-display font-bold text-ink text-xs sm:text-[13px] leading-snug truncate" title="${fm.label}">${fm.label}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5 truncate">Batas normal: ${fm.baseline}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${L('Batas normal:', 'Normal range:')} ${fm.baseline}</div>
             </div>
             <div>
               <div class="flex items-center justify-between text-[11px] mb-1.5 gap-2">
-                <span class="text-slate-500 truncate">Rata-rata: <strong class="text-ink">${formatFeatureValue(avg, fm.format)}</strong></span>
-                <span class="text-rose-600 font-bold whitespace-nowrap">Tertinggi: ${formatFeatureValue(peak, fm.format)}</span>
+                <span class="text-slate-500 truncate">${L('Rata-rata:', 'Average:')} <strong class="text-ink">${formatFeatureValue(avg, fm.format)}</strong></span>
+                <span class="text-rose-600 font-bold whitespace-nowrap">${L('Tertinggi:', 'Peak:')} ${formatFeatureValue(peak, fm.format)}</span>
               </div>
               <div class="w-full h-1.5 rounded-full bg-[#F1F0FA] overflow-hidden">
                 <div class="h-full rounded-full hero-gradient" style="width: ${fm.progress || 80}%"></div>
@@ -2231,7 +2320,7 @@
     function renderPriorityList(rows) {
       const top = rows.filter((r) => r.severity === 'Critical' || r.severity === 'Medium').sort((a, b) => b.fused_risk_score - a.fused_risk_score).slice(0, 4);
       const container = document.getElementById('overview-priority-list');
-      if (top.length === 0) { container.innerHTML = `<div class="bg-white rounded-2xl border border-[#ECEEF6] p-6 text-center text-xs text-slate-400">Tidak ada insiden prioritas saat ini.</div>`; return; }
+      if (top.length === 0) { container.innerHTML = `<div class="bg-white rounded-2xl border border-[#ECEEF6] p-6 text-center text-xs text-slate-400">${L('Tidak ada insiden prioritas saat ini.', 'No priority incidents at the moment.')}</div>`; return; }
       container.innerHTML = top.map((r) => {
         const tr = getIncidentTriage(r.id), isDone = tr.status === 'Resolved';
         return `
@@ -2242,7 +2331,7 @@
                 <div class="font-display font-bold text-ink text-xs sm:text-[13px] truncate">${r.rootCause}</div>
                 <div class="text-[11px] text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
                   <span>${r.timestamp}</span><span>•</span><span>${r.unit}</span><span>•</span>
-                  <span class="font-semibold text-violetBrand-600">Skor ${fmtDec(r.fused_risk_score, 1)}</span>
+                  <span class="font-semibold text-violetBrand-600">${L('Skor', 'Score')} ${fmtDec(r.fused_risk_score, 1)}</span>
                 </div>
               </div>
             </div>
@@ -2255,12 +2344,14 @@
       }).join('');
     }
 
-    const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const MONTH_NAMES_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const MONTH_NAMES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const getMonthName = (m) => (isEn() ? MONTH_NAMES_EN[m] : MONTH_NAMES_ID[m]);
     function shiftCalendarMonth(delta) { state.calendarDate = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() + delta, 1); renderMiniCalendar(); }
-    function selectCalendarDay(day) { state.selectedDay = day; renderMiniCalendar(); showToast(`Ringkasan monitoring tanggal ${day} ${MONTH_NAMES[state.calendarDate.getMonth()]}`, 'info'); }
+    function selectCalendarDay(day) { state.selectedDay = day; renderMiniCalendar(); showToast(L(`Ringkasan monitoring tanggal ${day} ${getMonthName(state.calendarDate.getMonth())}`, `Monitoring summary for ${getMonthName(state.calendarDate.getMonth())} ${day}`), 'info'); }
     function renderMiniCalendar() {
       const y = state.calendarDate.getFullYear(), m = state.calendarDate.getMonth();
-      document.getElementById('calendar-month-label').textContent = `${MONTH_NAMES[m]} ${y}`;
+      document.getElementById('calendar-month-label').textContent = `${getMonthName(m)} ${y}`;
       const startOffset = (new Date(y, m, 1).getDay() + 6) % 7, daysInMonth = new Date(y, m + 1, 0).getDate(), anomDays = new Set([4, 10, 14, 21]);
       let html = '';
       for (let i = 0; i < startOffset; i++) html += `<div class="py-1.5 text-slate-300"></div>`;
@@ -2305,8 +2396,8 @@
       if (state.visibleSeries.ae) datasets.push({ label: '3a. Autoencoder', data: subset.map((r) => r.score_autoencoder), borderColor: '#10B981', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
       if (state.visibleSeries.lstm) datasets.push({ label: '3b. LSTM', data: subset.map((r) => r.score_lstm), borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
       if (state.visibleSeries.tf) datasets.push({ label: '3c. Transformer', data: subset.map((r) => r.score_transformer), borderColor: '#0EA5E9', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
-      datasets.push({ label: `Threshold (${thr})`, data: subset.map(() => thr), borderColor: '#F59E0B', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 });
-      datasets.push({ label: 'Anomali Aktual', data: subset.map((r) => (r.actual_anomaly === 1 ? r.fused_risk_score : null)), borderColor: '#EF4444', backgroundColor: '#EF4444', showLine: false, pointRadius: 4, pointHoverRadius: 6 });
+      datasets.push({ label: L(`Batas Peringatan (${thr})`, `Threshold (${thr})`), data: subset.map(() => thr), borderColor: '#F59E0B', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 });
+      datasets.push({ label: L('Anomali Asli', 'Actual Anomaly'), data: subset.map((r) => (r.actual_anomaly === 1 ? r.fused_risk_score : null)), borderColor: '#EF4444', backgroundColor: '#EF4444', showLine: false, pointRadius: 4, pointHoverRadius: 6 });
 
       const ctx = document.getElementById('timelineChart').getContext('2d');
       if (charts.timeline) charts.timeline.destroy();
@@ -2335,9 +2426,9 @@
         options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } },
       });
       const items = [
-        { name: 'Normal (0–44,9)', val: dist.Low, color: 'bg-violetBrand-600' },
-        { name: 'Waspada (45–69,9)', val: dist.Medium, color: 'bg-amber-500' },
-        { name: 'Kritis (70–100)', val: dist.Critical, color: 'bg-rose-500' },
+        { name: L('Normal (0–44,9)', 'Normal (0–44.9)'), val: dist.Low, color: 'bg-violetBrand-600' },
+        { name: L('Waspada (45–69,9)', 'Warning (45–69.9)'), val: dist.Medium, color: 'bg-amber-500' },
+        { name: L('Kritis (70–100)', 'Critical (70–100)'), val: dist.Critical, color: 'bg-rose-500' },
       ];
       document.getElementById('severity-legend').innerHTML = items.map((it) => `
         <div class="flex items-center justify-between">
@@ -2363,16 +2454,16 @@
       });
       filtered.sort((a, b) => b.fused_risk_score - a.fused_risk_score);
       const displayRows = filtered.slice(0, 60);
-      document.getElementById('triage-count-info').textContent = `Menampilkan ${displayRows.length} dari ${fmtInt(filtered.length)} peringatan`;
+      document.getElementById('triage-count-info').textContent = L(`Menampilkan ${displayRows.length} dari ${fmtInt(filtered.length)} peringatan`, `Showing ${displayRows.length} of ${fmtInt(filtered.length)} alerts`);
       const tbody = document.getElementById('triage-table-body');
-      if (displayRows.length === 0) { tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-xs">Tidak ada peringatan yang sesuai filter.</td></tr>`; return; }
+      if (displayRows.length === 0) { tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-xs">${L('Tidak ada peringatan yang sesuai filter.', 'No alerts match the selected filters.')}</td></tr>`; return; }
       tbody.innerHTML = displayRows.map((r) => {
         const tr = getIncidentTriage(r.id);
         const sevClass = r.severity === 'Critical' ? 'text-rose-600 font-bold' : r.severity === 'Medium' ? 'text-ink font-semibold' : 'text-slate-400 font-medium';
         const barColor = r.severity === 'Critical' ? 'bg-rose-500' : 'bg-violetBrand-500';
         const ruleBadge = (r.rule_flag === 0 && r.fused_risk_score >= state.calibration.threshold)
-          ? '<span class="text-xs font-semibold text-violetBrand-600">Lolos sistem lama</span>'
-          : (r.rule_flag === 1 ? '<span class="text-xs text-slate-500">Terdeteksi sistem lama</span>' : '<span class="text-xs text-slate-400">Normal</span>');
+          ? `<span class="text-xs font-semibold text-violetBrand-600">${L('Lolos sistem lama', 'Missed by legacy')}</span>`
+          : (r.rule_flag === 1 ? `<span class="text-xs text-slate-500">${L('Terdeteksi sistem lama', 'Caught by legacy')}</span>` : '<span class="text-xs text-slate-400">Normal</span>');
         const statusClass = tr.status === 'Resolved' ? 'text-violetBrand-600 font-semibold' : tr.status === 'Open' ? 'text-ink font-semibold' : 'text-slate-500 font-medium';
         return `
           <tr class="hover:bg-[#FAF9FF] transition">
@@ -2383,7 +2474,7 @@
             <td class="py-3.5 px-4 text-slate-600 max-w-[220px] truncate" title="${r.rootCause}">${r.rootCause}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">${ruleBadge}</td>
             <td class="py-3.5 px-4 whitespace-nowrap text-xs ${statusClass}">${STATUS_LABELS[tr.status] || tr.status}</td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap"><button type="button" onclick="openIncidentDrawer('${r.id}')" class="text-xs font-bold text-violetBrand-600 hover:text-violetBrand-800 hover:underline transition">Periksa</button></td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap"><button type="button" onclick="openIncidentDrawer('${r.id}')" class="text-xs font-bold text-violetBrand-600 hover:text-violetBrand-800 hover:underline transition">${L('Periksa', 'Inspect')}</button></td>
           </tr>
         `;
       }).join('');
@@ -2415,20 +2506,29 @@
                 <span class="font-semibold text-ink truncate">${fm.label}</span>
                 ${domainText ? `<span class="text-[10px] font-bold uppercase text-violetBrand-600 shrink-0">${domainText}</span>` : ''}
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">Batas normal: ${fm.baseline}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${L('Batas normal:', 'Normal range:')} ${fm.baseline}</div>
             </div>
             <div class="text-right shrink-0">
               <div class="font-bold text-ink">${formatFeatureValue(rawVal, fm.format)}</div>
-              ${normVal !== null ? `<div class="text-[10px] font-mono ${Math.abs(normVal) >= 2.5 ? 'text-rose-600 font-bold' : 'text-slate-400'}">Skala AI: ${fmtDec(normVal, 2)}</div>` : ''}
+              ${normVal !== null ? `<div class="text-[10px] font-mono ${Math.abs(normVal) >= 2.5 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${L('Skala AI:', 'AI Scale:')} ${fmtDec(normVal, 2)}</div>` : ''}
             </div>
           </div>
         `;
       }).join('');
       document.getElementById('drawer-recommendation').textContent = row.severity === 'Critical'
-        ? 'Segera cocokkan lonjakan biaya di ERP dengan catatan akses IT dan cek kondisi unit dalam 2 jam. Laporkan ke Kepala SPI jika penyimpangan melebihi batas anggaran.'
+        ? L(
+            'Segera cocokkan lonjakan biaya di ERP dengan catatan akses IT dan cek kondisi unit dalam 2 jam. Laporkan ke Kepala SPI jika penyimpangan melebihi batas anggaran.',
+            'Immediately cross-check ERP cost spikes against IT access logs and inspect the unit within 2 hours. Escalate to the Head of Internal Audit if variance exceeds budget limits.'
+          )
         : row.severity === 'Medium'
-        ? 'Pantau perkembangan angka unit ini selama 6 jam ke depan. Jadwalkan pemeriksaan ringan sebelum berkembang menjadi gangguan besar.'
-        : 'Kondisi unit berada dalam batas normal. Belum perlu tindakan khusus.';
+        ? L(
+            'Pantau perkembangan angka unit ini selama 6 jam ke depan. Jadwalkan pemeriksaan ringan sebelum berkembang menjadi gangguan besar.',
+            'Monitor this unit over the next 6 hours. Schedule a preventive check before it escalates into a major disruption.'
+          )
+        : L(
+            'Kondisi unit berada dalam batas normal. Belum perlu tindakan khusus.',
+            'Unit readings are within normal bounds. No immediate action required.'
+          );
       renderDrawerNotes(tr.notes);
       applyRBAC();
       document.getElementById('detail-drawer-backdrop').classList.remove('hidden');
@@ -2444,7 +2544,7 @@
 
     function renderDrawerNotes(notes) {
       const el = document.getElementById('drawer-notes-list');
-      if (!notes || notes.length === 0) { el.innerHTML = '<div class="text-[11px] text-slate-400">Belum ada catatan investigasi.</div>'; return; }
+      if (!notes || notes.length === 0) { el.innerHTML = `<div class="text-[11px] text-slate-400">${L('Belum ada catatan investigasi.', 'No investigation notes yet.')}</div>`; return; }
       el.innerHTML = notes.map((n) => `<div class="p-3 rounded-xl bg-[#F8F8FD] border border-[#ECEEF6] text-xs"><div class="flex justify-between text-[10px] text-slate-400 mb-1"><span class="font-semibold text-violetBrand-700">${n.role}</span><span>${n.time}</span></div><p class="text-slate-700">${n.text}</p></div>`).join('');
     }
 
@@ -2505,7 +2605,7 @@
 
     function renderModelLab(viewData) {
       const { evalTable } = viewData, rule = evalTable[0], artivigil = evalTable[evalTable.length - 1];
-      document.getElementById('modellab-mode-badge').textContent = state.calibration.isCustom ? 'Simulasi Kustom' : 'Pengaturan Bawaan';
+      document.getElementById('modellab-mode-badge').textContent = state.calibration.isCustom ? L('Simulasi Kustom', 'Custom Simulation') : L('Pengaturan Bawaan', 'Default Settings');
       const ctx = document.getElementById('comparisonChart').getContext('2d');
       if (charts.comparison) charts.comparison.destroy();
       const isDark = document.documentElement.classList.contains('dark');
@@ -2544,20 +2644,20 @@
       const totalActual = ens.TP + ens.FN;
       const cleanModelName = (m) => m.replace(/^3[a-c]\.\s*/, '');
 
-      // 1. Model Readiness Status (Plain Indonesian)
-      let status = 'Siap Dipakai (Seimbang)';
+      // 1. Model Readiness Status (Bilingual ID / EN)
+      let status = L('Siap Dipakai (Seimbang)', 'Ready to Use (Balanced)');
       let statusTone = 'optimal';
       if (ens.Recall < 0.35 || (totalActual > 0 && ens.FN > ens.TP)) {
-        status = 'Terlalu Ketat (Banyak Anomali Terlewat)';
+        status = L('Terlalu Ketat (Banyak Anomali Terlewat)', 'Too Strict (Missed Anomalies)');
         statusTone = 'danger';
       } else if (ens.FPR > 0.08 || (ens.TP > 0 && ens.FP > ens.TP * 2.5)) {
-        status = 'Terlalu Banyak Alarm Palsu';
+        status = L('Terlalu Banyak Alarm Palsu', 'Too Many False Alarms');
         statusTone = 'warn';
       } else if ((ens.Recall >= 0.70 && ens.FPR <= 0.08) || (ens.F1 > rule.F1 * 1.15 && ens.FPR <= 0.06)) {
-        status = 'Siap Dipakai (Seimbang)';
+        status = L('Siap Dipakai (Seimbang)', 'Ready to Use (Balanced)');
         statusTone = 'optimal';
       } else if (ens.FPR > 0.06) {
-        status = 'Terlalu Banyak Alarm Palsu';
+        status = L('Terlalu Banyak Alarm Palsu', 'Too Many False Alarms');
         statusTone = 'warn';
       }
 
@@ -2606,83 +2706,130 @@
       let sentence2 = '';
 
       if (totalActual > 0) {
-        const itemWord = isPublicMachine ? 'kerusakan mesin' : 'anomali';
-        sentence1 = `Pada ${ds.name}, ARTIVIGIL menangkap ${fmtInt(ens.TP)} dari ${fmtInt(totalActual)} ${itemWord} (${fmtPct(ens.Recall)}), atau ${fmtDec(recallMult, 2)} kali lebih banyak dari sistem lama (${fmtPct(rule.Recall)}).`;
+        const itemWord = isPublicMachine ? L('kerusakan mesin', 'machine failures') : L('anomali', 'anomalies');
+        sentence1 = L(
+          `Pada ${ds.name}, ARTIVIGIL menangkap ${fmtInt(ens.TP)} dari ${fmtInt(totalActual)} ${itemWord} (${fmtPct(ens.Recall)}), atau ${fmtDec(recallMult, 2)} kali lebih banyak dari sistem lama (${fmtPct(rule.Recall)}).`,
+          `On ${ds.name}, ARTIVIGIL caught ${fmtInt(ens.TP)} of ${fmtInt(totalActual)} ${itemWord} (${fmtPct(ens.Recall)}), or ${fmtDec(recallMult, 2)}x more than legacy rules (${fmtPct(rule.Recall)}).`
+        );
       } else {
-        sentence1 = `Pada ${ds.name}, ARTIVIGIL mendeteksi ${fmtInt(severityDist.Critical)} peringatan Kritis dan ${fmtInt(severityDist.Medium)} Waspada dengan Batas Peringatan ${curThr}.`;
+        sentence1 = L(
+          `Pada ${ds.name}, ARTIVIGIL mendeteksi ${fmtInt(severityDist.Critical)} peringatan Kritis dan ${fmtInt(severityDist.Medium)} Waspada dengan Batas Peringatan ${curThr}.`,
+          `On ${ds.name}, ARTIVIGIL detected ${fmtInt(severityDist.Critical)} Critical and ${fmtInt(severityDist.Medium)} Warning alerts at Threshold ${curThr}.`
+        );
       }
 
       if (isPublicMachine) {
         if (statusTone === 'danger') {
-          sentence2 = `Masih ada ${fmtInt(ens.FN)} kerusakan mesin yang terlewat karena batas peringatan terlalu tinggi; turunkan batas peringatan agar kerusakan lebih cepat terdeteksi.`;
+          sentence2 = L(
+            `Masih ada ${fmtInt(ens.FN)} kerusakan mesin yang terlewat karena batas peringatan terlalu tinggi; turunkan batas peringatan agar kerusakan lebih cepat terdeteksi.`,
+            `${fmtInt(ens.FN)} machine failures were still missed because the threshold is too high; lower the threshold to catch failures earlier.`
+          );
         } else if (statusTone === 'warn') {
-          sentence2 = `Jumlah alarm palsu cukup tinggi (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar tim teknisi fokus pada kerusakan nyata.`;
+          sentence2 = L(
+            `Jumlah alarm palsu cukup tinggi (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar tim teknisi fokus pada kerusakan nyata.`,
+            `False alarms are elevated (${fmtInt(ens.FP)} cases, FPR ${fmtPct(ens.FPR)}); raise the threshold so technicians focus on genuine failures.`
+          );
         } else {
-          sentence2 = `Keseimbangan deteksi sudah baik dibanding sistem lama, dan batas peringatan dapat disesuaikan untuk menekan ${fmtInt(ens.FN)} kerusakan yang belum tertangkap.`;
+          sentence2 = L(
+            `Keseimbangan deteksi sudah baik dibanding sistem lama, dan batas peringatan dapat disesuaikan untuk menekan ${fmtInt(ens.FN)} kerusakan yang belum tertangkap.`,
+            `Detection balance outperforms legacy rules, and the threshold can be tuned further to reduce the ${fmtInt(ens.FN)} missed failures.`
+          );
         }
       } else if (isBumnRupiah) {
         if (statusTone === 'danger') {
-          sentence2 = `Masih ada ${fmtInt(ens.FN)} anomali terlewat yang berisiko lolos dari pengawasan nilai risiko ${ds.riskValue}; turunkan batas peringatan agar deteksi lebih sigap.`;
+          sentence2 = L(
+            `Masih ada ${fmtInt(ens.FN)} anomali terlewat yang berisiko lolos dari pengawasan nilai risiko ${ds.riskValue}; turunkan batas peringatan agar deteksi lebih sigap.`,
+            `${fmtInt(ens.FN)} anomalies were missed, risking slippage on ${ds.riskValue} exposure; lower the threshold for earlier detection.`
+          );
         } else if (statusTone === 'warn') {
-          sentence2 = `Alarm palsu terlalu banyak (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar pengecekan tim tetap efisien untuk menjaga nilai risiko ${ds.riskValue}.`;
+          sentence2 = L(
+            `Alarm palsu terlalu banyak (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar pengecekan tim tetap efisien untuk menjaga nilai risiko ${ds.riskValue}.`,
+            `False alarms are too high (${fmtInt(ens.FP)} cases, FPR ${fmtPct(ens.FPR)}); raise the threshold to keep audit review efficient across ${ds.riskValue} exposure.`
+          );
         } else {
-          sentence2 = `Tingkat alarm palsu terkendali (${fmtPct(ens.FPR)}) sehingga tim audit bisa fokus mencegah potensi kerugian hingga ${ds.riskValue}.`;
+          sentence2 = L(
+            `Tingkat alarm palsu terkendali (${fmtPct(ens.FPR)}) sehingga tim audit bisa fokus mencegah potensi kerugian hingga ${ds.riskValue}.`,
+            `False alarms remain well controlled (${fmtPct(ens.FPR)}), allowing auditors to focus on preventing up to ${ds.riskValue} in potential losses.`
+          );
         }
       } else {
         sentence2 = statusTone === 'danger'
-          ? `Masih ada ${fmtInt(ens.FN)} anomali terlewat; turunkan batas peringatan agar penyimpangan lebih cepat tertangkap.`
+          ? L(`Masih ada ${fmtInt(ens.FN)} anomali terlewat; turunkan batas peringatan agar penyimpangan lebih cepat tertangkap.`, `${fmtInt(ens.FN)} anomalies were missed; lower the threshold to catch deviations faster.`)
           : statusTone === 'warn'
-          ? `Alarm palsu mencapai ${fmtInt(ens.FP)} kasus (FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar beban pemeriksaan tim berkurang.`
-          : `Tingkat alarm palsu terjaga di ${fmtPct(ens.FPR)} sehingga peringatan siap langsung ditindaklanjuti tim audit.`;
+          ? L(`Alarm palsu mencapai ${fmtInt(ens.FP)} kasus (FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar beban pemeriksaan tim berkurang.`, `False alarms reached ${fmtInt(ens.FP)} cases (FPR ${fmtPct(ens.FPR)}); raise the threshold to reduce review workload.`)
+          : L(`Tingkat alarm palsu terjaga di ${fmtPct(ens.FPR)} sehingga peringatan siap langsung ditindaklanjuti tim audit.`, `False alarm rate stays controlled at ${fmtPct(ens.FPR)}, ready for immediate audit follow-up.`);
       }
       const executive_summary = `${sentence1} ${sentence2}`;
 
-      // 3. Card 1: Tindakan untuk Tim Keuangan & Audit (singkat, <= 18 kata per poin)
+      // 3. Card 1: Actions for Finance & Audit
       let financial_recommendations = [];
       if (ds.key === 'PLN_SIMULASI') {
-        financial_recommendations = [
+        financial_recommendations = isEn() ? [
+          'Cross-check ERP procurement cost spikes with IT access logs whenever risk score hits 70 or above.',
+          'Review power generation spending against monthly budgets before cost overruns widen.',
+          'Schedule turbine maintenance early when efficiency drops to avoid emergency repair costs.',
+        ] : [
           'Cocokkan setiap lonjakan biaya pengadaan ERP dengan catatan akses IT saat skor mencapai 70 atau lebih.',
           'Cek realisasi biaya pembangkitan terhadap anggaran bulanan sebelum pemborosan makin melebar.',
           'Jadwalkan perbaikan turbin lebih awal saat efisiensi turun agar biaya perawatan darurat bisa dicegah.',
         ];
       } else if (ds.key === 'PERTAMINA_SIMULASI') {
-        financial_recommendations = [
+        financial_recommendations = isEn() ? [
+          'Cross-check ERP distribution cost spikes with IT access logs to prevent early leakage.',
+          'Verify distribution budgets and shrinkage records whenever pipeline pressure falls below normal.',
+          'Run rapid field checks if repeated alerts persist for more than two consecutive hours.',
+        ] : [
           'Cocokkan lonjakan biaya distribusi ERP dengan catatan akses IT untuk mencegah kebocoran sejak awal.',
           'Periksa anggaran distribusi dan catatan susut saat tekanan pipa turun di bawah batas normal.',
           'Lakukan pengecekan lapangan cepat jika peringatan berulang muncul lebih dari dua jam berturut-turut.',
         ];
       } else if (isPublicMachine) {
-        financial_recommendations = [
+        financial_recommendations = isEn() ? [
+          'Inspect machines immediately when high torque coincides with above-normal tool wear.',
+          'Use this public benchmark as readiness proof for ARTIVIGIL across manufacturing SOEs.',
+          'Link tool-wear alerts to maintenance schedules for better spare-part budget planning.',
+        ] : [
           'Periksa mesin segera saat beban torsi tinggi muncul bersamaan dengan keausan alat di atas normal.',
           'Gunakan hasil uji data publik ini sebagai bukti kesiapan ARTIVIGIL untuk BUMN sektor manufaktur.',
           'Hubungkan peringatan keausan alat dengan jadwal perawatan agar pengadaan suku cadang lebih terencana.',
         ];
       } else {
         const topFeatText = dominantFeatures.length > 0
-          ? dominantFeatures.map((f) => f.name).join(' dan ')
-          : ds.featureMeta.slice(0, 2).map((f) => f.label).join(' dan ');
-        financial_recommendations = [
+          ? dominantFeatures.map((f) => f.name).join(L(' dan ', ' and '))
+          : ds.featureMeta.slice(0, 2).map((f) => f.label).join(L(' dan ', ' and '));
+        financial_recommendations = isEn() ? [
+          `Immediately review ${topFeatText}, which most frequently triggered Critical alerts.`,
+          `Reconcile deviations across all ${ds.featureMeta.length} active metrics with unit budget realization.`,
+          'Refresh baseline ranges periodically so AI detection adapts to new operational patterns.',
+        ] : [
           `Periksa segera indikator ${topFeatText} yang paling sering memicu peringatan Kritis.`,
           `Cocokkan penyimpangan pada ${ds.featureMeta.length} data aktif dengan realisasi anggaran unit terkait.`,
           'Perbarui batas normal secara berkala agar deteksi AI tetap akurat mengikuti pola operasional baru.',
         ];
       }
 
-      // 4. Card 2: Penyetelan Model AI (2 kalimat sederhana)
+      // 4. Card 2: AI Model Tuning
       const bestName = cleanModelName(bestSingle.Model);
       const noisyName = cleanModelName(highestFpSingle.Model);
       const reasonText = statusTone === 'warn'
-        ? 'agar alarm palsu berkurang'
+        ? L('agar alarm palsu berkurang', 'to reduce false alarms')
         : statusTone === 'danger'
-        ? 'agar lebih banyak anomali tertangkap'
-        : 'agar deteksi dan beban cek tim tetap seimbang';
-      const calibration_recommendation = [
+        ? L('agar lebih banyak anomali tertangkap', 'to catch more anomalies')
+        : L('agar deteksi dan beban cek tim tetap seimbang', 'to keep detection and review workload balanced');
+      const calibration_recommendation = isEn() ? [
+        `The strongest model is ${bestName} (F1 ${fmtPct(bestSingle.F1)}), while ${noisyName} generated the most false alarms (${fmtInt(highestFpSingle.FP)} cases).`,
+        `Recommended setting: Threshold ${sugThr} with weights AE ${sugAe}% · LSTM ${sugLstm}% · TF ${sugTf}% ${reasonText}.`,
+      ] : [
         `Model paling akurat saat ini adalah ${bestName} (F1 ${fmtPct(bestSingle.F1)}), sedangkan alarm palsu terbanyak berasal dari ${noisyName} (${fmtInt(highestFpSingle.FP)} kasus).`,
         `Disarankan mengubah ke Batas Peringatan ${sugThr} dengan bobot AE ${sugAe}% · LSTM ${sugLstm}% · TF ${sugTf}% ${reasonText}.`,
       ];
 
-      // 5. Card 3: Prioritas Kerja Tim
-      const governance_recommendations = [
+      // 5. Card 3: Team Priorities
+      const governance_recommendations = isEn() ? [
+        `There are ${fmtInt(severityDist.Critical)} Critical and ${fmtInt(severityDist.Medium)} Warning alerts requiring team prioritization.`,
+        'Complete Critical alert verification within 2 hours of detection.',
+        'Record findings in the Audit Log as SPI / BPK RI evidence under SOE Regulation PER-2/MBU/03/2023.',
+      ] : [
         `Ada ${fmtInt(severityDist.Critical)} peringatan Kritis dan ${fmtInt(severityDist.Medium)} Waspada yang perlu diprioritaskan tim.`,
         'Selesaikan pengecekan peringatan Kritis maksimal dalam 2 jam sejak peringatan muncul.',
         'Simpan catatan hasil pemeriksaan di Log Audit untuk bukti SPI dan BPK RI sesuai Permen BUMN PER-2/MBU/03/2023.',
@@ -2696,7 +2843,7 @@
         calibration_recommendation,
         governance_recommendations,
         suggested_calibration,
-        source_mode: state.calibration.isCustom ? 'Simulasi Kustom' : 'Pengaturan Bawaan',
+        source_mode: state.calibration.isCustom ? L('Simulasi Kustom', 'Custom Simulation') : L('Pengaturan Bawaan', 'Default Settings'),
         total_rows: ds.totalRows,
       };
     }
@@ -2729,8 +2876,8 @@
       document.getElementById('ai-adv-governance').innerHTML = adv.governance_recommendations.map((t) => `<li>${t}</li>`).join('');
 
       const sc = adv.suggested_calibration;
-      document.getElementById('ai-adv-calib-target').textContent = `Batas Peringatan ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`;
-      document.getElementById('ai-adv-footer-left').textContent = `Sumber pengujian: ${adv.source_mode} • ${fmtInt(adv.total_rows)} data`;
+      document.getElementById('ai-adv-calib-target').textContent = `${L('Batas Peringatan', 'Threshold')} ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%`;
+      document.getElementById('ai-adv-footer-left').textContent = `${L('Sumber pengujian:', 'Evaluation source:')} ${adv.source_mode} • ${fmtInt(adv.total_rows)} ${L('data', 'records')}`;
     }
 
     function copyAiAdvisory() {
@@ -3621,7 +3768,7 @@
       try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch {}
       if (!silent) {
         renderAll();
-        showToast(isDark ? 'Tema Gelap diaktifkan.' : 'Tema Terang diaktifkan.', 'info');
+        showToast(isDark ? L('Tema Gelap diaktifkan.', 'Dark Mode enabled.') : L('Tema Terang diaktifkan.', 'Light Mode enabled.'), 'info');
       }
     }
 
@@ -3630,14 +3777,324 @@
       applyTheme(next, false);
     }
 
+    // =========================================================================
+    // 11. BILINGUAL LANGUAGE ENGINE (INDONESIAN / ENGLISH)
+    // =========================================================================
+    const TEXT_EN = {
+      // Auth Screen
+      'Masuk': 'Sign In',
+      'Daftar': 'Sign Up',
+      'Masuk ke ARTIVIGIL': 'Sign in to ARTIVIGIL',
+      'Akses dasbor monitoring & deteksi dini anomali kinerja keuangan BUMN.': 'Access the SOE financial & operational anomaly monitoring dashboard.',
+      'atau masuk dengan email korporasi': 'or sign in with corporate email',
+      'Email Korporasi': 'Corporate Email',
+      'Kata Sandi': 'Password',
+      'Lupa kata sandi?': 'Forgot password?',
+      'Ingat sesi saya': 'Remember my session',
+      'Enkripsi TLS + RBAC': 'TLS Encryption + RBAC',
+      'Masuk ke Dashboard': 'Enter Dashboard',
+      'Daftar Akun BUMN': 'Create SOE Account',
+      'Buat akun untuk memulai uji coba Pilot PoC & monitoring unit operasional.': 'Create an account to start Pilot PoC & operational unit monitoring.',
+      'Nama Lengkap': 'Full Name',
+      'Entitas / Klaster BUMN': 'SOE Entity / Cluster',
+      'Peran RBAC': 'RBAC Role',
+      'Direktur Risiko & SPI': 'Risk & Audit Director',
+      'Analis Operasi & SOC': 'Operations & SOC Analyst',
+      'Komisaris (Read-Only)': 'Commissioner (Read-Only)',
+      'Klaster Manufaktur (Benchmark)': 'Manufacturing Cluster (Benchmark)',
+      'Buat Akun & Masuk Dashboard': 'Create Account & Enter Dashboard',
+      'Belum memiliki akun?': "Don't have an account yet?",
+      'Daftar sekarang': 'Sign up now',
+      'Sudah memiliki akun?': 'Already have an account?',
+      'Masuk di sini': 'Sign in here',
+      'Deteksi Dini Anomali Keuangan & Operasional BUMN': 'Early Detection of SOE Financial & Operational Anomalies',
+      'Memadukan Autoencoder, LSTM, dan Transformer untuk mengawasi ERP, IT Log, dan Sensor secara sinkron & real-time.': 'Combining Autoencoder, LSTM, and Transformer to monitor ERP, IT Logs, and Sensors in real time.',
+      'Monitoring Anomali Keuangan BUMN': 'SOE Financial Anomaly Monitoring',
+      'Deteksi Real-Time Lintas ERP · IT Log · Sensor': 'Real-Time Cross-Source ERP · IT Log · Sensor',
+      'Aktif': 'Active',
+      '34 Anomali': '34 Anomalies',
+
+      // Sidebar & Mobile Nav
+      'Utama': 'Main',
+      'Dashboard': 'Dashboard',
+      'Peringatan': 'Alerts',
+      'Evaluasi AI': 'AI Evaluation',
+      'Data & Audit': 'Data & Audit',
+      'Unggah CSV': 'Upload CSV',
+      'Log Audit SPI': 'SPI Audit Log',
+      'Implementasi': 'Deployment',
+      'Skema BUMN': 'SOE Plans',
+      'Keluar Akun': 'Sign Out',
+      'Beranda': 'Home',
+      'Model AI': 'AI Models',
+      'Direktur Risiko': 'Risk Director',
+      'Analis SOC': 'SOC Analyst',
+      'Komisaris': 'Commissioner',
+
+      // Overview Tab
+      'Buka Peringatan': 'Open Alerts',
+      'Evaluasi AI': 'AI Evaluation',
+      'Daya Tangkap AI': 'AI Recall Rate',
+      'Akurasi AI (F1)': 'AI Accuracy (F1)',
+      'Peringatan Aktif': 'Active Alerts',
+      'Kritis': 'Critical',
+      'Waspada': 'Warning',
+      'Nilai Risiko': 'Risk Exposure',
+      'Mitigasi': 'Mitigation',
+      'Pantauan Data Lintas Sumber': 'Cross-Source Data Monitoring',
+      'Tersinkron Otomatis': 'Auto-Synced',
+      'Grafik Skor Risiko (0 sampai 100)': 'Risk Score Chart (0 to 100)',
+      'Skor gabungan Autoencoder, LSTM, dan Transformer dibandingkan dengan batas peringatan': 'Combined Autoencoder, LSTM, and Transformer score against alert threshold',
+      'Semua': 'All',
+      '7 Hari': '7 Days',
+      'Episode': 'Episode',
+      'Skor Gabungan': 'Fused Score',
+      'Batas Peringatan': 'Alert Threshold',
+      'Anomali Asli': 'Actual Anomaly',
+      'Peringatan Prioritas': 'Priority Alerts',
+      'Lihat Semua →': 'View All →',
+      'Sen': 'Mon', 'Sel': 'Tue', 'Rab': 'Wed', 'Kam': 'Thu', 'Jum': 'Fri', 'Sab': 'Sat', 'Min': 'Sun',
+      'Sebaran Tingkat Risiko': 'Risk Level Distribution',
+      'Pembagian status dari skor AI': 'Alert breakdown by AI score',
+      'Temuan Terbaru': 'Latest Findings',
+      'Peringatan risiko tinggi terakhir': 'Most recent high-risk alerts',
+
+      // Triage Tab
+      'Daftar Peringatan & Tindak Lanjut': 'Alerts & Follow-Up Queue',
+      'Urutkan pemeriksaan mulai dari skor risiko tertinggi': 'Prioritize inspection starting from the highest risk score',
+      'Semua Tingkat': 'All Levels',
+      'Semua Status': 'All Statuses',
+      'Perlu Dicek': 'Needs Review',
+      'Sedang Dicek': 'Investigating',
+      'Selesai': 'Resolved',
+      'Alarm Palsu': 'False Alarm',
+      'Waktu': 'Timestamp',
+      'Unit Operasional': 'Operational Unit',
+      'Skor Risiko': 'Risk Score',
+      'Tingkat Risiko': 'Risk Level',
+      'Dugaan Penyebab': 'Probable Cause',
+      'Sistem Lama': 'Legacy Rules',
+      'Status': 'Status',
+      'Tindakan': 'Action',
+      'Menampilkan 60 temuan dengan skor risiko tertinggi': 'Showing top 60 highest-risk findings',
+
+      // Model Lab Tab
+      'Perbandingan ARTIVIGIL vs Sistem Lama (Rule-Based)': 'ARTIVIGIL vs Legacy Rules (Rule-Based)',
+      'Mengukur ketepatan alarm (Precision), daya tangkap anomali (Recall), dan skor gabungan (F1-Score)': 'Comparing alarm precision, anomaly recall, and combined F1-Score',
+      'Pengaturan Bawaan': 'Default Settings',
+      'Atur Kepekaan AI': 'Tune AI Sensitivity',
+      'Hanya Direktur': 'Director Only',
+      'Geser batas peringatan dan bobot model untuk melihat dampaknya secara langsung.': 'Adjust the alert threshold and model weights to preview real-time impact.',
+      'Batas Peringatan (Threshold)': 'Alert Threshold',
+      'Bobot Autoencoder': 'Autoencoder Weight',
+      'Bobot LSTM': 'LSTM Weight',
+      'Bobot Transformer': 'Transformer Weight',
+      'Total bobot otomatis disesuaikan ke 100%': 'Weights automatically normalize to 100%',
+      'Kembalikan ke Pengaturan Awal': 'Reset to Default Settings',
+      'Ringkasan & Saran dari AI': 'AI Summary & Recommendations',
+      'Penjelasan singkat hasil pengujian AI dan langkah yang disarankan untuk tim risiko.': 'Plain-language summary of AI evaluation results and suggested next steps.',
+      'Salin Ringkasan': 'Copy Summary',
+      'Terapkan Saran Kalibrasi': 'Apply Suggested Calibration',
+      'Tindakan untuk Tim Keuangan & Audit': 'Actions for Finance & Audit',
+      'Penyetelan Model AI': 'AI Model Tuning',
+      'Prioritas Kerja Tim': 'Team Priorities',
+      'Saran dibuat otomatis dari hasil pengujian AI saat ini': 'Recommendations generated automatically from current AI metrics',
+      'Tabel Evaluasi Lengkap 5 Model': 'Complete 5-Model Evaluation Table',
+      'Precision = ketepatan alarm · Recall = persentase anomali tertangkap · FPR = tingkat alarm palsu · TP = tepat · FP = alarm palsu · FN = terlewat': 'Precision = alarm accuracy · Recall = anomalies caught · FPR = false alarm rate · TP = true · FP = false · FN = missed',
+      'Cara Kerja Deteksi AI (6 Tahap)': 'How AI Detection Works (6 Stages)',
+      'Data Masuk': 'Data Ingestion',
+      'ERP, IT Log, dan sensor disatukan berdasarkan waktu': 'ERP, IT Logs, and sensors aligned by timestamp',
+      'Pembersihan': 'Cleaning',
+      'Data kosong diisi dan skalanya disamakan': 'Missing values imputed and scales normalized',
+      '3 Model AI': '3 AI Models',
+      'Autoencoder, LSTM, dan Transformer menilai bersama': 'Autoencoder, LSTM, and Transformer score together',
+      'Skor Risiko': 'Risk Score',
+      'Hasil digabung ke skala 0 sampai 100': 'Outputs fused onto a 0 to 100 scale',
+      'Lacak Penyebab': 'Root-Cause Trace',
+      'Menunjuk data yang paling menyimpang': 'Pinpoints the most deviant metrics',
+      'Tindak Lanjut': 'Follow-Up',
+      'Tim audit memeriksa dan mencatat ke Log Audit': 'Auditors inspect and record into Audit Log',
+
+      // CSV Upload Tab
+      'Pipeline Pengolahan Data Multi-BUMN': 'Multi-SOE Data Processing Pipeline',
+      'Unggah file CSV perusahaan Anda, sesuaikan kolomnya, lalu lihat hasil deteksi AI dalam 3 langkah mudah.': 'Upload your company CSV, map its columns, and inspect AI detection results in 3 simple steps.',
+      'Langkah 1': 'Step 1',
+      'Unggah & Cek CSV': 'Upload & Profile CSV',
+      'Langkah 2': 'Step 2',
+      'Pilih Kolom & Pengaturan': 'Map Columns & Settings',
+      'Langkah 3': 'Step 3',
+      'Pratinjau & Jalankan AI': 'Preview & Run AI',
+      'Pilih atau seret file CSV ke sini': 'Click or drag a CSV file here',
+      'Mendukung pemisah koma (,) atau titik koma (;) dari Excel, tanpa batas jumlah kolom angka.': 'Supports comma (,) or semicolon (;) Excel exports with unlimited numeric columns.',
+      'Mode Komisaris (hanya baca): unggah dan pengolahan CSV dinonaktifkan.': 'Commissioner mode (read-only): CSV upload and processing are disabled.',
+      'Unduh Contoh CSV untuk Coba:': 'Download Sample CSV to Try:',
+      'Template Standar (3 Fitur, Koma)': 'Standard Template (3 Features, Comma)',
+      'Template Multi-BUMN (6 Fitur, Titik Koma)': 'Multi-SOE Template (6 Features, Semicolon)',
+      'Ringkasan Profil File': 'File Profile Summary',
+      'Lanjut ke Pilih Kolom →': 'Continue to Column Mapping →',
+      'Pilih Kolom & Pengaturan Olah Data': 'Column Mapping & Pre-processing Config',
+      'Pilih kolom waktu, unit, serta kolom angka yang ingin dinilai oleh AI.': 'Choose timestamp, unit, and numeric columns to evaluate with AI.',
+      '← Ganti File': '← Change File',
+      'Pemetaan Kolom Utama': 'Core Column Mapping',
+      'Kolom Waktu (Timestamp)': 'Timestamp Column',
+      'Kolom Unit / Entitas (Opsional)': 'Unit / Entity Column (Optional)',
+      'Kolom Anomali Asli (Opsional)': 'Ground Truth Column (Optional)',
+      'Kolom Sistem Lama (Opsional)': 'Legacy Rule Column (Optional)',
+      'Pilih Indikator Angka yang Dinilai AI': 'Select Numeric Indicators for AI Scoring',
+      'Pilih Semua': 'Select All',
+      'Kolom': 'Column',
+      'Domain Sinyal': 'Signal Domain',
+      'Data Kosong': 'Missing Values',
+      'Rentang Nilai': 'Value Range',
+      'Pengaturan Pembersihan & Penyamaran Skala': 'Cleaning & Normalization Settings',
+      'Isi Data Kosong (Imputation)': 'Missing Value Imputation',
+      'Penyamaran Skala (Scaling)': 'Feature Scaling',
+      'Porsi Data Normal Awal (Anti Kebocoran)': 'Normal Baseline Ratio (No Data Leakage)',
+      'Proses & Lihat Pratinjau Normalisasi': 'Process & Preview Normalization',
+      'Pratinjau Sebelum vs Sesudah & Jalankan AI': 'Before vs After Preview & Run AI',
+      'Periksa hasil pembersihan data sebelum mengirimkannya ke dasbor utama.': 'Review cleaned and normalized data before loading it into the main dashboard.',
+      '← Ubah Pengaturan': '← Edit Settings',
+      'Data Mentah (Before)': 'Raw Data (Before)',
+      'Data Bersih & Ternormalisasi (After)': 'Cleaned & Normalized (After)',
+      'Statistik Baseline': 'Baseline Statistics',
+      'Jalankan Skoring ARTIVIGIL & Muat ke Dasbor': 'Run ARTIVIGIL Scoring & Load Dashboard',
+
+      // Audit Tab
+      'Unduh Hasil Penilaian (CSV)': 'Download Scored Results (CSV)',
+      'Simpan seluruh data waktu, skor AI, dan status pengecekan tim dalam format tabel CSV.': 'Save all timestamps, AI scores, and team review statuses as a CSV file.',
+      'Unduh CSV': 'Download CSV',
+      'Ringkasan Evaluasi (JSON)': 'Evaluation Summary (JSON)',
+      'Unduh data ringkasan akurasi dan saran AI untuk kebutuhan integrasi sistem BUMN.': 'Export accuracy metrics and AI recommendations for SOE system integration.',
+      'Unduh JSON': 'Download JSON',
+      'Cetak Laporan Eksekutif': 'Print Executive Report',
+      'Cetak atau simpan PDF sebagai bahan rapat direksi dan bukti pemeriksaan SPI / BPK RI.': 'Print or save as PDF for board meetings and SPI / BPK RI audit evidence.',
+      'Cetak / Simpan PDF': 'Print / Save PDF',
+      'Catatan Aktivitas Tim (Log Audit)': 'Team Activity Log (Audit Trail)',
+      'Semua pemeriksaan peringatan, penyetelan AI, dan unduhan tercatat otomatis sesuai Permen BUMN PER-2/MBU/03/2023': 'All alert reviews, AI calibrations, and exports are logged automatically per SOE Regulation PER-2/MBU/03/2023',
+      'Reset Data Demo': 'Reset Demo Data',
+      'Kategori': 'Category',
+      'Detail Aktivitas': 'Activity Details',
+
+      // Plans Tab
+      'Skema Kerja Sama BUMN': 'SOE Partnership Schemes',
+      'Tahapan Penerapan & Lisensi ARTIVIGIL': 'ARTIVIGIL Rollout Stages & Licensing',
+      'Disesuaikan dengan jadwal anggaran tahunan BUMN (RKAP), dapat dipasang di server internal perusahaan, serta mematuhi UU No. 1/2025 dan Permen BUMN PER-2/MBU/03/2023.': 'Aligned with annual SOE RKAP budgeting, supports on-premise deployment, and complies with Law No. 1/2025 & SOE Reg. PER-2/MBU/03/2023.',
+      'Tahap 01': 'Stage 01',
+      'Uji coba 3 bulan pada 1 unit pembangkit, kilang, atau wilayah distribusi.': '3-month pilot on 1 power plant, refinery, or distribution region.',
+      '/ 3 bulan': '/ 3 months',
+      'Kalibrasi 3 model Deep Learning': '3 Deep Learning models calibrated',
+      'Validasi akurasi vs Rule-Based': 'Accuracy benchmark vs Rule-Based',
+      'Laporan bukti siap ajukan RKAP': 'RKAP-ready proof-of-value report',
+      'Ajukan Pilot Unit': 'Request Unit Pilot',
+      'Tahap 02': 'Stage 02',
+      'Setup & Integrasi ERP': 'ERP Setup & Integration',
+      'Biaya integrasi awal satu kali dengan SAP/ERP, IT Log, dan Sensor.': 'One-time integration fee with SAP/ERP, IT Logs, and Sensors.',
+      '/ satu kali': '/ one-time',
+      'Konektor API & data streaming': 'API connectors & data streaming',
+      'Instalasi kontainer on-premise': 'On-premise container deployment',
+      'Pelatihan onboarding tim SPI & TI': 'SPI & IT team onboarding training',
+      'Pelajari Integrasi': 'Explore Integration',
+      'Tahap 03 · Utama (ACV)': 'Stage 03 · Core (ACV)',
+      'Lisensi tahunan berulang per unit operasional dengan SLA penuh.': 'Recurring annual license per operational unit with full SLA.',
+      '/ unit / tahun': '/ unit / year',
+      'Dasbor real-time & Root-Cause Tracing': 'Real-time dashboard & Root-Cause Tracing',
+      'Pembaruan model Deep Learning berkala': 'Periodic Deep Learning model updates',
+      'Enkripsi, RBAC & ekspor bukti BPK RI': 'Encryption, RBAC & BPK RI audit exports',
+      'Aktifkan Lisensi Unit': 'Activate Unit License',
+
+      // Detail Drawer
+      'Detail Investigasi': 'Investigation Details',
+      'Skor Risiko Gabungan AI': 'AI Fused Risk Score',
+      'Perbandingan Angka Saat Kejadian vs Normal': 'Event Readings vs Normal Range',
+      'Saran Tindak Lanjut': 'Recommended Action',
+      'Pembaruan Status & Catatan Audit': 'Status Update & Audit Notes',
+      'Simpan Catatan Audit': 'Save Audit Note',
+    };
+
+    const PLACEHOLDER_EN = {
+      'Cari waktu, unit, atau penyebab...': 'Search timestamp, unit, or cause...',
+      'Tambahkan catatan investigasi untuk Audit Log...': 'Add investigation notes for the Audit Log...',
+      'Contoh: Raynaldi Raton Racitra': 'e.g. Raynaldi Raton Racitra',
+      'Minimal 6 karakter': 'Minimum 6 characters',
+    };
+
+    const _origTextMap = new WeakMap();
+    const _origPlaceholderMap = new WeakMap();
+
+    function applyStaticI18n() {
+      const toEn = state.lang === 'en';
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') continue;
+        if (!_origTextMap.has(node)) {
+          const raw = node.nodeValue;
+          const trimmed = raw.replace(/\s+/g, ' ').trim();
+          if (trimmed && Object.prototype.hasOwnProperty.call(TEXT_EN, trimmed)) {
+            _origTextMap.set(node, { raw, trimmed });
+          }
+        }
+        const saved = _origTextMap.get(node);
+        if (saved) {
+          node.nodeValue = toEn ? saved.raw.replace(saved.trimmed, TEXT_EN[saved.trimmed]) : saved.raw;
+        }
+      }
+      document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
+        if (!_origPlaceholderMap.has(el)) {
+          const ph = el.getAttribute('placeholder');
+          if (ph && Object.prototype.hasOwnProperty.call(PLACEHOLDER_EN, ph)) _origPlaceholderMap.set(el, ph);
+        }
+        const origPh = _origPlaceholderMap.get(el);
+        if (origPh) el.setAttribute('placeholder', toEn ? PLACEHOLDER_EN[origPh] : origPh);
+      });
+    }
+
+    function updateLangButtons() {
+      const en = state.lang === 'en';
+      document.querySelectorAll('.lang-btn-id').forEach((btn) => {
+        const isAuth = !!btn.closest('#auth-screen');
+        btn.className = !en
+          ? (isAuth ? 'lang-btn-id px-2.5 py-1 rounded-full bg-white text-violetBrand-700 shadow-card transition' : 'lang-btn-id px-2.5 py-1 rounded-full bg-violetBrand-600 text-white transition')
+          : 'lang-btn-id px-2.5 py-1 rounded-full text-slate-500 hover:text-ink transition';
+      });
+      document.querySelectorAll('.lang-btn-en').forEach((btn) => {
+        const isAuth = !!btn.closest('#auth-screen');
+        btn.className = en
+          ? (isAuth ? 'lang-btn-en px-2.5 py-1 rounded-full bg-white text-violetBrand-700 shadow-card transition' : 'lang-btn-en px-2.5 py-1 rounded-full bg-violetBrand-600 text-white transition')
+          : 'lang-btn-en px-2.5 py-1 rounded-full text-slate-500 hover:text-ink transition';
+      });
+    }
+
+    function setLanguage(lang, silent = false) {
+      state.lang = lang === 'en' ? 'en' : 'id';
+      document.documentElement.lang = state.lang;
+      try { localStorage.setItem(LANG_STORAGE_KEY, state.lang); } catch {}
+      updateLangButtons();
+      applyStaticI18n();
+      setAuthMode(state.authMode);
+      if (TAB_META[state.activeTab]) {
+        document.getElementById('header-page-title').textContent = TAB_META[state.activeTab].title();
+        document.getElementById('header-page-subtitle').textContent = TAB_META[state.activeTab].sub();
+      }
+      renderAll();
+      if (!silent) {
+        showToast(state.lang === 'en' ? 'Language switched to English.' : 'Bahasa diubah ke Bahasa Indonesia.', 'info');
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const savedTheme = (() => { try { return localStorage.getItem(THEME_STORAGE_KEY); } catch { return null; } })();
       applyTheme(savedTheme === 'dark' ? 'dark' : 'light', true);
+      const savedLang = (() => { try { return localStorage.getItem(LANG_STORAGE_KEY); } catch { return null; } })();
+      state.lang = savedLang === 'en' ? 'en' : 'id';
+      document.documentElement.lang = state.lang;
       loadState();
       document.getElementById('role-selector').value = state.role;
       document.getElementById('role-avatar').textContent = getInitials(state.user && state.user.name, state.role);
       syncCalibrationSliders();
       switchTab('overview');
+      setLanguage(state.lang, true);
       if (state.user) {
         document.getElementById('auth-screen').classList.add('hidden');
       } else {
