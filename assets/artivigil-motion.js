@@ -246,7 +246,7 @@
         if (prefersReduced()) return;
         const btn =
           e.target && typeof e.target.closest === 'function'
-            ? e.target.closest('button:not(:disabled)')
+            ? e.target.closest('button:not(:disabled):not([data-no-press-scale])')
             : null;
         if (!btn || !canAnimate(btn)) return;
         btn.animate(
