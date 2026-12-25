@@ -264,8 +264,70 @@
       });
   }
 
+  /**
+   * Update grafik garis Chart.js secara in-place (tanpa destroy/recreate)
+   * agar pergerakan titik & lonjakan anomali saat Live Stream mengalir halus 60fps.
+   */
+  function smoothUpdateLineChart(chart, labels, datasets, isDark) {
+    if (!chart) return false;
+    const reduced = prefersReduced();
+    chart.data.labels = labels;
+
+    if (chart.data.datasets.length === datasets.length) {
+      datasets.forEach((nextDs, idx) => {
+        const curDs = chart.data.datasets[idx];
+        Object.assign(curDs, nextDs);
+      });
+    } else {
+      chart.data.datasets = datasets;
+    }
+
+    if (chart.options && chart.options.scales && chart.options.scales.y && chart.options.scales.y.grid) {
+      chart.options.scales.y.grid.color = isDark ? '#222842' : '#F1F2F9';
+    }
+    if (chart.options && chart.options.plugins && chart.options.plugins.tooltip) {
+      chart.options.plugins.tooltip.backgroundColor = isDark ? '#0B0E18' : '#1E1B4B';
+    }
+    chart.options.animation = reduced
+      ? false
+      : { duration: 480, easing: 'easeOutQuart' };
+
+    chart.update();
+    return true;
+  }
+
+  /**
+   * Update grafik donat Severity secara in-place (tidak berputar ulang dari 0 derajat tiap tick).
+   */
+  function smoothUpdateDonutChart(chart, values, borderColor) {
+    if (!chart || !chart.data || !chart.data.datasets || !chart.data.datasets[0]) return false;
+    const reduced = prefersReduced();
+    chart.data.datasets[0].data = values;
+    chart.data.datasets[0].borderColor = borderColor;
+    chart.options.animation = reduced
+      ? false
+      : { duration: 420, easing: 'easeOutQuart', animateRotate: false, animateScale: false };
+    chart.update();
+    return true;
+  }
+
+  /**
+   * Umpan balik visual halus pada kartu grafik saat anomali Kritis masuk saat Live Stream.
+   */
+  function pulseAnomalyCard(el) {
+    if (!canAnimate(el) || prefersReduced()) return;
+    el.animate(
+      [
+        { transform: 'scale(1)', opacity: 1 },
+        { transform: 'scale(1.004)', opacity: 0.96 },
+        { transform: 'scale(1)', opacity: 1 },
+      ],
+      { duration: 360, easing: EASE_OUT_EXPO }
+    );
+  }
+
   return {
-    version: '1.0.0',
+    version: '1.1.0',
     prefersReduced,
     animateFadeSlide,
     animateViewEntrance,
@@ -276,5 +338,8 @@
     animateToastOut,
     animateAuthShowcase,
     initMicroInteractions,
+    smoothUpdateLineChart,
+    smoothUpdateDonutChart,
+    pulseAnomalyCard,
   };
 });

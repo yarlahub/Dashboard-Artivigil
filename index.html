@@ -2245,6 +2245,9 @@
       animateToastOut(_, done) { if (done) done(); },
       animateAuthShowcase() {},
       initMicroInteractions() {},
+      smoothUpdateLineChart() { return false; },
+      smoothUpdateDonutChart() { return false; },
+      pulseAnomalyCard() {},
     };
     const fmtInt = (n) => new Intl.NumberFormat('id-ID').format(Math.round(n || 0));
     const fmtPct = (v) => (v * 100).toFixed(2).replace('.', ',') + '%';
@@ -2874,6 +2877,8 @@
       renderAll();
 
       if (newRow.severity === 'Critical') {
+        const chartCard = document.getElementById('timelineChart') && document.getElementById('timelineChart').closest('.shadow-card');
+        if (chartCard) ArtivigilMotion.pulseAnomalyCard(chartCard);
         addAudit('Live Monitoring', `Deteksi anomali real-time (${newRow.unit}, Skor ${fmtDec(newRow.fused_risk_score, 1)}): ${newRow.rootCause}`, false);
         showToast(L(`ANOMALI LIVE TERDETEKSI! Skor ${fmtDec(newRow.fused_risk_score, 1)} (${scored.topLabel})`, `LIVE ANOMALY DETECTED! Score ${fmtDec(newRow.fused_risk_score, 1)} (${scored.topLabel})`), 'warn');
       }
@@ -3348,20 +3353,26 @@
       } else if (state.timelineWindow === '7d') subset = rows.slice(-168);
       else if (state.timelineWindow === 'anomaly') { const fa = rows.findIndex((r) => r.actual_anomaly === 1 || r.fused_risk_score >= 70); const s = Math.max(0, fa - 24); subset = rows.slice(s, s + 140); }
       const labels = subset.map((r) => state.selectedDateStr ? (r.timestamp.split(' ')[1] || r.timestamp) : r.timestamp.slice(5)), thr = state.calibration.threshold, datasets = [];
-      if (state.visibleSeries.fused) datasets.push({ label: 'ARTIVIGIL Fused Score', data: subset.map((r) => r.fused_risk_score), borderColor: '#6C5CE7', backgroundColor: 'rgba(108, 92, 231, 0.10)', borderWidth: 2.2, pointRadius: 0, fill: true, tension: 0.25 });
-      if (state.visibleSeries.ae) datasets.push({ label: '3a. Autoencoder', data: subset.map((r) => r.score_autoencoder), borderColor: '#10B981', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
-      if (state.visibleSeries.lstm) datasets.push({ label: '3b. LSTM', data: subset.map((r) => r.score_lstm), borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
-      if (state.visibleSeries.tf) datasets.push({ label: '3c. Transformer', data: subset.map((r) => r.score_transformer), borderColor: '#0EA5E9', borderWidth: 1.5, pointRadius: 0, tension: 0.25 });
+      if (state.visibleSeries.fused) datasets.push({ label: 'ARTIVIGIL Fused Score', data: subset.map((r) => r.fused_risk_score), borderColor: '#6C5CE7', backgroundColor: 'rgba(108, 92, 231, 0.10)', borderWidth: 2.3, pointRadius: 0, pointHoverRadius: 4, fill: true, tension: 0.35, cubicInterpolationMode: 'monotone' });
+      if (state.visibleSeries.ae) datasets.push({ label: '3a. Autoencoder', data: subset.map((r) => r.score_autoencoder), borderColor: '#10B981', borderWidth: 1.5, pointRadius: 0, tension: 0.35, cubicInterpolationMode: 'monotone' });
+      if (state.visibleSeries.lstm) datasets.push({ label: '3b. LSTM', data: subset.map((r) => r.score_lstm), borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0, tension: 0.35, cubicInterpolationMode: 'monotone' });
+      if (state.visibleSeries.tf) datasets.push({ label: '3c. Transformer', data: subset.map((r) => r.score_transformer), borderColor: '#0EA5E9', borderWidth: 1.5, pointRadius: 0, tension: 0.35, cubicInterpolationMode: 'monotone' });
       datasets.push({ label: L(`Batas Peringatan (${thr})`, `Threshold (${thr})`), data: subset.map(() => thr), borderColor: '#F59E0B', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 });
-      datasets.push({ label: L('Anomali Asli', 'Actual Anomaly'), data: subset.map((r) => (r.actual_anomaly === 1 ? r.fused_risk_score : null)), borderColor: '#EF4444', backgroundColor: '#EF4444', showLine: false, pointRadius: 4, pointHoverRadius: 6 });
+      datasets.push({ label: L('Anomali Asli', 'Actual Anomaly'), data: subset.map((r) => (r.actual_anomaly === 1 ? r.fused_risk_score : null)), borderColor: '#EF4444', backgroundColor: '#EF4444', showLine: false, pointRadius: 4.5, pointHoverRadius: 6.5 });
+
+      const isDark = document.documentElement.classList.contains('dark');
+      if (charts.timeline && ArtivigilMotion.smoothUpdateLineChart(charts.timeline, labels, datasets, isDark)) {
+        return;
+      }
 
       const ctx = document.getElementById('timelineChart').getContext('2d');
       if (charts.timeline) charts.timeline.destroy();
-      const isDark = document.documentElement.classList.contains('dark');
       charts.timeline = new Chart(ctx, {
         type: 'line', data: { labels, datasets },
         options: {
-          responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 480, easing: 'easeOutQuart' },
+          interaction: { mode: 'index', intersect: false },
           plugins: { legend: { display: false }, tooltip: { backgroundColor: isDark ? '#0B0E18' : '#1E1B4B', padding: 10, cornerRadius: 10 } },
           scales: {
             x: { ticks: { maxTicksLimit: 7, font: { size: 10 }, color: '#94A3B8' }, grid: { display: false } },
@@ -3373,14 +3384,18 @@
 
     function renderSeverityChart(dist) {
       const total = dist.Low + dist.Medium + dist.Critical || 1;
-      const ctx = document.getElementById('severityChart').getContext('2d');
-      if (charts.severity) charts.severity.destroy();
       const isDark = document.documentElement.classList.contains('dark');
-      charts.severity = new Chart(ctx, {
-        type: 'doughnut',
-        data: { labels: ['Low (Normal)', 'Medium (Waspada)', 'Critical (Kritis)'], datasets: [{ data: [dist.Low, dist.Medium, dist.Critical], backgroundColor: ['#6C5CE7', '#F59E0B', '#F43F5E'], borderWidth: 3, borderColor: isDark ? '#131726' : '#FFFFFF' }] },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } },
-      });
+      const borderCol = isDark ? '#131726' : '#FFFFFF';
+      const vals = [dist.Low, dist.Medium, dist.Critical];
+      if (!charts.severity || !ArtivigilMotion.smoothUpdateDonutChart(charts.severity, vals, borderCol)) {
+        const ctx = document.getElementById('severityChart').getContext('2d');
+        if (charts.severity) charts.severity.destroy();
+        charts.severity = new Chart(ctx, {
+          type: 'doughnut',
+          data: { labels: ['Low (Normal)', 'Medium (Waspada)', 'Critical (Kritis)'], datasets: [{ data: vals, backgroundColor: ['#6C5CE7', '#F59E0B', '#F43F5E'], borderWidth: 3, borderColor: borderCol }] },
+          options: { responsive: true, maintainAspectRatio: false, cutout: '70%', animation: { duration: 420, easing: 'easeOutQuart' }, plugins: { legend: { display: false } } },
+        });
+      }
       const items = [
         { name: L('Normal (0–44,9)', 'Normal (0–44.9)'), val: dist.Low, color: 'bg-violetBrand-600' },
         { name: L('Waspada (45–69,9)', 'Warning (45–69.9)'), val: dist.Medium, color: 'bg-amber-500' },
@@ -5881,6 +5896,8 @@
         updateLiveStreamButton();
         renderAll();
         if (rec.severity === 'Critical') {
+          const chartCard = document.getElementById('timelineChart') && document.getElementById('timelineChart').closest('.shadow-card');
+          if (chartCard) ArtivigilMotion.pulseAnomalyCard(chartCard);
           showToast(L(
             `ANOMALI REAL-TIME TERDETEKSI! Skor ${fmtDec(rec.fused_risk_score, 1)} (${rec.unit})`,
             `REAL-TIME ANOMALY DETECTED! Score ${fmtDec(rec.fused_risk_score, 1)} (${rec.unit})`
