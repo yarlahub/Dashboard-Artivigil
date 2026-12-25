@@ -861,7 +861,7 @@
                   <span id="kpi-f1-badge" class="text-[11px] font-bold text-violetBrand-600 shrink-0">+53,2%</span>
                 </div>
                 <div id="kpi-f1-val" class="font-display text-2xl font-extrabold text-ink leading-tight">61,26%</div>
-                <p id="kpi-f1-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">Tepat 44,16% • Palsu 6,37%</p>
+                <p id="kpi-f1-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">Prec 44,16% • FPR 6,37%</p>
               </div>
 
               <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
@@ -1011,7 +1011,7 @@
                 <option value="Open">Perlu Dicek</option>
                 <option value="Investigating">Sedang Dicek</option>
                 <option value="Resolved">Selesai</option>
-                <option value="False Positive">Alarm Palsu</option>
+                <option value="False Positive">False Positive</option>
               </select>
             </div>
           </div>
@@ -1047,7 +1047,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="font-display font-bold text-ink text-base">Perbandingan ARTIVIGIL vs Sistem Lama (Rule-Based)</h2>
-                <p class="text-xs text-slate-500">Mengukur ketepatan alarm (Precision), daya tangkap anomali (Recall), dan skor gabungan (F1-Score)</p>
+                <p class="text-xs text-slate-500">Mengukur Precision, Recall (ADR), dan F1-Score dibandingkan aturan manual lama</p>
               </div>
               <span id="modellab-mode-badge" class="text-xs font-semibold text-violetBrand-600 self-start">Pengaturan Bawaan</span>
             </div>
@@ -1175,7 +1175,7 @@
         <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break">
           <div class="mb-4">
             <h2 class="font-display font-bold text-ink text-base">Tabel Evaluasi Lengkap 5 Model</h2>
-            <p class="text-xs text-slate-500">Precision = ketepatan alarm · Recall = persentase anomali tertangkap · FPR = tingkat alarm palsu · TP = tepat · FP = alarm palsu · FN = terlewat</p>
+            <p class="text-xs text-slate-500">Precision = ketepatan prediksi positif · Recall = rasio anomali terdeteksi · FPR = False Positive Rate · TP = True Positive · FP = False Positive · FN = False Negative</p>
           </div>
           <div tabindex="0" role="region" aria-label="Tabel Evaluasi Model" class="table-wrapper border border-[#ECEEF6] rounded-2xl">
             <table class="w-full text-left text-xs sm:text-[13px]">
@@ -1946,7 +1946,7 @@
           <div class="grid grid-cols-3 gap-2">
             <button type="button" onclick="updateIncidentStatus('Investigating')" class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">Sedang Dicek</button>
             <button type="button" onclick="updateIncidentStatus('Resolved')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">Selesai</button>
-            <button type="button" onclick="updateIncidentStatus('False Positive')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition">Alarm Palsu</button>
+            <button type="button" onclick="updateIncidentStatus('False Positive')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold transition">False Positive</button>
           </div>
           <div>
             <textarea id="drawer-note-input" rows="2" placeholder="Tambahkan catatan investigasi untuk Audit Log..." class="w-full text-xs p-3 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500"></textarea>
@@ -2379,7 +2379,7 @@
       Open: L('Perlu Dicek', 'Needs Review'),
       Investigating: L('Sedang Dicek', 'Investigating'),
       Resolved: L('Selesai', 'Resolved'),
-      'False Positive': L('Alarm Palsu', 'False Alarm'),
+      'False Positive': 'False Positive',
     }[st] || st);
     const SEV_LABELS = new Proxy({}, { get: (_, prop) => getSevLabel(prop) });
     const STATUS_LABELS = new Proxy({}, { get: (_, prop) => getStatusLabel(prop) });
@@ -2568,7 +2568,7 @@
       const f1Gain = rule.F1 > 0 ? ((artivigil.F1 - rule.F1) / rule.F1) * 100 : 0;
       document.getElementById('kpi-f1-val').textContent = fmtPct(artivigil.F1);
       document.getElementById('kpi-f1-badge').textContent = `${f1Gain >= 0 ? '+' : ''}${fmtDec(f1Gain, 1)}%`;
-      document.getElementById('kpi-f1-sub').textContent = L(`Tepat ${fmtPct(artivigil.Precision)} • Palsu ${fmtPct(artivigil.FPR)}`, `Prec ${fmtPct(artivigil.Precision)} • FPR ${fmtPct(artivigil.FPR)}`);
+      document.getElementById('kpi-f1-sub').textContent = `Prec ${fmtPct(artivigil.Precision)} • FPR ${fmtPct(artivigil.FPR)}`;
 
       document.getElementById('kpi-critical-val').textContent = fmtInt(severityDist.Critical);
       document.getElementById('kpi-medium-val').textContent = fmtInt(severityDist.Medium);
@@ -3078,7 +3078,7 @@
           title: L('Akurasi Gabungan Unggul', 'Superior Combined F1'),
           metric: `${f1GainPct >= 0 ? '+' : ''}${fmtDec(f1GainPct, 1)}% F1-Score`,
           desc: L(
-            `F1-Score naik dari ${fmtPct(rule.F1)} menjadi ${fmtPct(ens.F1)} dengan tingkat alarm palsu terkendali di ${fmtPct(ens.FPR)}.`,
+            `F1-Score naik dari ${fmtPct(rule.F1)} menjadi ${fmtPct(ens.F1)} dengan False Positive Rate (FPR) terkendali di ${fmtPct(ens.FPR)}.`,
             `F1-Score improves from ${fmtPct(rule.F1)} to ${fmtPct(ens.F1)} while keeping false positives controlled at ${fmtPct(ens.FPR)}.`
           ),
         },
@@ -3135,13 +3135,13 @@
         status = L('Terlalu Ketat (Banyak Anomali Terlewat)', 'Too Strict (Missed Anomalies)');
         statusTone = 'danger';
       } else if (ens.FPR > 0.08 || (ens.TP > 0 && ens.FP > ens.TP * 2.5)) {
-        status = L('Terlalu Banyak Alarm Palsu', 'Too Many False Alarms');
+        status = L('False Positive Tinggi', 'High False Positive Rate');
         statusTone = 'warn';
       } else if ((ens.Recall >= 0.70 && ens.FPR <= 0.08) || (ens.F1 > rule.F1 * 1.15 && ens.FPR <= 0.06)) {
         status = L('Siap Dipakai (Seimbang)', 'Ready to Use (Balanced)');
         statusTone = 'optimal';
       } else if (ens.FPR > 0.06) {
-        status = L('Terlalu Banyak Alarm Palsu', 'Too Many False Alarms');
+        status = L('False Positive Tinggi', 'High False Positive Rate');
         statusTone = 'warn';
       }
 
@@ -3210,8 +3210,8 @@
           );
         } else if (statusTone === 'warn') {
           sentence2 = L(
-            `Jumlah alarm palsu cukup tinggi (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar tim teknisi fokus pada kerusakan nyata.`,
-            `False alarms are elevated (${fmtInt(ens.FP)} cases, FPR ${fmtPct(ens.FPR)}); raise the threshold so technicians focus on genuine failures.`
+            `Jumlah False Positive cukup tinggi (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}); naikkan threshold agar tim teknisi fokus pada kerusakan nyata.`,
+            `False Positives are elevated (${fmtInt(ens.FP)} cases, FPR ${fmtPct(ens.FPR)}); raise the threshold so technicians focus on genuine failures.`
           );
         } else {
           sentence2 = L(
@@ -3227,21 +3227,21 @@
           );
         } else if (statusTone === 'warn') {
           sentence2 = L(
-            `Alarm palsu terlalu banyak (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar pengecekan tim tetap efisien untuk menjaga nilai risiko ${ds.riskValue}.`,
-            `False alarms are too high (${fmtInt(ens.FP)} cases, FPR ${fmtPct(ens.FPR)}); raise the threshold to keep audit review efficient across ${ds.riskValue} exposure.`
+            `False Positive terlalu tinggi (${fmtInt(ens.FP)} kasus, FPR ${fmtPct(ens.FPR)}); naikkan threshold agar verifikasi tim tetap efisien untuk menjaga nilai risiko ${ds.riskValue}.`,
+            `False Positives are too high (${fmtInt(ens.FP)} cases, FPR ${fmtPct(ens.FPR)}); raise the threshold to keep audit review efficient across ${ds.riskValue} exposure.`
           );
         } else {
           sentence2 = L(
-            `Tingkat alarm palsu terkendali (${fmtPct(ens.FPR)}) sehingga tim audit bisa fokus mencegah potensi kerugian hingga ${ds.riskValue}.`,
-            `False alarms remain well controlled (${fmtPct(ens.FPR)}), allowing auditors to focus on preventing up to ${ds.riskValue} in potential losses.`
+            `False Positive Rate terkendali (${fmtPct(ens.FPR)}) sehingga tim audit bisa fokus mencegah potensi kerugian hingga ${ds.riskValue}.`,
+            `False Positive Rate remains well controlled (${fmtPct(ens.FPR)}), allowing auditors to focus on preventing up to ${ds.riskValue} in potential losses.`
           );
         }
       } else {
         sentence2 = statusTone === 'danger'
-          ? L(`Masih ada ${fmtInt(ens.FN)} anomali terlewat; turunkan batas peringatan agar penyimpangan lebih cepat tertangkap.`, `${fmtInt(ens.FN)} anomalies were missed; lower the threshold to catch deviations faster.`)
+          ? L(`Masih ada ${fmtInt(ens.FN)} anomali terlewat (FN); turunkan threshold agar penyimpangan lebih cepat tertangkap.`, `${fmtInt(ens.FN)} anomalies were missed (FN); lower the threshold to catch deviations faster.`)
           : statusTone === 'warn'
-          ? L(`Alarm palsu mencapai ${fmtInt(ens.FP)} kasus (FPR ${fmtPct(ens.FPR)}); naikkan batas peringatan agar beban pemeriksaan tim berkurang.`, `False alarms reached ${fmtInt(ens.FP)} cases (FPR ${fmtPct(ens.FPR)}); raise the threshold to reduce review workload.`)
-          : L(`Tingkat alarm palsu terjaga di ${fmtPct(ens.FPR)} sehingga peringatan siap langsung ditindaklanjuti tim audit.`, `False alarm rate stays controlled at ${fmtPct(ens.FPR)}, ready for immediate audit follow-up.`);
+          ? L(`False Positive mencapai ${fmtInt(ens.FP)} kasus (FPR ${fmtPct(ens.FPR)}); naikkan threshold agar beban pemeriksaan tim berkurang.`, `False Positives reached ${fmtInt(ens.FP)} cases (FPR ${fmtPct(ens.FPR)}); raise the threshold to reduce review workload.`)
+          : L(`False Positive Rate terjaga di ${fmtPct(ens.FPR)} sehingga peringatan siap langsung ditindaklanjuti tim audit.`, `False Positive Rate stays controlled at ${fmtPct(ens.FPR)}, ready for immediate audit follow-up.`);
       }
       const executive_summary = `${sentence1} ${sentence2}`;
 
@@ -3296,16 +3296,16 @@
       const bestName = cleanModelName(bestSingle.Model);
       const noisyName = cleanModelName(highestFpSingle.Model);
       const reasonText = statusTone === 'warn'
-        ? L('agar alarm palsu berkurang', 'to reduce false alarms')
+        ? L('agar False Positive berkurang', 'to reduce False Positives')
         : statusTone === 'danger'
         ? L('agar lebih banyak anomali tertangkap', 'to catch more anomalies')
         : L('agar deteksi dan beban cek tim tetap seimbang', 'to keep detection and review workload balanced');
       const calibration_recommendation = isEn() ? [
-        `The strongest model is ${bestName} (F1 ${fmtPct(bestSingle.F1)}), while ${noisyName} generated the most false alarms (${fmtInt(highestFpSingle.FP)} cases).`,
+        `The strongest model is ${bestName} (F1 ${fmtPct(bestSingle.F1)}), while ${noisyName} generated the most False Positives (${fmtInt(highestFpSingle.FP)} cases).`,
         `Recommended setting: Threshold ${sugThr} with weights AE ${sugAe}% · LSTM ${sugLstm}% · TF ${sugTf}% ${reasonText}.`,
       ] : [
-        `Model paling akurat saat ini adalah ${bestName} (F1 ${fmtPct(bestSingle.F1)}), sedangkan alarm palsu terbanyak berasal dari ${noisyName} (${fmtInt(highestFpSingle.FP)} kasus).`,
-        `Disarankan mengubah ke Batas Peringatan ${sugThr} dengan bobot AE ${sugAe}% · LSTM ${sugLstm}% · TF ${sugTf}% ${reasonText}.`,
+        `Model paling akurat saat ini adalah ${bestName} (F1 ${fmtPct(bestSingle.F1)}), sedangkan False Positive terbanyak berasal dari ${noisyName} (${fmtInt(highestFpSingle.FP)} kasus).`,
+        `Disarankan mengubah ke Threshold ${sugThr} dengan bobot AE ${sugAe}% · LSTM ${sugLstm}% · TF ${sugTf}% ${reasonText}.`,
       ];
 
       // 5. Card 3: Team Priorities
@@ -4465,7 +4465,7 @@
             </tbody>
           </table>
           <div style="font-size:7.8pt; color:#4B5563; margin-top:4px;">
-            ${L('Keterangan: Precision = ketepatan peringatan; Recall (ADR) = persentase anomali tertangkap; FPR = tingkat alarm palsu; TP = deteksi tepat; FP = alarm palsu; FN = anomali terlewat.', 'Notes: Precision = alert accuracy; Recall (ADR) = anomaly detection rate; FPR = false positive rate; TP = true positive; FP = false positive; FN = missed anomaly.')}
+            ${L('Keterangan: Precision = ketepatan prediksi positif; Recall (ADR) = rasio anomali terdeteksi; FPR = False Positive Rate; TP = True Positive; FP = False Positive; FN = False Negative.', 'Notes: Precision = positive predictive value; Recall (ADR) = anomaly detection rate; FPR = False Positive Rate; TP = True Positive; FP = False Positive; FN = False Negative.')}
           </div>
         </div>
 
@@ -4874,7 +4874,7 @@
 
       // Model Lab Tab
       'Perbandingan ARTIVIGIL vs Sistem Lama (Rule-Based)': 'ARTIVIGIL vs Legacy Rules (Rule-Based)',
-      'Mengukur ketepatan alarm (Precision), daya tangkap anomali (Recall), dan skor gabungan (F1-Score)': 'Comparing alarm precision, anomaly recall, and combined F1-Score',
+      'Mengukur Precision, Recall (ADR), dan F1-Score dibandingkan aturan manual lama': 'Benchmarking Precision, Recall (ADR), and F1-Score against legacy rules',
       'Pengaturan Bawaan': 'Default Settings',
       'Atur Kepekaan AI': 'Tune AI Sensitivity',
       'Hanya Direktur': 'Director Only',
@@ -4896,7 +4896,7 @@
       'Tabel Evaluasi Lengkap 5 Model': 'Complete 5-Model Evaluation Table',
       'Ringkasan Keunggulan ARTIVIGIL vs Sistem Lama': 'Summary of ARTIVIGIL Advantages vs Legacy Rules',
       'Dihitung otomatis dari tabel evaluasi': 'Calculated automatically from evaluation table',
-      'Precision = ketepatan alarm · Recall = persentase anomali tertangkap · FPR = tingkat alarm palsu · TP = tepat · FP = alarm palsu · FN = terlewat': 'Precision = alarm accuracy · Recall = anomalies caught · FPR = false alarm rate · TP = true · FP = false · FN = missed',
+      'Precision = ketepatan prediksi positif · Recall = rasio anomali terdeteksi · FPR = False Positive Rate · TP = True Positive · FP = False Positive · FN = False Negative': 'Precision = positive predictive value · Recall = anomaly detection rate · FPR = False Positive Rate · TP = True Positive · FP = False Positive · FN = False Negative',
       'Cara Kerja Deteksi AI (6 Tahap)': 'How AI Detection Works (6 Stages)',
       'Data Masuk': 'Data Ingestion',
       'ERP, IT Log, dan sensor disatukan berdasarkan waktu': 'ERP, IT Logs, and sensors aligned by timestamp',
