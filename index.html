@@ -2509,6 +2509,8 @@
 
     function handleDatasetChange(key) {
       state.datasetKey = key;
+      const selEl = document.getElementById('dataset-selector');
+      if (selEl && selEl.value !== key) selEl.value = key;
       const ds = getActiveDataset();
       syncCalendarToDataset(ds);
       state.calibration = { threshold: ds.defaultWeights.threshold, ae: ds.defaultWeights.ae, lstm: ds.defaultWeights.lstm, tf: ds.defaultWeights.tf, isCustom: false };
@@ -2621,9 +2623,15 @@
               <div class="text-[11px] text-slate-400 mt-0.5 truncate">${L('Batas normal:', 'Normal range:')} ${escapeHtml(fm.baseline)}</div>
             </div>
             <div>
-              <div class="flex items-center justify-between text-[11px] mb-1.5 gap-2">
-                <span class="text-slate-500 whitespace-nowrap">${L('Rata-rata:', 'Avg:')} <strong class="text-ink">${fm.format === 'rp' ? fmtRpShort(avg) : formatFeatureValue(avg, fm.format)}</strong></span>
-                <span class="text-rose-600 font-bold whitespace-nowrap">${L('Tertinggi:', 'Peak:')} ${fm.format === 'rp' ? fmtRpShort(peak) : formatFeatureValue(peak, fm.format)}</span>
+              <div class="grid grid-cols-2 gap-2 text-[11px] mb-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] text-slate-400">${L('Rata-rata', 'Average')}</div>
+                  <div class="font-bold text-ink truncate">${fm.format === 'rp' ? fmtRpShort(avg) : formatFeatureValue(avg, fm.format)}</div>
+                </div>
+                <div class="min-w-0 text-right">
+                  <div class="text-[10px] text-slate-400">${L('Tertinggi', 'Peak')}</div>
+                  <div class="font-bold text-rose-600 truncate">${fm.format === 'rp' ? fmtRpShort(peak) : formatFeatureValue(peak, fm.format)}</div>
+                </div>
               </div>
               <div class="w-full h-1.5 rounded-full bg-[#F1F0FA] overflow-hidden">
                 <div class="h-full rounded-full hero-gradient" style="width: ${fm.progress || 80}%"></div>
