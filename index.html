@@ -1194,6 +1194,15 @@
               <tbody id="eval-table-body" class="divide-y divide-[#F1F2F9] bg-white"></tbody>
             </table>
           </div>
+
+          <!-- Structured Advantage Summary of the 5-Model Evaluation -->
+          <div class="mt-5 pt-5 border-t border-[#ECEEF6] space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="font-display font-bold text-ink text-sm">Ringkasan Keunggulan ARTIVIGIL vs Sistem Lama</h3>
+              <span class="text-[11px] font-semibold text-violetBrand-600">Dihitung otomatis dari tabel evaluasi</span>
+            </div>
+            <div id="eval-advantage-summary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
+          </div>
         </div>
 
         <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break">
@@ -3033,7 +3042,78 @@
         return `<tr class="${isEnsemble ? 'bg-violetBrand-50/70 font-semibold' : 'hover:bg-[#FAF9FF]'}"><td class="py-3.5 px-4 ${isEnsemble ? 'text-violetBrand-800 font-bold' : 'text-ink'}">${r.Model}</td><td class="py-3.5 px-4 text-right">${fmtPct(r.Precision)}</td><td class="py-3.5 px-4 text-right ${isEnsemble ? 'text-violetBrand-700 font-bold' : ''}">${fmtPct(r.Recall)}</td><td class="py-3.5 px-4 text-right ${isEnsemble ? 'text-violetBrand-700 font-bold' : ''}">${fmtPct(r.F1)}</td><td class="py-3.5 px-4 text-right">${fmtPct(r.FPR)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.TP)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.FP)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.FN)}</td></tr>`;
       }).join('');
 
+      renderEvalAdvantageSummary(viewData);
       renderAiAdvisory(viewData);
+    }
+
+    function renderEvalAdvantageSummary(viewData) {
+      const container = document.getElementById('eval-advantage-summary');
+      if (!container) return;
+      const { ds, evalTable } = viewData;
+      const rule = evalTable[0];
+      const singles = evalTable.slice(1, 4);
+      const ens = evalTable[evalTable.length - 1];
+      const cleanName = (m) => m.replace(/^3[a-c]\.\s*/, '');
+      const bestSingle = singles.slice().sort((a, b) => b.F1 - a.F1)[0] || singles[0];
+
+      const recallMult = rule.Recall > 0 ? (ens.Recall / rule.Recall) : 1;
+      const f1GainPct = rule.F1 > 0 ? ((ens.F1 - rule.F1) / rule.F1) * 100 : 0;
+      const fnSaved = Math.max(0, rule.FN - ens.FN);
+      const fnReductionPct = rule.FN > 0 ? (fnSaved / rule.FN) * 100 : 0;
+      const isPublic = ds.key === 'AI4I_2020_PUBLIC';
+      const itemLabel = isPublic ? L('kerusakan mesin', 'machine failures') : L('anomali', 'anomalies');
+
+      const cards = [
+        {
+          step: '01',
+          title: L('Daya Tangkap Lebih Tinggi', 'Higher Detection Recall'),
+          metric: `${fmtDec(recallMult, 2)}× ${L('lebih sigap', 'more sensitive')}`,
+          desc: L(
+            `Menangkap ${fmtPct(ens.Recall)} ${itemLabel} dibanding sistem lama ${fmtPct(rule.Recall)} (+${fmtInt(Math.max(0, ens.TP - rule.TP))} kasus tambahan).`,
+            `Captures ${fmtPct(ens.Recall)} of ${itemLabel} vs ${fmtPct(rule.Recall)} legacy rules (+${fmtInt(Math.max(0, ens.TP - rule.TP))} extra cases).`
+          ),
+        },
+        {
+          step: '02',
+          title: L('Akurasi Gabungan Unggul', 'Superior Combined F1'),
+          metric: `${f1GainPct >= 0 ? '+' : ''}${fmtDec(f1GainPct, 1)}% F1-Score`,
+          desc: L(
+            `F1-Score naik dari ${fmtPct(rule.F1)} menjadi ${fmtPct(ens.F1)} dengan tingkat alarm palsu terkendali di ${fmtPct(ens.FPR)}.`,
+            `F1-Score improves from ${fmtPct(rule.F1)} to ${fmtPct(ens.F1)} while keeping false positives controlled at ${fmtPct(ens.FPR)}.`
+          ),
+        },
+        {
+          step: '03',
+          title: L('Tekan Risiko Kebocoran (FN)', 'Reduced Missed Risk (FN)'),
+          metric: `${fmtInt(rule.FN)} → ${fmtInt(ens.FN)} ${L('terlewat', 'missed')}`,
+          desc: L(
+            `Menekan ${fmtInt(fnSaved)} kasus lolos (${fmtDec(fnReductionPct, 0)}% pengurangan kebocoran) dari pengawasan manual.`,
+            `Prevents ${fmtInt(fnSaved)} missed cases (${fmtDec(fnReductionPct, 0)}% reduction in blind spots) vs manual rules.`
+          ),
+        },
+        {
+          step: '04',
+          title: L('Fusi 3 Arsitektur Stabil', 'Resilient 3-Model Fusion'),
+          metric: `${cleanName(bestSingle.Model)} (${fmtPct(bestSingle.F1)})`,
+          desc: L(
+            `Menggabungkan Autoencoder (pola normal), LSTM (urutan waktu), dan Transformer (lintas sumber) agar lebih tangguh terhadap pola baru.`,
+            `Combines Autoencoder (normal pattern), LSTM (temporal trend), and Transformer (cross-source) for resilience on unseen patterns.`
+          ),
+        },
+      ];
+
+      container.innerHTML = cards.map((c) => `
+        <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6] flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-bold text-slate-500">${c.title}</span>
+              <span class="text-[10px] font-bold text-violetBrand-600">${c.step}</span>
+            </div>
+            <div class="font-display font-extrabold text-ink text-sm sm:text-[15px]">${c.metric}</div>
+          </div>
+          <p class="text-[11.5px] text-slate-500 leading-relaxed">${c.desc}</p>
+        </div>
+      `).join('');
     }
 
     // =========================================================================
@@ -4814,6 +4894,8 @@
       'Prioritas Kerja Tim': 'Team Priorities',
       'Saran dibuat otomatis dari hasil pengujian AI saat ini': 'Recommendations generated automatically from current AI metrics',
       'Tabel Evaluasi Lengkap 5 Model': 'Complete 5-Model Evaluation Table',
+      'Ringkasan Keunggulan ARTIVIGIL vs Sistem Lama': 'Summary of ARTIVIGIL Advantages vs Legacy Rules',
+      'Dihitung otomatis dari tabel evaluasi': 'Calculated automatically from evaluation table',
       'Precision = ketepatan alarm · Recall = persentase anomali tertangkap · FPR = tingkat alarm palsu · TP = tepat · FP = alarm palsu · FN = terlewat': 'Precision = alarm accuracy · Recall = anomalies caught · FPR = false alarm rate · TP = true · FP = false · FN = missed',
       'Cara Kerja Deteksi AI (6 Tahap)': 'How AI Detection Works (6 Stages)',
       'Data Masuk': 'Data Ingestion',
