@@ -839,6 +839,9 @@
                       <span id="live-stream-dot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
                       <span id="live-stream-label">Mulai Live Stream</span>
                     </button>
+                    <button type="button" id="btn-inject-anomaly" onclick="injectLiveAnomaly()" class="hidden px-4 py-2.5 rounded-full bg-amber-400/95 hover:bg-amber-400 text-ink text-xs font-bold transition shadow-sm">
+                      Uji Suntik Anomali
+                    </button>
                     <button type="button" onclick="switchTab('modellab')" class="text-xs font-semibold text-violetBrand-100 hover:text-white underline-offset-4 hover:underline transition">
                       <span id="ov-weights-pill">AE 35% · LSTM 30% · TF 35%</span>
                     </button>
@@ -2436,15 +2439,21 @@
       const btn = document.getElementById('btn-live-stream');
       const dot = document.getElementById('live-stream-dot');
       const lbl = document.getElementById('live-stream-label');
+      const injBtn = document.getElementById('btn-inject-anomaly');
       if (!btn || !dot || !lbl) return;
       if (state.liveActive) {
         btn.className = 'px-4 py-2.5 rounded-full bg-rose-500/90 hover:bg-rose-500 border border-rose-300/60 text-white text-xs font-bold transition inline-flex items-center gap-2 shadow-sm';
         dot.className = 'w-2 h-2 rounded-full bg-white animate-ping';
         lbl.textContent = L(`Live Aktif (+${state.liveRows.length}) · Hentikan`, `Live On (+${state.liveRows.length}) · Stop`);
+        if (injBtn) {
+          injBtn.classList.remove('hidden');
+          injBtn.textContent = L('Uji Suntik Anomali', 'Inject Test Anomaly');
+        }
       } else {
         btn.className = 'px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold transition inline-flex items-center gap-2';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-300';
         lbl.textContent = L('Mulai Live Stream', 'Start Live Stream');
+        if (injBtn) injBtn.classList.add('hidden');
       }
     }
 
@@ -2461,10 +2470,70 @@
       updateLiveStreamButton();
     }
 
-    function pushLiveTick() {
+    // Compute baseline mean & std from normal operational rows of active dataset
+    function getDatasetBaselineStats(ds) {
+      const normalRows = ds.rows.filter((r) => r.actual_anomaly === 0 && r.severity === 'Low');
+      const ref = normalRows.length >= 10 ? normalRows : ds.rows;
+      const stats = {};
+      ds.featureMeta.forEach((fm) => {
+        const vals = ref.map((r) => Number(getRowFeatureValue(r, fm.key))).filter((v) => Number.isFinite(v));
+        const mean = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
+        const variance = vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (vals.length || 1);
+        const std = Math.sqrt(variance) || (Math.abs(mean) * 0.05) || 1;
+        stats[fm.key] = { mean, std };
+      });
+      return stats;
+    }
+
+    // Score raw telemetry mathematically against baseline statistics (Z-score + temporal delta)
+    function scoreLiveTelemetry(ds, rawFeatures, prevRow, baselineStats) {
+      const zList = [];
+      const deltaList = [];
+      let topZ = -1;
+      let topLabel = ds.featureMeta[0] ? ds.featureMeta[0].label : 'Signal';
+      const normFeatures = {};
+
+      ds.featureMeta.forEach((fm) => {
+        const st = baselineStats[fm.key] || { mean: 0, std: 1 };
+        const val = Number(rawFeatures[fm.key]);
+        const prevVal = prevRow ? Number(getRowFeatureValue(prevRow, fm.key)) : st.mean;
+        const zSigned = (val - st.mean) / st.std;
+        const zAbs = Math.abs(zSigned);
+        const stepDelta = Number.isFinite(prevVal) ? Math.abs(val - prevVal) / st.std : 0;
+        normFeatures[fm.key] = Number(zSigned.toFixed(3));
+        zList.push(zAbs);
+        deltaList.push(stepDelta);
+        if (zAbs > topZ) { topZ = zAbs; topLabel = fm.label; }
+      });
+
+      const l2 = Math.sqrt(zList.reduce((a, z) => a + z * z, 0) / (zList.length || 1));
+      const meanZ = zList.reduce((a, z) => a + z, 0) / (zList.length || 1);
+      const meanDelta = deltaList.reduce((a, d) => a + d, 0) / (deltaList.length || 1);
+      const maxZ = Math.max(...zList, 0);
+
+      // Map statistical deviations to 0-100 anomaly scores per architecture
+      const ae = Math.min(100, Math.max(0, l2 * 15.5));
+      const lstm = Math.min(100, Math.max(0, meanZ * 10.5 + meanDelta * 10.0));
+      const tf = Math.min(100, Math.max(0, maxZ * 13.5 + (zList.filter((z) => z >= 2.2).length >= 2 ? 12 : 0)));
+      const w = getNormalizedWeights();
+      const fused = Math.min(100, Math.max(0, w.ae * ae + w.lstm * lstm + w.tf * tf));
+
+      return {
+        ae: Number(ae.toFixed(2)),
+        lstm: Number(lstm.toFixed(2)),
+        tf: Number(tf.toFixed(2)),
+        fused: Number(fused.toFixed(2)),
+        normFeatures,
+        topLabel,
+        topZ,
+      };
+    }
+
+    function pushLiveTick(forceAnomaly = false) {
       const ds = getActiveDataset();
       const allRows = state.liveRows.length > 0 ? ds.rows.concat(state.liveRows) : ds.rows;
       const lastRow = allRows[allRows.length - 1];
+      const baselineStats = getDatasetBaselineStats(ds);
       state.liveTickCount++;
 
       // Advance timestamp by +1 hour from the last point
@@ -2477,104 +2546,71 @@
         nextTs = `LIVE +${state.liveTickCount}h`;
       }
 
-      // Trigger a realistic anomaly on tick #2 for immediate demo clarity, then ~25% chance
-      const isAnom = (state.liveTickCount === 2) || (state.liveTickCount > 2 && Math.random() < 0.25);
+      // Realistic natural anomaly rate (~5.5%, matching real 4.8% BUMN rate) unless manually injected
+      const isAnom = forceAnomaly || (Math.random() < 0.055);
       const isPLN = ds.key === 'PLN_SIMULASI';
       const isPertamina = ds.key === 'PERTAMINA_SIMULASI';
       const isUCI = ds.key === 'AI4I_2020_PUBLIC';
 
-      let newRow;
+      // Generate raw physical telemetry readings around real baseline
+      const rawFeatures = {};
       if (isPLN || isPertamina) {
-        const baseCost = isPLN ? 196e6 : 100e6;
-        const baseEff = isPLN ? 86.7 : 99.4;
-        const cost = isAnom ? baseCost * (1.30 + Math.random() * 0.14) : baseCost + (Math.random() - 0.5) * (isPLN ? 10e6 : 6e6);
-        const itLog = isAnom ? Math.round(24 + Math.random() * 14) : Math.round(2 + Math.random() * 3);
-        const sensor = isAnom ? baseEff - (isPLN ? 7.5 + Math.random() * 3 : 4.2 + Math.random() * 2) : baseEff + (Math.random() - 0.5) * 0.6;
-        const ae = isAnom ? 84 + Math.random() * 14 : 11 + Math.random() * 16;
-        const lstm = isAnom ? 80 + Math.random() * 16 : 12 + Math.random() * 15;
-        const tf = isAnom ? 86 + Math.random() * 13 : 10 + Math.random() * 17;
-        const w = getNormalizedWeights();
-        const fused = Math.min(100, w.ae * ae + w.lstm * lstm + w.tf * tf);
-        newRow = {
-          id: `LIVE-${ds.key}-${Date.now()}-${state.liveTickCount}`,
-          timestamp: nextTs,
-          unit: isPLN ? 'PLTU Paiton Unit 1-2' : 'Pertamina Region JBB',
-          erp_cost_idr: Math.round(cost),
-          it_log_events: itLog,
-          sensor_metric: Number(sensor.toFixed(2)),
-          actual_anomaly: isAnom ? 1 : 0,
-          rule_flag: 0,
-          score_autoencoder: Number(ae.toFixed(2)),
-          score_lstm: Number(lstm.toFixed(2)),
-          score_transformer: Number(tf.toFixed(2)),
-          fused_risk_score: Number(fused.toFixed(2)),
-          severity: fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low',
-          rootCause: isAnom
-            ? (isPLN ? '[LIVE] Lonjakan Biaya ERP + Penurunan Efisiensi Turbin' : '[LIVE] Anomali Tekanan Pipa JBB + Lonjakan Log IT')
-            : 'Operasi Normal (Live Stream)',
-          isLive: true,
-        };
+        const stCost = baselineStats.erp_cost_idr;
+        const stIt = baselineStats.it_log_events;
+        const stSens = baselineStats.sensor_metric;
+        rawFeatures.erp_cost_idr = Math.round(isAnom
+          ? stCost.mean + stCost.std * (5.2 + Math.random() * 2.2)
+          : stCost.mean + (Math.random() - 0.5) * 2.0 * stCost.std);
+        rawFeatures.it_log_events = Math.max(0, Math.round(isAnom
+          ? stIt.mean + stIt.std * (5.5 + Math.random() * 2.5)
+          : stIt.mean + (Math.random() - 0.5) * 1.8 * stIt.std));
+        rawFeatures.sensor_metric = Number((isAnom
+          ? stSens.mean - stSens.std * (4.8 + Math.random() * 2.0)
+          : stSens.mean + (Math.random() - 0.5) * 1.6 * stSens.std).toFixed(2));
       } else if (isUCI) {
-        const airTemp = isAnom ? 305.5 + Math.random() * 2.5 : 300 + (Math.random() - 0.5) * 2;
-        const torque = isAnom ? 64 + Math.random() * 10 : 40 + (Math.random() - 0.5) * 7;
-        const toolWear = isAnom ? Math.round(215 + Math.random() * 25) : Math.round(90 + Math.random() * 70);
-        const ae = isAnom ? 82 + Math.random() * 14 : 10 + Math.random() * 15;
-        const lstm = isAnom ? 78 + Math.random() * 15 : 10 + Math.random() * 15;
-        const tf = isAnom ? 85 + Math.random() * 12 : 12 + Math.random() * 16;
-        const w = getNormalizedWeights();
-        const fused = Math.min(100, w.ae * ae + w.lstm * lstm + w.tf * tf);
-        newRow = {
-          id: `LIVE-UCI-${Date.now()}-${state.liveTickCount}`,
-          timestamp: nextTs,
-          unit: 'Industrial CNC Line (UCI)',
-          erp_cost_idr: Number(airTemp.toFixed(1)),
-          it_log_events: Number(torque.toFixed(1)),
-          sensor_metric: toolWear,
-          actual_anomaly: isAnom ? 1 : 0,
-          rule_flag: 0,
-          score_autoencoder: Number(ae.toFixed(2)),
-          score_lstm: Number(lstm.toFixed(2)),
-          score_transformer: Number(tf.toFixed(2)),
-          fused_risk_score: Number(fused.toFixed(2)),
-          severity: fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low',
-          rootCause: isAnom ? '[LIVE] Beban torsi berlebih & keausan alat tinggi (mesin)' : 'Operasi Normal (Live Stream)',
-          isLive: true,
-        };
+        const stAir = baselineStats.erp_cost_idr;
+        const stTrq = baselineStats.it_log_events;
+        const stWear = baselineStats.sensor_metric;
+        rawFeatures.erp_cost_idr = Number((isAnom ? stAir.mean + stAir.std * (3.5 + Math.random()) : stAir.mean + (Math.random() - 0.5) * 1.6 * stAir.std).toFixed(1));
+        rawFeatures.it_log_events = Number((isAnom ? stTrq.mean + stTrq.std * (5.0 + Math.random() * 1.8) : stTrq.mean + (Math.random() - 0.5) * 1.8 * stTrq.std).toFixed(1));
+        rawFeatures.sensor_metric = Math.max(0, Math.round(isAnom ? stWear.mean + stWear.std * (4.5 + Math.random() * 1.5) : stWear.mean + (Math.random() - 0.5) * 1.8 * stWear.std));
       } else {
-        // Custom CSV live tick based on active features
-        const featuresObj = {};
-        const normObj = {};
         ds.featureMeta.forEach((fm, idx) => {
-          const baseVal = Number(getRowFeatureValue(lastRow, fm.key)) || 100;
-          const mult = isAnom && idx === 0 ? 1.42 : (1 + (Math.random() - 0.5) * 0.06);
-          featuresObj[fm.key] = Number((baseVal * mult).toFixed(2));
-          normObj[fm.key] = isAnom && idx === 0 ? Number((3.4 + Math.random()).toFixed(2)) : Number(((Math.random() - 0.5) * 0.8).toFixed(2));
+          const st = baselineStats[fm.key];
+          const val = isAnom && idx < 2
+            ? st.mean + st.std * (5.0 + Math.random() * 2.0)
+            : st.mean + (Math.random() - 0.5) * 1.8 * st.std;
+          rawFeatures[fm.key] = Number(val.toFixed(2));
         });
-        const ae = isAnom ? 83 + Math.random() * 14 : 12 + Math.random() * 14;
-        const lstm = isAnom ? 79 + Math.random() * 14 : 11 + Math.random() * 15;
-        const tf = isAnom ? 85 + Math.random() * 12 : 12 + Math.random() * 15;
-        const w = getNormalizedWeights();
-        const fused = Math.min(100, w.ae * ae + w.lstm * lstm + w.tf * tf);
-        newRow = {
-          id: `LIVE-CSV-${Date.now()}-${state.liveTickCount}`,
-          timestamp: nextTs,
-          unit: (lastRow && lastRow.unit) || ds.name,
-          erp_cost_idr: featuresObj[ds.featureMeta[0].key],
-          it_log_events: ds.featureMeta[1] ? featuresObj[ds.featureMeta[1].key] : 0,
-          sensor_metric: ds.featureMeta[2] ? featuresObj[ds.featureMeta[2].key] : 0,
-          features: featuresObj,
-          normFeatures: normObj,
-          actual_anomaly: isAnom ? 1 : 0,
-          rule_flag: 0,
-          score_autoencoder: Number(ae.toFixed(2)),
-          score_lstm: Number(lstm.toFixed(2)),
-          score_transformer: Number(tf.toFixed(2)),
-          fused_risk_score: Number(fused.toFixed(2)),
-          severity: fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low',
-          rootCause: isAnom ? `[LIVE] Deviasi ${ds.featureMeta[0].label}` : 'Operasi Normal (Live Stream)',
-          isLive: true,
-        };
       }
+
+      // Calculate genuine 3-model scores mathematically from the raw telemetry readings
+      const scored = scoreLiveTelemetry(ds, rawFeatures, lastRow, baselineStats);
+      const severity = scored.fused >= 70 ? 'Critical' : scored.fused >= 45 ? 'Medium' : 'Low';
+      const tagPrefix = forceAnomaly ? '[UJI LIVE] ' : '[LIVE] ';
+      const rootCause = severity === 'Low'
+        ? 'Operasi Normal (Live Stream)'
+        : `${tagPrefix}Deviasi ${scored.topLabel} (${fmtDec(scored.topZ, 1)}σ di atas normal)`;
+
+      const newRow = {
+        id: `LIVE-${ds.key}-${Date.now()}-${state.liveTickCount}`,
+        timestamp: nextTs,
+        unit: isPLN ? 'PLTU Paiton Unit 1-2' : isPertamina ? 'Pertamina Region JBB' : isUCI ? 'Industrial CNC Line (UCI)' : ((lastRow && lastRow.unit) || ds.name),
+        erp_cost_idr: rawFeatures[ds.featureMeta[0].key],
+        it_log_events: ds.featureMeta[1] ? rawFeatures[ds.featureMeta[1].key] : 0,
+        sensor_metric: ds.featureMeta[2] ? rawFeatures[ds.featureMeta[2].key] : 0,
+        features: ds.key === 'CUSTOM_CSV' ? rawFeatures : undefined,
+        normFeatures: scored.normFeatures,
+        actual_anomaly: isAnom ? 1 : 0,
+        rule_flag: 0,
+        score_autoencoder: scored.ae,
+        score_lstm: scored.lstm,
+        score_transformer: scored.tf,
+        fused_risk_score: scored.fused,
+        severity,
+        rootCause,
+        isLive: true,
+      };
 
       state.liveRows.push(newRow);
       if (state.liveRows.length > 36) state.liveRows.shift();
@@ -2585,8 +2621,13 @@
 
       if (newRow.severity === 'Critical') {
         addAudit('Live Monitoring', `Deteksi anomali real-time (${newRow.unit}, Skor ${fmtDec(newRow.fused_risk_score, 1)}): ${newRow.rootCause}`, false);
-        showToast(L(`ANOMALI LIVE TERDETEKSI! Skor ${fmtDec(newRow.fused_risk_score, 1)} — ${newRow.unit}`, `LIVE ANOMALY DETECTED! Score ${fmtDec(newRow.fused_risk_score, 1)} — ${newRow.unit}`), 'warn');
+        showToast(L(`ANOMALI LIVE TERDETEKSI! Skor ${fmtDec(newRow.fused_risk_score, 1)} (${scored.topLabel})`, `LIVE ANOMALY DETECTED! Score ${fmtDec(newRow.fused_risk_score, 1)} (${scored.topLabel})`), 'warn');
       }
+    }
+
+    function injectLiveAnomaly() {
+      if (!state.liveActive) return;
+      pushLiveTick(true);
     }
 
     function toggleLiveStream() {
@@ -2599,9 +2640,9 @@
       state.liveActive = true;
       updateLiveStreamButton();
       addAudit('Live Monitoring', `Memulai simulasi real-time streaming pada ${getActiveDataset().name}`);
-      showToast(L('Live Stream real-time aktif — memantau telemetri tiap 2,2 detik.', 'Real-time Live Stream started — polling every 2.2s.'), 'success');
-      pushLiveTick();
-      state.liveTimer = setInterval(pushLiveTick, 2200);
+      showToast(L('Live Stream aktif (rasio alami ~5%, tiap 3 detik). Gunakan tombol "Uji Suntik Anomali" untuk tes instan.', 'Live Stream active (~5% natural rate, every 3s). Use "Inject Test Anomaly" for instant demo.'), 'success');
+      pushLiveTick(false);
+      state.liveTimer = setInterval(() => pushLiveTick(false), 3000);
     }
 
     const getSevLabel = (sev) => ({
@@ -5406,7 +5447,7 @@
 
     const _origTextMap = new WeakMap();
     const _origPlaceholderMap = new WeakMap();
-    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'cm-threshold-tag']);
+    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'btn-inject-anomaly', 'cm-threshold-tag']);
 
     function applyStaticI18n() {
       const toEn = state.lang === 'en';
