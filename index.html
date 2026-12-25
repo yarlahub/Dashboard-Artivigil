@@ -2231,7 +2231,21 @@
     </div>
   </dialog>
 
+  <!-- Dedicated External JS Motion Engine -->
+  <script src="assets/artivigil-motion.js"></script>
+
   <script>
+    const ArtivigilMotion = window.ArtivigilMotion || {
+      animateFadeSlide() {},
+      animateViewEntrance() {},
+      animateCounter(el, val, fmt) { if (el) el.textContent = fmt(val); },
+      animateXaiBars() {},
+      animateDialogOpen() {},
+      animateToastIn() {},
+      animateToastOut(_, done) { if (done) done(); },
+      animateAuthShowcase() {},
+      initMicroInteractions() {},
+    };
     const fmtInt = (n) => new Intl.NumberFormat('id-ID').format(Math.round(n || 0));
     const fmtPct = (v) => (v * 100).toFixed(2).replace('.', ',') + '%';
     const fmtPct1 = (v) => (v * 100).toFixed(1).replace('.', ',') + '%';
@@ -6531,199 +6545,6 @@ print(res.json())`;
         </div>
       `;
     }
-
-    // =========================================================================
-    // 60FPS JAVASCRIPT MOTION ENGINE (WAAPI + rAF + REDUCED-MOTION TIERED)
-    // =========================================================================
-    const ArtivigilMotion = (() => {
-      const counterRafMap = new WeakMap();
-      const EASE_OUT_EXPO = 'cubic-bezier(0.16, 1, 0.3, 1)';
-      const prefersReduced = () =>
-        typeof window !== 'undefined' &&
-        window.matchMedia &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      function canAnimate(el) {
-        return Boolean(el && typeof el.animate === 'function');
-      }
-
-      function animateFadeSlide(el, offsetY = 12, duration = 300, delay = 0) {
-        if (!canAnimate(el)) return;
-        const reduced = prefersReduced();
-        const keyframes = reduced
-          ? [{ opacity: 0 }, { opacity: 1 }]
-          : [{ opacity: 0, transform: `translateY(${offsetY}px)` }, { opacity: 1, transform: 'translateY(0)' }];
-        el.animate(keyframes, {
-          duration: reduced ? Math.min(150, duration) : duration,
-          delay: reduced ? 0 : delay,
-          easing: EASE_OUT_EXPO,
-          fill: 'backwards',
-        });
-      }
-
-      function animateViewEntrance(viewEl) {
-        if (!viewEl) return;
-        const targets = [];
-        const directCards = viewEl.querySelectorAll(':scope > div, :scope > .grid > div, :scope > #compliance-view-root > div');
-        directCards.forEach((el) => {
-          if (targets.length < 10 && !el.classList.contains('hidden')) targets.push(el);
-        });
-        const list = targets.length ? targets : [viewEl];
-        list.forEach((el, idx) => {
-          animateFadeSlide(el, 14, 360, idx * 42);
-        });
-      }
-
-      function animateCounter(el, targetVal, formatter, duration = 520) {
-        if (!el) return;
-        const nextNum = Number(targetVal);
-        if (!Number.isFinite(nextNum)) {
-          el.textContent = formatter(targetVal);
-          return;
-        }
-        const prevRaw = el.dataset.animVal;
-        const prevNum = prevRaw !== undefined ? Number(prevRaw) : null;
-        el.dataset.animVal = String(nextNum);
-
-        if (counterRafMap.has(el)) {
-          cancelAnimationFrame(counterRafMap.get(el));
-          counterRafMap.delete(el);
-        }
-
-        // Skip animation when reduced motion is active or value is unchanged
-        if (prefersReduced() || (prevNum !== null && Math.abs(prevNum - nextNum) < 1e-6)) {
-          el.textContent = formatter(nextNum);
-          return;
-        }
-
-        const startVal = prevNum !== null && Number.isFinite(prevNum) ? prevNum : 0;
-        const startTime = performance.now();
-        const step = (now) => {
-          const progress = Math.min(1, (now - startTime) / duration);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          const current = startVal + (nextNum - startVal) * eased;
-          el.textContent = formatter(current);
-          if (progress < 1) {
-            counterRafMap.set(el, requestAnimationFrame(step));
-          } else {
-            el.textContent = formatter(nextNum);
-            counterRafMap.delete(el);
-          }
-        };
-        counterRafMap.set(el, requestAnimationFrame(step));
-      }
-
-      function animateXaiBars(container) {
-        if (!container) return;
-        const bars = container.querySelectorAll('.xai-bar-fill');
-        const reduced = prefersReduced();
-        bars.forEach((bar, idx) => {
-          if (!canAnimate(bar)) return;
-          if (reduced) {
-            bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out', fill: 'backwards' });
-            return;
-          }
-          bar.animate(
-            [
-              { transformOrigin: 'left center', transform: 'scaleX(0)' },
-              { transformOrigin: 'left center', transform: 'scaleX(1)' },
-            ],
-            { duration: 420, delay: idx * 55, easing: EASE_OUT_EXPO, fill: 'backwards' }
-          );
-        });
-      }
-
-      function animateDialogOpen(dlg) {
-        if (!canAnimate(dlg)) return;
-        const reduced = prefersReduced();
-        dlg.animate(
-          reduced
-            ? [{ opacity: 0 }, { opacity: 1 }]
-            : [{ opacity: 0, transform: 'translateY(10px) scale(0.985)' }, { opacity: 1, transform: 'none' }],
-          { duration: reduced ? 140 : 240, easing: EASE_OUT_EXPO }
-        );
-      }
-
-      function animateToastIn(el) {
-        if (!canAnimate(el)) return;
-        const reduced = prefersReduced();
-        el.animate(
-          reduced
-            ? [{ opacity: 0 }, { opacity: 1 }]
-            : [{ opacity: 0, transform: 'translateY(12px) scale(0.97)' }, { opacity: 1, transform: 'none' }],
-          { duration: reduced ? 140 : 230, easing: EASE_OUT_EXPO }
-        );
-      }
-
-      function animateToastOut(el, onDone) {
-        if (!canAnimate(el)) {
-          if (onDone) onDone();
-          return;
-        }
-        const reduced = prefersReduced();
-        const anim = el.animate(
-          reduced
-            ? [{ opacity: 1 }, { opacity: 0 }]
-            : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(0.98)' }],
-          { duration: 180, easing: 'ease-in', fill: 'forwards' }
-        );
-        anim.onfinish = () => { if (onDone) onDone(); };
-      }
-
-      function animateAuthShowcase() {
-        if (prefersReduced()) return;
-        const line = document.getElementById('auth-showcase-line');
-        if (line && typeof line.getTotalLength === 'function' && canAnimate(line)) {
-          const len = line.getTotalLength();
-          line.style.strokeDasharray = `${len}`;
-          line.animate(
-            [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
-            { duration: 1100, easing: EASE_OUT_EXPO, fill: 'forwards' }
-          );
-        }
-        document.querySelectorAll('.auth-pulse-dot').forEach((dot, idx) => {
-          if (!canAnimate(dot)) return;
-          dot.animate(
-            [
-              { opacity: 1, transformBox: 'fill-box', transformOrigin: 'center', transform: 'scale(1)' },
-              { opacity: 0.45, transformBox: 'fill-box', transformOrigin: 'center', transform: 'scale(1.45)' },
-              { opacity: 1, transformBox: 'fill-box', transformOrigin: 'center', transform: 'scale(1)' },
-            ],
-            { duration: 1800, delay: idx * 350, iterations: Infinity, easing: 'ease-in-out' }
-          );
-        });
-      }
-
-      function initMicroInteractions() {
-        // Tactile WAAPI press feedback on buttons (compositor-only scale)
-        document.addEventListener('pointerdown', (e) => {
-          if (prefersReduced()) return;
-          const btn = e.target && e.target.closest ? e.target.closest('button:not(:disabled)') : null;
-          if (!btn || !canAnimate(btn)) return;
-          btn.animate(
-            [{ transform: 'scale(1)' }, { transform: 'scale(0.97)' }, { transform: 'scale(1)' }],
-            { duration: 170, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
-          );
-        }, { passive: true });
-
-        // Add subtle compositor hover lift to main cards
-        document.querySelectorAll('#view-overview .shadow-card, #view-plans .shadow-card').forEach((card) => {
-          card.classList.add('motion-card-hover');
-        });
-      }
-
-      return {
-        animateFadeSlide,
-        animateViewEntrance,
-        animateCounter,
-        animateXaiBars,
-        animateDialogOpen,
-        animateToastIn,
-        animateToastOut,
-        animateAuthShowcase,
-        initMicroInteractions,
-      };
-    })();
 
     // =========================================================================
     // AUTOMATIC VIEWPORT ADAPTATION (AUTO-FIT VIEW FOR LAPTOPS & ALL SCREENS)
