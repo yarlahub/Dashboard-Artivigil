@@ -15,9 +15,11 @@
           var mt = document.querySelector('meta[name="theme-color"]');
           if (mt) mt.setAttribute('content', '#131726');
         }
+        var sessRaw = sessionStorage.getItem('artivigil_active_session_v1');
+        var sessUser = sessRaw ? JSON.parse(sessRaw) : null;
         var raw = localStorage.getItem('artivigil_demo_state_v2');
         var parsed = raw ? JSON.parse(raw) : null;
-        var hasUser = Boolean(parsed && parsed.user);
+        var hasUser = Boolean(sessUser || (parsed && parsed.rememberedUser));
         if (!hasUser) document.documentElement.classList.add('auth-active');
       } catch (e) {
         document.documentElement.classList.add('auth-active');
@@ -569,7 +571,7 @@
 
               <div class="flex items-center justify-between pt-0.5">
                 <label class="inline-flex items-center gap-2 text-xs text-slate-500 cursor-pointer">
-                  <input id="login-remember" type="checkbox" checked class="rounded border-slate-300 text-violetBrand-600 focus:ring-violetBrand-500" />
+                  <input id="login-remember" type="checkbox" class="rounded border-slate-300 text-violetBrand-600 focus:ring-violetBrand-500" />
                   <span>Ingat sesi saya</span>
                 </label>
                 <span class="text-[11px] text-slate-400">Enkripsi TLS + RBAC</span>
@@ -2422,6 +2424,7 @@
     };
 
     const STORAGE_KEY = 'artivigil_demo_state_v2';
+    const SESSION_KEY = 'artivigil_active_session_v1';
     const USERS_STORAGE_KEY = 'artivigil_users_v1';
     const LANG_STORAGE_KEY = 'artivigil_lang_v1';
     const ROLE_LABELS_ID = { DIRECTOR: 'Direktur Risiko & Audit', ANALYST: 'Analis Operasi & SOC', VIEWER: 'Komisaris / Executive Viewer' };
@@ -2437,6 +2440,7 @@
       triageMap: {}, auditLog: [], customDataset: null, selectedIncidentId: null,
       calendarDate: new Date(2026, 11, 1), selectedDateStr: null,
       prefs: { toastEnabled: true, dailyDigest: true },
+      rememberMe: false,
       liveActive: false, liveTimer: null, liveRows: [], liveTickCount: 0,
       backend: { connected: false, url: 'http://127.0.0.1:8080', apiKey: 'AV-BUMN-DEMO-2026', eventSource: null, storedRows: 0, auditRows: 0, sseClients: 0 },
     };
@@ -2475,24 +2479,47 @@
 
     function loadState() {
       try {
+        const sessRaw = sessionStorage.getItem(SESSION_KEY);
+        const sessUser = sessRaw ? JSON.parse(sessRaw) : null;
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           state.role = parsed.role || 'DIRECTOR';
-          state.user = parsed.user || null;
           state.triageMap = parsed.triageMap || {};
           state.auditLog = Array.isArray(parsed.auditLog) ? parsed.auditLog : [];
           if (parsed.prefs) state.prefs = { toastEnabled: parsed.prefs.toastEnabled !== false, dailyDigest: parsed.prefs.dailyDigest !== false };
+          if (sessUser) {
+            state.user = sessUser;
+            state.rememberMe = Boolean(parsed.rememberedUser);
+          } else if (parsed.rememberedUser) {
+            state.user = parsed.rememberedUser;
+            state.rememberMe = true;
+            try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(state.user)); } catch {}
+          } else {
+            state.user = null;
+            state.rememberMe = false;
+          }
+        } else if (sessUser) {
+          state.user = sessUser;
         }
+        if (state.user && state.user.role) state.role = state.user.role;
       } catch (e) { console.error(e); }
       if (state.auditLog.length === 0) addAudit('Sistem', 'Inisialisasi sesi ARTIVIGIL dengan kalibrasi PyTorch Google Colab', false);
     }
 
     function saveState() {
       try {
+        if (state.user) {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(state.user));
+        } else {
+          sessionStorage.removeItem(SESSION_KEY);
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          role: state.role, user: state.user, triageMap: state.triageMap,
-          auditLog: state.auditLog.slice(0, 100), prefs: state.prefs,
+          role: state.role,
+          rememberedUser: state.rememberMe ? state.user : null,
+          triageMap: state.triageMap,
+          auditLog: state.auditLog.slice(0, 100),
+          prefs: state.prefs,
         }));
       } catch (e) { console.error(e); }
     }
@@ -2548,8 +2575,9 @@
     function toggleAuthMode() { setAuthMode(state.authMode === 'login' ? 'signup' : 'login'); }
     function togglePasswordVisibility(id) { const el = document.getElementById(id); if (el) el.type = el.type === 'password' ? 'text' : 'password'; }
 
-    function enterDashboardAs(userObj, entityKey) {
+    function enterDashboardAs(userObj, entityKey, rememberMe = false) {
       state.user = userObj;
+      state.rememberMe = Boolean(rememberMe);
       state.role = userObj.role || 'DIRECTOR';
       if (entityKey && BUILTIN_DATASETS[entityKey]) {
         state.datasetKey = entityKey;
@@ -2562,6 +2590,12 @@
       document.getElementById('role-avatar').textContent = getInitials(userObj.name, state.role);
       document.documentElement.classList.remove('auth-active');
       document.getElementById('auth-screen').classList.add('hidden');
+      try {
+        if (!history.state || history.state.artivigilView !== 'app') {
+          history.replaceState({ artivigilView: 'auth' }, '', location.href);
+          history.pushState({ artivigilView: 'app' }, '', location.href);
+        }
+      } catch {}
       saveState();
       switchTab('overview');
     }
@@ -2570,19 +2604,20 @@
       e.preventDefault();
       const email = (document.getElementById('login-email').value || '').trim();
       const password = document.getElementById('login-password').value || '';
+      const remember = Boolean(document.getElementById('login-remember') && document.getElementById('login-remember').checked);
       const found = getRegisteredUsers().find((u) => u.email.toLowerCase() === email.toLowerCase());
       if (found) {
         if (found.password !== password) { showToast('Kata sandi tidak sesuai untuk akun terdaftar.', 'warn'); return; }
         addAudit('Autentikasi', `Login berhasil: ${found.name} (${found.email})`, false);
         showToast(`Selamat datang kembali, ${found.name}!`, 'success');
-        enterDashboardAs(found, found.entity);
+        enterDashboardAs(found, found.entity, remember);
         return;
       }
       const inferredRole = email.toLowerCase().includes('analis') || email.toLowerCase().includes('soc') ? 'ANALYST' : email.toLowerCase().includes('komisaris') ? 'VIEWER' : 'DIRECTOR';
       const displayName = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
       addAudit('Autentikasi', `Login korporasi: ${displayName} (${email})`, false);
       showToast(`Login berhasil sebagai ${ROLE_LABELS[inferredRole]}!`, 'success');
-      enterDashboardAs({ name: displayName, email, role: inferredRole });
+      enterDashboardAs({ name: displayName, email, role: inferredRole }, null, remember);
     }
 
     function handleSignupSubmit(e) {
@@ -2612,18 +2647,32 @@
       enterDashboardAs(p);
     }
 
-    function handleLogout() {
+    function handleLogout(fromBackNav = false) {
       stopLiveStream(true);
-      addAudit('Autentikasi', `Keluar sesi: ${(state.user && state.user.name) || ROLE_LABELS[state.role]}`, false);
+      if (state.user) {
+        addAudit('Autentikasi', `Keluar sesi: ${(state.user && state.user.name) || ROLE_LABELS[state.role]}`, false);
+      }
       state.user = null;
+      state.rememberMe = false;
       saveState();
       toggleMobileSidebar(false);
       setAuthMode('login');
       document.documentElement.classList.add('auth-active');
       document.getElementById('auth-screen').classList.remove('hidden');
+      try {
+        if (!fromBackNav) history.replaceState({ artivigilView: 'auth' }, '', location.href);
+      } catch {}
+      ArtivigilMotion.animateAuthShowcase();
       requestAnimationFrame(applyAutoViewportFit);
-      showToast('Anda telah keluar dari sesi ARTIVIGIL.', 'info');
+      showToast(L('Anda telah kembali ke layar masuk ARTIVIGIL.', 'Returned to ARTIVIGIL sign-in screen.'), 'info');
     }
+
+    // Browser / Android Back Button: return from Dashboard to Login screen (does NOT trigger on page refresh)
+    window.addEventListener('popstate', (evt) => {
+      if (state.user && (!evt.state || evt.state.artivigilView !== 'app')) {
+        handleLogout(true);
+      }
+    });
 
     function getActiveDataset() {
       if (state.datasetKey === 'CUSTOM_CSV' && state.customDataset) return state.customDataset;
