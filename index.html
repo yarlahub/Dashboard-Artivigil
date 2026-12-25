@@ -1360,13 +1360,13 @@
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <button type="button" id="btn-db-connect" onclick="toggleBackendConnection()" class="px-4 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white text-xs font-bold transition shadow-sm">
-              Hubungkan ke Database
+              Hubungkan ke Server Data
             </button>
             <button type="button" id="btn-db-send-normal" onclick="sendTestIngestToDb(false)" class="px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F8F8FD] hover:border-violetBrand-300 text-ink text-xs font-semibold transition">
-              Kirim 1 Data Normal ke DB
+              Kirim 1 Data Normal ke Server
             </button>
             <button type="button" id="btn-db-send-anom" onclick="sendTestIngestToDb(true)" class="px-3.5 py-2 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
-              Kirim 1 Anomali ke DB
+              Kirim 1 Data Anomali ke Server
             </button>
             <button type="button" id="btn-db-copy-curl" onclick="copyIngestCurl()" class="px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-white hover:border-violetBrand-300 text-slate-600 hover:text-ink text-xs font-semibold transition">
               Salin Perintah cURL
@@ -5593,8 +5593,8 @@
       'Database SQLite (WAL)': 'SQLite Database (WAL)',
       'Push Real-Time (SSE)': 'Real-Time Push (SSE)',
       'Endpoint Ingest': 'Ingest Endpoint',
-      'Kirim 1 Data Normal ke DB': 'Send 1 Normal Record to DB',
-      'Kirim 1 Anomali ke DB': 'Send 1 Anomaly to DB',
+      'Kirim 1 Data Normal ke Server': 'Send 1 Normal Record to Server',
+      'Kirim 1 Data Anomali ke Server': 'Send 1 Anomaly to Server',
       'Salin Perintah cURL': 'Copy cURL Command',
     };
 
@@ -5728,7 +5728,7 @@
         btn.className = on
           ? 'px-4 py-2 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition'
           : 'px-4 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white text-xs font-bold transition shadow-sm';
-        btn.textContent = on ? L('Putuskan Koneksi DB', 'Disconnect DB') : L('Hubungkan ke Database', 'Connect to Database');
+        btn.textContent = on ? L('Putuskan Koneksi Server', 'Disconnect Server') : L('Hubungkan ke Server Data', 'Connect to Data Server');
       }
     }
 
@@ -5758,8 +5758,8 @@
         renderAll();
         if (rec.severity === 'Critical') {
           showToast(L(
-            `ANOMALI DB REAL-TIME! Skor ${fmtDec(rec.fused_risk_score, 1)} (${rec.unit})`,
-            `REAL-TIME DB ANOMALY! Score ${fmtDec(rec.fused_risk_score, 1)} (${rec.unit})`
+            `ANOMALI REAL-TIME TERDETEKSI! Skor ${fmtDec(rec.fused_risk_score, 1)} (${rec.unit})`,
+            `REAL-TIME ANOMALY DETECTED! Score ${fmtDec(rec.fused_risk_score, 1)} (${rec.unit})`
           ), 'warn');
         }
       }
@@ -5871,7 +5871,7 @@
           `Saved to SQLite! AI Score: ${rec ? fmtDec(rec.fused_risk_score, 1) : '-'} (${rec ? getSevLabel(rec.severity) : ''})`
         ), isAnomaly ? 'warn' : 'success');
       } catch (err) {
-        showToast(L('Gagal mengirim ke DB. Pastikan server backend aktif (start-fullstack.bat).', 'Failed to send to DB. Make sure the backend server is running.'), 'warn');
+        showToast(L('Gagal mengirim ke server. Pastikan server lokal aktif (start-fullstack.bat).', 'Failed to send to server. Make sure the local server is running.'), 'warn');
       }
     }
 
@@ -6105,7 +6105,7 @@ print(res.json())`;
             <ol class="space-y-2 list-decimal pl-5 leading-relaxed text-slate-600">
               <li>${L('<strong>Jalankan Server Lokal ARTIVIGIL:</strong> Klik dua kali <code class="font-mono text-ink font-semibold">start-fullstack.bat</code> (Windows) atau jalankan <code class="font-mono text-ink font-semibold">node backend/server.mjs</code> di server internal. Database SQLite (<code class="font-mono">backend/artivigil.db</code>) otomatis dibuat.', '<strong>Start the On-Premise Server:</strong> Double-click <code class="font-mono text-ink font-semibold">start-fullstack.bat</code> or run <code class="font-mono text-ink font-semibold">node backend/server.mjs</code>. SQLite DB is initialized automatically.')}</li>
               <li>${L('<strong>Hubungkan Jadwal Kirim Data ERP/SCADA:</strong> Kirim data JSON secara berkala (misalnya setiap 5–60 menit via Python ETL, SAP CPI, atau Cron) ke <code class="font-mono text-violetBrand-600 font-semibold">POST /api/ingest</code> memakai contoh di bawah.', '<strong>Schedule ERP/SCADA Push:</strong> Send JSON readings periodically via Python ETL, SAP CPI, or Cron to <code class="font-mono text-violetBrand-600 font-semibold">POST /api/ingest</code>.')}</li>
-              <li>${L('<strong>Uji & Pantau Real-Time:</strong> Di tab <strong>Sumber Data</strong>, klik <strong>Hubungkan ke Database</strong> lalu uji dengan tombol <strong>Kirim 1 Anomali ke DB</strong> (atau jalankan simulator <code class="font-mono text-ink font-semibold">node backend/erp_feeder.mjs</code>). Titik baru akan langsung muncul di Dashboard tanpa refresh.', '<strong>Test & Monitor Live:</strong> In <strong>Data Sources</strong>, click <strong>Connect to Database</strong> and test using <strong>Send 1 Anomaly to DB</strong> (or run <code class="font-mono text-ink font-semibold">node backend/erp_feeder.mjs</code>).')}</li>
+              <li>${L('<strong>Uji & Pantau Real-Time:</strong> Di tab <strong>Sumber Data</strong>, klik <strong>Hubungkan ke Server Data</strong> lalu uji dengan tombol <strong>Kirim 1 Data Anomali ke Server</strong> (atau jalankan simulator <code class="font-mono text-ink font-semibold">node backend/erp_feeder.mjs</code>). Titik baru akan langsung muncul di Dashboard tanpa refresh.', '<strong>Test & Monitor Live:</strong> In <strong>Data Sources</strong>, click <strong>Connect to Data Server</strong> and test using <strong>Send 1 Anomaly to Server</strong> (or run <code class="font-mono text-ink font-semibold">node backend/erp_feeder.mjs</code>).')}</li>
             </ol>
           </div>
 
@@ -6187,7 +6187,7 @@ print(res.json())`;
                 </tr>
                 <tr>
                   <td class="py-2.5 px-3 font-bold text-ink whitespace-nowrap">${L('Analis Operasi / SPI', 'Ops / SPI Analyst')}</td>
-                  <td class="py-2.5 px-3 text-slate-600">${L('Menghubungkan DB / unggah CSV, memverifikasi peringatan Kritis, dan menulis catatan audit.', 'Connects DB / uploads CSV, investigates Critical alerts, and logs audit notes.')}</td>
+                  <td class="py-2.5 px-3 text-slate-600">${L('Menghubungkan server data / unggah CSV, memverifikasi peringatan Kritis, dan menulis catatan audit.', 'Connects data server / uploads CSV, investigates Critical alerts, and logs audit notes.')}</td>
                   <td class="py-2.5 px-3 font-semibold text-emerald-600">${L('Operasional & Triage', 'Operations & Triage')}</td>
                 </tr>
                 <tr>
