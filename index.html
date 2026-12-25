@@ -244,6 +244,20 @@
       overflow: hidden;
     }
 
+    /* Automatic Viewport Adaptation (Auto-Fit View for 100% zoom on compact laptops) */
+    @media (min-width: 1024px) {
+      html.compact-viewport {
+        font-size: 14.5px;
+      }
+      html.compact-viewport-xs {
+        font-size: 13.5px;
+      }
+      #auth-scale-stage {
+        transform-origin: top center;
+        will-change: transform;
+      }
+    }
+
     @media print {
       html.dark, html.dark body { background: #FFFFFF !important; color: #111827 !important; }
       html.dark .bg-white, html.dark .bg-\[\#F8F8FD\] { background: #FFFFFF !important; }
@@ -345,6 +359,20 @@
       overflow: hidden;
     }
 
+    /* Automatic Viewport Adaptation (Auto-Fit View for 100% zoom on compact laptops) */
+    @media (min-width: 1024px) {
+      html.compact-viewport {
+        font-size: 14.5px;
+      }
+      html.compact-viewport-xs {
+        font-size: 13.5px;
+      }
+      #auth-scale-stage {
+        transform-origin: top center;
+        will-change: transform;
+      }
+    }
+
     /* Dedicated Executive Print Report container (hidden on screen, sole output on Print/PDF) */
     #executive-print-report {
       display: none;
@@ -414,23 +442,25 @@
   <article id="executive-print-report" aria-label="Laporan Eksekutif ARTIVIGIL"></article>
 
   <!-- =========================================================================
-       FULL-SCREEN SPLIT LOGIN & SIGN UP UI (Android & Desktop Friendly)
+       FULL-SCREEN SPLIT LOGIN & SIGN UP UI (Auto-Fit Laptop & Android Friendly)
   ========================================================================== -->
-  <div id="auth-screen" class="fixed inset-0 z-[85] bg-[#EAE9F9] overflow-y-auto flex items-start sm:items-center justify-center p-0 sm:p-6 min-h-[100dvh]">
-    <div class="w-full max-w-5xl bg-white sm:rounded-[28px] sm:shadow-2xl sm:border border-[#ECEEF6] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[100dvh] sm:min-h-[620px]">
+  <div id="auth-screen" class="fixed inset-0 z-[85] bg-[#EAE9F9] overflow-y-auto overflow-x-hidden flex items-start justify-center p-0 sm:p-4 lg:p-5 min-h-[100dvh]">
+    <div id="auth-scale-wrapper" class="w-full max-w-5xl sm:my-auto flex justify-center">
+    <div id="auth-scale-stage" class="w-full">
+    <div id="auth-card" class="w-full bg-white sm:rounded-[28px] sm:shadow-2xl sm:border border-[#ECEEF6] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[100dvh] sm:min-h-0">
 
       <!-- Left Panel: Login / Sign Up Form -->
-      <div class="lg:col-span-6 px-6 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:p-10 flex flex-col justify-start sm:justify-between bg-white gap-6">
-        <div class="space-y-6">
+      <div class="lg:col-span-6 px-6 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:p-7 xl:p-9 flex flex-col justify-start sm:justify-between bg-white gap-4">
+        <div class="space-y-4">
           <!-- Brand Header (Clean Mobile Stacking, Zero Overlap) -->
-          <div class="space-y-4">
+          <div class="space-y-3.5">
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <span class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center shadow-md">
+                <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center shadow-md">
                   <img src="assets/logo-icon.png" alt="ARTIVIGIL Icon" class="logo-icon-img w-full h-full object-cover" />
                 </span>
                 <div class="flex flex-col min-w-0">
-                  <img src="assets/logo-wordmark.png" alt="ARTIVIGIL" class="logo-wordmark-img h-5 sm:h-7 w-auto object-contain object-left" />
+                  <img src="assets/logo-wordmark.png" alt="ARTIVIGIL" class="logo-wordmark-img h-5 sm:h-6 w-auto object-contain object-left" />
                   <div class="text-[11px] sm:text-xs font-medium tracking-wide text-slate-400 mt-0.5 truncate">Enterprise AI Anomaly Detection</div>
                 </div>
               </div>
@@ -459,10 +489,10 @@
           </div>
 
           <!-- LOGIN FORM -->
-          <div id="auth-login-view" class="space-y-5">
+          <div id="auth-login-view" class="space-y-4">
             <div>
-              <h1 class="font-display font-extrabold text-ink text-2xl sm:text-[26px] tracking-tight">Masuk ke ARTIVIGIL</h1>
-              <p class="text-xs sm:text-[13px] text-slate-500 mt-1.5 leading-relaxed">Akses dasbor monitoring &amp; deteksi dini anomali kinerja keuangan BUMN.</p>
+              <h1 class="font-display font-extrabold text-ink text-2xl tracking-tight">Masuk ke ARTIVIGIL</h1>
+              <p class="text-xs sm:text-[13px] text-slate-500 mt-1 leading-relaxed">Akses dasbor monitoring &amp; deteksi dini anomali kinerja keuangan BUMN.</p>
             </div>
 
             <!-- Corporate SSO Buttons -->
@@ -584,14 +614,14 @@
         </div>
 
         <!-- Bottom Switch Link -->
-        <div class="pt-5 mt-5 border-t border-[#ECEEF6] text-center text-xs text-slate-500">
+        <div class="pt-3.5 mt-2 border-t border-[#ECEEF6] text-center text-xs text-slate-500">
           <span id="auth-switch-text">Belum memiliki akun?</span>
           <button type="button" id="auth-switch-btn" onclick="toggleAuthMode()" class="font-bold text-violetBrand-600 hover:underline ml-1">Daftar sekarang</button>
         </div>
       </div>
 
       <!-- Right Panel: Clean Purple Showcase -->
-      <div class="hidden lg:flex lg:col-span-6 hero-gradient p-10 text-white flex-col justify-center gap-8 relative overflow-hidden">
+      <div class="hidden lg:flex lg:col-span-6 hero-gradient p-8 xl:p-10 text-white flex-col justify-center gap-6 relative overflow-hidden">
         <div class="relative z-10 text-center max-w-md mx-auto">
           <h2 class="font-display font-extrabold text-2xl sm:text-[26px] leading-snug tracking-tight">
             Deteksi Dini Anomali Keuangan &amp; Operasional BUMN
@@ -647,6 +677,8 @@
         </div>
       </div>
 
+    </div>
+    </div>
     </div>
   </div>
 
@@ -2463,6 +2495,7 @@
         : 'py-2 rounded-xl text-slate-500 hover:text-ink transition whitespace-nowrap';
       document.getElementById('auth-switch-text').textContent = isLogin ? L('Belum memiliki akun?', "Don't have an account yet?") : L('Sudah memiliki akun?', 'Already have an account?');
       document.getElementById('auth-switch-btn').textContent = isLogin ? L('Daftar sekarang', 'Sign up now') : L('Masuk di sini', 'Sign in here');
+      requestAnimationFrame(applyAutoViewportFit);
     }
     function toggleAuthMode() { setAuthMode(state.authMode === 'login' ? 'signup' : 'login'); }
     function togglePasswordVisibility(id) { const el = document.getElementById(id); if (el) el.type = el.type === 'password' ? 'text' : 'password'; }
@@ -2540,6 +2573,7 @@
       setAuthMode('login');
       document.documentElement.classList.add('auth-active');
       document.getElementById('auth-screen').classList.remove('hidden');
+      requestAnimationFrame(applyAutoViewportFit);
       showToast('Anda telah keluar dari sesi ARTIVIGIL.', 'info');
     }
 
@@ -6443,6 +6477,60 @@ print(res.json())`;
       `;
     }
 
+    // =========================================================================
+    // AUTOMATIC VIEWPORT ADAPTATION (AUTO-FIT VIEW FOR LAPTOPS & ALL SCREENS)
+    // =========================================================================
+    function applyAutoViewportFit() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const rootEl = document.documentElement;
+
+      // 1. Adaptive root density for compact laptop viewports (e.g. 1280x720, 1366x768, 150% DPI)
+      const isDesktop = vw >= 1024;
+      const isCompact = isDesktop && (vh <= 760 || vw <= 1366);
+      const isCompactXs = isDesktop && (vh <= 650 || vw <= 1200);
+      rootEl.classList.toggle('compact-viewport', isCompact && !isCompactXs);
+      rootEl.classList.toggle('compact-viewport-xs', isCompactXs);
+
+      // 2. Auto-Fit Login / Sign Up Split Card so 100% browser view NEVER clips on any laptop
+      const authScreen = document.getElementById('auth-screen');
+      const wrapper = document.getElementById('auth-scale-wrapper');
+      const stage = document.getElementById('auth-scale-stage');
+      const card = document.getElementById('auth-card');
+      if (!authScreen || !wrapper || !stage || !card || authScreen.classList.contains('hidden')) return;
+
+      // Reset transform before measuring natural size
+      stage.style.transform = '';
+      wrapper.style.height = '';
+
+      if (!isDesktop) {
+        // Mobile & tablet use native vertical scroll with zero transform scaling
+        return;
+      }
+
+      const padY = 40; // matches lg:p-5 top+bottom
+      const padX = 40;
+      const availH = Math.max(360, vh - padY);
+      const availW = Math.max(640, vw - padX);
+      const naturalH = card.offsetHeight;
+      const naturalW = card.offsetWidth;
+
+      if (naturalH > availH || naturalW > availW) {
+        const scaleH = availH / naturalH;
+        const scaleW = availW / naturalW;
+        const scale = Math.max(0.74, Math.min(1, scaleH, scaleW));
+        stage.style.transform = `scale(${scale.toFixed(4)})`;
+        wrapper.style.height = `${Math.ceil(naturalH * scale)}px`;
+      }
+    }
+
+    let _viewportResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(_viewportResizeTimer);
+      _viewportResizeTimer = setTimeout(applyAutoViewportFit, 60);
+    });
+    window.addEventListener('orientationchange', () => setTimeout(applyAutoViewportFit, 120));
+
     window.addEventListener('DOMContentLoaded', () => {
       const savedTheme = (() => { try { return localStorage.getItem(THEME_STORAGE_KEY); } catch { return null; } })();
       applyTheme(savedTheme === 'dark' ? 'dark' : 'light', true);
@@ -6474,6 +6562,8 @@ print(res.json())`;
         document.documentElement.classList.add('auth-active');
         document.getElementById('auth-screen').classList.remove('hidden');
       }
+      requestAnimationFrame(applyAutoViewportFit);
+      setTimeout(applyAutoViewportFit, 250);
     });
   </script>
 </body>
