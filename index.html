@@ -812,9 +812,13 @@
                   <p id="ov-entity-meta" class="text-xs sm:text-[13px] text-violetBrand-100 leading-relaxed">
                     709 titik uji deret waktu • 34 anomali aktual • Ensemble AE + LSTM + Transformer aktif mendeteksi deviasi lintas sumber.
                   </p>
-                  <div class="pt-1.5 flex flex-wrap items-center gap-4">
+                  <div class="pt-1.5 flex flex-wrap items-center gap-3">
                     <button type="button" onclick="switchTab('triage')" class="px-5 py-2.5 rounded-full bg-white text-violetBrand-700 hover:bg-violetBrand-50 text-xs font-bold transition shadow-sm">
                       Investigasi Insiden
+                    </button>
+                    <button type="button" id="btn-live-stream" onclick="toggleLiveStream()" class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold transition inline-flex items-center gap-2">
+                      <span id="live-stream-dot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
+                      <span id="live-stream-label">Mulai Live Stream</span>
                     </button>
                     <button type="button" onclick="switchTab('modellab')" class="text-xs font-semibold text-violetBrand-100 hover:text-white underline-offset-4 hover:underline transition">
                       <span id="ov-weights-pill">AE 35% · LSTM 30% · TF 35%</span>
@@ -1193,6 +1197,18 @@
               </thead>
               <tbody id="eval-table-body" class="divide-y divide-[#F1F2F9] bg-white"></tbody>
             </table>
+          </div>
+
+          <!-- Visual Confusion Matrix 2x2 (Updates live with Threshold / Weights sliders) -->
+          <div class="mt-5 pt-5 border-t border-[#ECEEF6] space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <div>
+                <h3 class="font-display font-bold text-ink text-sm">Visualisasi Confusion Matrix 2×2 (ARTIVIGIL Ensemble)</h3>
+                <p class="text-[11px] text-slate-400">Menunjukkan distribusi True Positive (TP), False Positive (FP), False Negative (FN), dan True Negative (TN) secara langsung.</p>
+              </div>
+              <span id="cm-threshold-tag" class="text-[11px] font-bold text-violetBrand-600 shrink-0">Threshold 50</span>
+            </div>
+            <div id="confusion-matrix-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"></div>
           </div>
 
           <!-- Structured Advantage Summary of the 5-Model Evaluation -->
@@ -1922,6 +1938,16 @@
         </div>
       </div>
 
+      <!-- Explainable AI (XAI) Feature Contribution (SHAP-style) -->
+      <div id="drawer-xai-section" class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6] space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-violetBrand-600">Kontribusi Fitur terhadap Skor AI (XAI)</h4>
+          <span class="text-[10px] font-semibold text-slate-400">SHAP-Style</span>
+        </div>
+        <div id="drawer-xai-bars" class="space-y-2.5 text-xs"></div>
+        <p id="drawer-xai-takeaway" class="text-[11px] text-slate-500 pt-2 border-t border-[#ECEEF6] leading-relaxed">-</p>
+      </div>
+
       <div>
         <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Perbandingan Angka Saat Kejadian vs Normal</h4>
         <div id="drawer-features" class="space-y-2 text-xs"></div>
@@ -2171,6 +2197,7 @@
       triageMap: {}, auditLog: [], customDataset: null, selectedIncidentId: null,
       calendarDate: new Date(2026, 11, 1), selectedDateStr: null,
       prefs: { toastEnabled: true, dailyDigest: true },
+      liveActive: false, liveTimer: null, liveRows: [], liveTickCount: 0,
     };
 
     const escapeHtml = (str) => String(str ?? '')
@@ -2329,6 +2356,7 @@
     }
 
     function handleLogout() {
+      stopLiveStream(true);
       addAudit('Autentikasi', `Keluar sesi: ${(state.user && state.user.name) || ROLE_LABELS[state.role]}`, false);
       state.user = null;
       saveState();
@@ -2353,11 +2381,23 @@
       const ds = getActiveDataset();
       const w = getNormalizedWeights();
       const thr = state.calibration.threshold;
-      const rows = ds.rows.map((r) => {
-        const fused = state.calibration.isCustom ? Math.min(100, Math.max(0, w.ae * r.score_autoencoder + w.lstm * r.score_lstm + w.tf * r.score_transformer)) : r.fused_risk_score;
+      const baseAndLive = state.liveRows.length > 0 ? ds.rows.concat(state.liveRows) : ds.rows;
+      const rows = baseAndLive.map((r) => {
+        const fused = (state.calibration.isCustom || r.isLive) ? Math.min(100, Math.max(0, w.ae * r.score_autoencoder + w.lstm * r.score_lstm + w.tf * r.score_transformer)) : r.fused_risk_score;
         return { ...r, fused_risk_score: Number(fused.toFixed(2)), severity: fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low' };
       });
-      if (!state.calibration.isCustom && ds.key !== 'CUSTOM_CSV') return { ds, rows, evalTable: ds.evalTable, severityDist: ds.severityDist };
+      if (!state.calibration.isCustom && ds.key !== 'CUSTOM_CSV' && state.liveRows.length === 0) {
+        return { ds, rows, evalTable: ds.evalTable, severityDist: ds.severityDist };
+      }
+      if (!state.calibration.isCustom && ds.key !== 'CUSTOM_CSV' && state.liveRows.length > 0) {
+        const severityDist = { ...ds.severityDist };
+        state.liveRows.forEach((lr) => {
+          const fused = Math.min(100, Math.max(0, w.ae * lr.score_autoencoder + w.lstm * lr.score_lstm + w.tf * lr.score_transformer));
+          const sev = fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low';
+          severityDist[sev]++;
+        });
+        return { ds, rows, evalTable: ds.evalTable, severityDist };
+      }
       const severityDist = { Low: 0, Medium: 0, Critical: 0 };
       let tp = 0, fp = 0, fn = 0, tn = 0;
       rows.forEach((r) => {
@@ -2368,6 +2408,181 @@
       const prec = tp + fp > 0 ? tp / (tp + fp) : 0, rec = tp + fn > 0 ? tp / (tp + fn) : 0;
       const evalTable = ds.evalTable.map((row) => row.Model.startsWith('ARTIVIGIL') ? { ...row, Precision: prec, Recall: rec, F1: prec + rec > 0 ? (2 * prec * rec) / (prec + rec) : 0, FPR: fp + tn > 0 ? fp / (fp + tn) : 0, TP: tp, FP: fp, FN: fn } : row);
       return { ds, rows, evalTable, severityDist };
+    }
+
+    // =========================================================================
+    // LIVE STREAMING MONITORING SIMULATION (Real-Time Telemetry Demo)
+    // =========================================================================
+    function updateLiveStreamButton() {
+      const btn = document.getElementById('btn-live-stream');
+      const dot = document.getElementById('live-stream-dot');
+      const lbl = document.getElementById('live-stream-label');
+      if (!btn || !dot || !lbl) return;
+      if (state.liveActive) {
+        btn.className = 'px-4 py-2.5 rounded-full bg-rose-500/90 hover:bg-rose-500 border border-rose-300/60 text-white text-xs font-bold transition inline-flex items-center gap-2 shadow-sm';
+        dot.className = 'w-2 h-2 rounded-full bg-white animate-ping';
+        lbl.textContent = L(`Live Aktif (+${state.liveRows.length}) · Hentikan`, `Live On (+${state.liveRows.length}) · Stop`);
+      } else {
+        btn.className = 'px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold transition inline-flex items-center gap-2';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-300';
+        lbl.textContent = L('Mulai Live Stream', 'Start Live Stream');
+      }
+    }
+
+    function stopLiveStream(clearRows = false) {
+      if (state.liveTimer) {
+        clearInterval(state.liveTimer);
+        state.liveTimer = null;
+      }
+      state.liveActive = false;
+      if (clearRows) {
+        state.liveRows = [];
+        state.liveTickCount = 0;
+      }
+      updateLiveStreamButton();
+    }
+
+    function pushLiveTick() {
+      const ds = getActiveDataset();
+      const allRows = state.liveRows.length > 0 ? ds.rows.concat(state.liveRows) : ds.rows;
+      const lastRow = allRows[allRows.length - 1];
+      state.liveTickCount++;
+
+      // Advance timestamp by +1 hour from the last point
+      let nextTs = '';
+      const lastDate = lastRow && lastRow.timestamp ? new Date(String(lastRow.timestamp).replace(' ', 'T')) : new Date();
+      if (!isNaN(lastDate.getTime())) {
+        const dt = new Date(lastDate.getTime() + 3600 * 1000);
+        nextTs = dt.toISOString().slice(0, 16).replace('T', ' ');
+      } else {
+        nextTs = `LIVE +${state.liveTickCount}h`;
+      }
+
+      // Trigger a realistic anomaly on tick #2 for immediate demo clarity, then ~25% chance
+      const isAnom = (state.liveTickCount === 2) || (state.liveTickCount > 2 && Math.random() < 0.25);
+      const isPLN = ds.key === 'PLN_SIMULASI';
+      const isPertamina = ds.key === 'PERTAMINA_SIMULASI';
+      const isUCI = ds.key === 'AI4I_2020_PUBLIC';
+
+      let newRow;
+      if (isPLN || isPertamina) {
+        const baseCost = isPLN ? 196e6 : 100e6;
+        const baseEff = isPLN ? 86.7 : 99.4;
+        const cost = isAnom ? baseCost * (1.30 + Math.random() * 0.14) : baseCost + (Math.random() - 0.5) * (isPLN ? 10e6 : 6e6);
+        const itLog = isAnom ? Math.round(24 + Math.random() * 14) : Math.round(2 + Math.random() * 3);
+        const sensor = isAnom ? baseEff - (isPLN ? 7.5 + Math.random() * 3 : 4.2 + Math.random() * 2) : baseEff + (Math.random() - 0.5) * 0.6;
+        const ae = isAnom ? 84 + Math.random() * 14 : 11 + Math.random() * 16;
+        const lstm = isAnom ? 80 + Math.random() * 16 : 12 + Math.random() * 15;
+        const tf = isAnom ? 86 + Math.random() * 13 : 10 + Math.random() * 17;
+        const w = getNormalizedWeights();
+        const fused = Math.min(100, w.ae * ae + w.lstm * lstm + w.tf * tf);
+        newRow = {
+          id: `LIVE-${ds.key}-${Date.now()}-${state.liveTickCount}`,
+          timestamp: nextTs,
+          unit: isPLN ? 'PLTU Paiton Unit 1-2' : 'Pertamina Region JBB',
+          erp_cost_idr: Math.round(cost),
+          it_log_events: itLog,
+          sensor_metric: Number(sensor.toFixed(2)),
+          actual_anomaly: isAnom ? 1 : 0,
+          rule_flag: 0,
+          score_autoencoder: Number(ae.toFixed(2)),
+          score_lstm: Number(lstm.toFixed(2)),
+          score_transformer: Number(tf.toFixed(2)),
+          fused_risk_score: Number(fused.toFixed(2)),
+          severity: fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low',
+          rootCause: isAnom
+            ? (isPLN ? '[LIVE] Lonjakan Biaya ERP + Penurunan Efisiensi Turbin' : '[LIVE] Anomali Tekanan Pipa JBB + Lonjakan Log IT')
+            : 'Operasi Normal (Live Stream)',
+          isLive: true,
+        };
+      } else if (isUCI) {
+        const airTemp = isAnom ? 305.5 + Math.random() * 2.5 : 300 + (Math.random() - 0.5) * 2;
+        const torque = isAnom ? 64 + Math.random() * 10 : 40 + (Math.random() - 0.5) * 7;
+        const toolWear = isAnom ? Math.round(215 + Math.random() * 25) : Math.round(90 + Math.random() * 70);
+        const ae = isAnom ? 82 + Math.random() * 14 : 10 + Math.random() * 15;
+        const lstm = isAnom ? 78 + Math.random() * 15 : 10 + Math.random() * 15;
+        const tf = isAnom ? 85 + Math.random() * 12 : 12 + Math.random() * 16;
+        const w = getNormalizedWeights();
+        const fused = Math.min(100, w.ae * ae + w.lstm * lstm + w.tf * tf);
+        newRow = {
+          id: `LIVE-UCI-${Date.now()}-${state.liveTickCount}`,
+          timestamp: nextTs,
+          unit: 'Industrial CNC Line (UCI)',
+          erp_cost_idr: Number(airTemp.toFixed(1)),
+          it_log_events: Number(torque.toFixed(1)),
+          sensor_metric: toolWear,
+          actual_anomaly: isAnom ? 1 : 0,
+          rule_flag: 0,
+          score_autoencoder: Number(ae.toFixed(2)),
+          score_lstm: Number(lstm.toFixed(2)),
+          score_transformer: Number(tf.toFixed(2)),
+          fused_risk_score: Number(fused.toFixed(2)),
+          severity: fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low',
+          rootCause: isAnom ? '[LIVE] Beban torsi berlebih & keausan alat tinggi (mesin)' : 'Operasi Normal (Live Stream)',
+          isLive: true,
+        };
+      } else {
+        // Custom CSV live tick based on active features
+        const featuresObj = {};
+        const normObj = {};
+        ds.featureMeta.forEach((fm, idx) => {
+          const baseVal = Number(getRowFeatureValue(lastRow, fm.key)) || 100;
+          const mult = isAnom && idx === 0 ? 1.42 : (1 + (Math.random() - 0.5) * 0.06);
+          featuresObj[fm.key] = Number((baseVal * mult).toFixed(2));
+          normObj[fm.key] = isAnom && idx === 0 ? Number((3.4 + Math.random()).toFixed(2)) : Number(((Math.random() - 0.5) * 0.8).toFixed(2));
+        });
+        const ae = isAnom ? 83 + Math.random() * 14 : 12 + Math.random() * 14;
+        const lstm = isAnom ? 79 + Math.random() * 14 : 11 + Math.random() * 15;
+        const tf = isAnom ? 85 + Math.random() * 12 : 12 + Math.random() * 15;
+        const w = getNormalizedWeights();
+        const fused = Math.min(100, w.ae * ae + w.lstm * lstm + w.tf * tf);
+        newRow = {
+          id: `LIVE-CSV-${Date.now()}-${state.liveTickCount}`,
+          timestamp: nextTs,
+          unit: (lastRow && lastRow.unit) || ds.name,
+          erp_cost_idr: featuresObj[ds.featureMeta[0].key],
+          it_log_events: ds.featureMeta[1] ? featuresObj[ds.featureMeta[1].key] : 0,
+          sensor_metric: ds.featureMeta[2] ? featuresObj[ds.featureMeta[2].key] : 0,
+          features: featuresObj,
+          normFeatures: normObj,
+          actual_anomaly: isAnom ? 1 : 0,
+          rule_flag: 0,
+          score_autoencoder: Number(ae.toFixed(2)),
+          score_lstm: Number(lstm.toFixed(2)),
+          score_transformer: Number(tf.toFixed(2)),
+          fused_risk_score: Number(fused.toFixed(2)),
+          severity: fused >= 70 ? 'Critical' : fused >= 45 ? 'Medium' : 'Low',
+          rootCause: isAnom ? `[LIVE] Deviasi ${ds.featureMeta[0].label}` : 'Operasi Normal (Live Stream)',
+          isLive: true,
+        };
+      }
+
+      state.liveRows.push(newRow);
+      if (state.liveRows.length > 36) state.liveRows.shift();
+      state.selectedDateStr = null;
+      if (state.timelineWindow === 'all') state.timelineWindow = '7d';
+      updateLiveStreamButton();
+      renderAll();
+
+      if (newRow.severity === 'Critical') {
+        addAudit('Live Monitoring', `Deteksi anomali real-time (${newRow.unit}, Skor ${fmtDec(newRow.fused_risk_score, 1)}): ${newRow.rootCause}`, false);
+        showToast(L(`ANOMALI LIVE TERDETEKSI! Skor ${fmtDec(newRow.fused_risk_score, 1)} — ${newRow.unit}`, `LIVE ANOMALY DETECTED! Score ${fmtDec(newRow.fused_risk_score, 1)} — ${newRow.unit}`), 'warn');
+      }
+    }
+
+    function toggleLiveStream() {
+      if (state.liveActive) {
+        stopLiveStream(false);
+        addAudit('Live Monitoring', `Menghentikan simulasi live stream (${state.liveRows.length} titik diterima)`);
+        showToast(L('Simulasi Live Stream dihentikan.', 'Live Stream simulation paused.'), 'info');
+        return;
+      }
+      state.liveActive = true;
+      updateLiveStreamButton();
+      addAudit('Live Monitoring', `Memulai simulasi real-time streaming pada ${getActiveDataset().name}`);
+      showToast(L('Live Stream real-time aktif — memantau telemetri tiap 2,2 detik.', 'Real-time Live Stream started — polling every 2.2s.'), 'success');
+      pushLiveTick();
+      state.liveTimer = setInterval(pushLiveTick, 2200);
     }
 
     const getSevLabel = (sev) => ({
@@ -2517,6 +2732,7 @@
     }
 
     function handleDatasetChange(key) {
+      stopLiveStream(true);
       state.datasetKey = key;
       const selEl = document.getElementById('dataset-selector');
       if (selEl && selEl.value !== key) selEl.value = key;
@@ -2908,6 +3124,7 @@
       badge.textContent = SEV_LABELS[row.severity] || row.severity;
       badge.className = row.severity === 'Critical' ? 'text-xs font-bold text-rose-600' : row.severity === 'Medium' ? 'text-xs font-bold text-ink' : 'text-xs font-semibold text-slate-400';
       document.getElementById('drawer-status-pill').textContent = STATUS_LABELS[tr.status] || tr.status;
+      renderDrawerXai(ds, row, rows);
       document.getElementById('drawer-features').innerHTML = ds.featureMeta.map((fm) => {
         const rawVal = getRowFeatureValue(row, fm.key);
         const normVal = row.normFeatures && Object.prototype.hasOwnProperty.call(row.normFeatures, fm.key) ? row.normFeatures[fm.key] : null;
@@ -2947,6 +3164,59 @@
       document.getElementById('detail-drawer-backdrop').classList.remove('hidden');
       const drawer = document.getElementById('detail-drawer');
       drawer.classList.remove('slide-over-enter'); drawer.classList.add('slide-over-open');
+    }
+
+    function renderDrawerXai(ds, row, rows) {
+      const barsEl = document.getElementById('drawer-xai-bars');
+      const takeawayEl = document.getElementById('drawer-xai-takeaway');
+      if (!barsEl || !takeawayEl) return;
+
+      const normalRows = rows.filter((r) => r.actual_anomaly === 0 && r.severity === 'Low');
+      const refRows = normalRows.length >= 10 ? normalRows : rows;
+
+      const scores = ds.featureMeta.map((fm) => {
+        let z = 0;
+        if (row.normFeatures && Object.prototype.hasOwnProperty.call(row.normFeatures, fm.key)) {
+          z = Math.abs(Number(row.normFeatures[fm.key]) || 0);
+        } else {
+          const vals = refRows.map((r) => Number(getRowFeatureValue(r, fm.key))).filter((v) => Number.isFinite(v));
+          const mean = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
+          const variance = vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (vals.length || 1);
+          const std = Math.sqrt(variance) || 1;
+          const cur = Number(getRowFeatureValue(row, fm.key));
+          z = Number.isFinite(cur) ? Math.abs(cur - mean) / std : 0;
+        }
+        return { label: fm.label, domain: fm.domain || fm.tag || '', z: Math.max(0.05, z) };
+      });
+
+      const totalZ = scores.reduce((a, s) => a + s.z, 0) || 1;
+      const contribs = scores
+        .map((s) => ({ ...s, pct: (s.z / totalZ) * 100 }))
+        .sort((a, b) => b.pct - a.pct);
+
+      barsEl.innerHTML = contribs.map((c, idx) => {
+        const isTop = idx === 0;
+        const barColor = isTop && row.severity === 'Critical' ? 'bg-rose-500' : isTop ? 'bg-violetBrand-600' : 'bg-violetBrand-300';
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-ink truncate">${escapeHtml(c.label)}</span>
+              <span class="font-bold shrink-0 ${isTop ? 'text-violetBrand-700' : 'text-slate-500'}">${fmtDec(c.pct, 1)}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white border border-[#ECEEF6] overflow-hidden">
+              <div class="h-full rounded-full ${barColor} transition-all" style="width:${Math.max(4, Math.min(100, c.pct))}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const top = contribs[0];
+      takeawayEl.textContent = top
+        ? L(
+            `Faktor dominan: ${top.label} menyumbang ${fmtDec(top.pct, 1)}% dari total deviasi skor risiko pada kejadian ini.`,
+            `Primary driver: ${top.label} accounts for ${fmtDec(top.pct, 1)}% of the total risk score deviation in this event.`
+          )
+        : '-';
     }
 
     function closeIncidentDrawer() {
@@ -3042,8 +3312,100 @@
         return `<tr class="${isEnsemble ? 'bg-violetBrand-50/70 font-semibold' : 'hover:bg-[#FAF9FF]'}"><td class="py-3.5 px-4 ${isEnsemble ? 'text-violetBrand-800 font-bold' : 'text-ink'}">${r.Model}</td><td class="py-3.5 px-4 text-right">${fmtPct(r.Precision)}</td><td class="py-3.5 px-4 text-right ${isEnsemble ? 'text-violetBrand-700 font-bold' : ''}">${fmtPct(r.Recall)}</td><td class="py-3.5 px-4 text-right ${isEnsemble ? 'text-violetBrand-700 font-bold' : ''}">${fmtPct(r.F1)}</td><td class="py-3.5 px-4 text-right">${fmtPct(r.FPR)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.TP)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.FP)}</td><td class="py-3.5 px-4 text-right">${fmtInt(r.FN)}</td></tr>`;
       }).join('');
 
+      renderConfusionMatrix(viewData);
       renderEvalAdvantageSummary(viewData);
       renderAiAdvisory(viewData);
+    }
+
+    function renderConfusionMatrix(viewData) {
+      const container = document.getElementById('confusion-matrix-grid');
+      const thrTag = document.getElementById('cm-threshold-tag');
+      if (!container) return;
+      const { ds, rows, evalTable } = viewData;
+      const ens = evalTable[evalTable.length - 1];
+      const tp = ens.TP || 0;
+      const fp = ens.FP || 0;
+      const fn = ens.FN || 0;
+      const totalN = (!state.calibration.isCustom && ds.key !== 'CUSTOM_CSV') ? ds.totalRows : rows.length;
+      const tn = Math.max(0, totalN - (tp + fp + fn));
+      const denom = Math.max(1, tp + fp + fn + tn);
+      const specificity = (tn + fp) > 0 ? tn / (tn + fp) : 0;
+      const accuracy = (tp + tn) / denom;
+
+      if (thrTag) thrTag.textContent = `Threshold ${state.calibration.threshold}`;
+
+      container.innerHTML = `
+        <div class="lg:col-span-8 p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+          <div class="grid grid-cols-[96px_1fr_1fr] gap-2 items-stretch text-xs">
+            <div></div>
+            <div class="text-center text-[10px] font-bold uppercase tracking-wider text-slate-500 pb-1">${L('Prediksi Anomali (+)', 'Predicted Anomaly (+)')}</div>
+            <div class="text-center text-[10px] font-bold uppercase tracking-wider text-slate-500 pb-1">${L('Prediksi Normal (−)', 'Predicted Normal (−)')}</div>
+
+            <div class="flex items-center justify-end pr-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 text-right leading-tight">${L('Aktual Anomali', 'Actual Anomaly')}</div>
+            <div class="p-3.5 rounded-xl bg-violetBrand-50 border border-violetBrand-200 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold uppercase text-violetBrand-700">True Positive (TP)</span>
+                <span class="text-[10px] font-semibold text-violetBrand-600">${fmtPct1(tp / denom)}</span>
+              </div>
+              <div class="font-display text-2xl font-extrabold text-violetBrand-700 mt-1">${fmtInt(tp)}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${L('Anomali terdeteksi tepat', 'Correctly detected')}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold uppercase text-rose-600">False Negative (FN)</span>
+                <span class="text-[10px] font-semibold text-rose-500">${fmtPct1(fn / denom)}</span>
+              </div>
+              <div class="font-display text-2xl font-extrabold text-rose-600 mt-1">${fmtInt(fn)}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${L('Anomali terlewat', 'Missed anomalies')}</div>
+            </div>
+
+            <div class="flex items-center justify-end pr-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 text-right leading-tight">${L('Aktual Normal', 'Actual Normal')}</div>
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold uppercase text-amber-700">False Positive (FP)</span>
+                <span class="text-[10px] font-semibold text-amber-600">${fmtPct1(fp / denom)}</span>
+              </div>
+              <div class="font-display text-2xl font-extrabold text-ink mt-1">${fmtInt(fp)}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${L('Normal terdeteksi anomali', 'Normal flagged as anomaly')}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-[#ECEEF6] flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold uppercase text-slate-500">True Negative (TN)</span>
+                <span class="text-[10px] font-semibold text-slate-400">${fmtPct1(tn / denom)}</span>
+              </div>
+              <div class="font-display text-2xl font-extrabold text-ink mt-1">${fmtInt(tn)}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${L('Normal teridentifikasi tepat', 'Correctly cleared')}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6] flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3">${L('Rasio Turunan Matriks', 'Derived Matrix Ratios')}</div>
+            <div class="space-y-2.5 text-xs">
+              <div class="flex items-center justify-between py-1.5 border-b border-[#ECEEF6]">
+                <span class="text-slate-500">Recall / Sensitivity</span>
+                <span class="font-bold text-violetBrand-700">${fmtPct(ens.Recall)}</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b border-[#ECEEF6]">
+                <span class="text-slate-500">Specificity (1 − FPR)</span>
+                <span class="font-bold text-ink">${fmtPct(specificity)}</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b border-[#ECEEF6]">
+                <span class="text-slate-500">Precision (PPV)</span>
+                <span class="font-bold text-ink">${fmtPct(ens.Precision)}</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5">
+                <span class="text-slate-500">Overall Accuracy</span>
+                <span class="font-bold text-ink">${fmtPct(accuracy)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-400 pt-2 border-t border-[#ECEEF6]">
+            ${L(`Total observasi uji: ${fmtInt(denom)} titik data`, `Total evaluated points: ${fmtInt(denom)} records`)}
+          </div>
+        </div>
+      `;
     }
 
     function renderEvalAdvantageSummary(viewData) {
@@ -4126,6 +4488,7 @@
       }
       sel.querySelector('option[value="CUSTOM_CSV"]').textContent = `CSV: ${csvPipeline.fileName} (${activeFeatures.length} Fitur)`;
       sel.value = 'CUSTOM_CSV';
+      stopLiveStream(true);
       state.datasetKey = 'CUSTOM_CSV';
       syncCalendarToDataset(state.customDataset);
       state.calibration = { threshold: 50, ae: 35, lstm: 30, tf: 35, isCustom: false };
@@ -4710,6 +5073,7 @@
     }
 
     function resetDemoData() {
+      stopLiveStream(true);
       localStorage.removeItem(STORAGE_KEY);
       state.triageMap = {}; state.auditLog = [];
       addAudit('Reset Demo', 'Seluruh status triage dan audit log telah diatur ulang', true);
@@ -4896,6 +5260,10 @@
       'Tabel Evaluasi Lengkap 5 Model': 'Complete 5-Model Evaluation Table',
       'Ringkasan Keunggulan ARTIVIGIL vs Sistem Lama': 'Summary of ARTIVIGIL Advantages vs Legacy Rules',
       'Dihitung otomatis dari tabel evaluasi': 'Calculated automatically from evaluation table',
+      'Visualisasi Confusion Matrix 2×2 (ARTIVIGIL Ensemble)': 'Interactive 2×2 Confusion Matrix (ARTIVIGIL Ensemble)',
+      'Menunjukkan distribusi True Positive (TP), False Positive (FP), False Negative (FN), dan True Negative (TN) secara langsung.': 'Displays real-time True Positive (TP), False Positive (FP), False Negative (FN), and True Negative (TN) breakdown.',
+      'Kontribusi Fitur terhadap Skor AI (XAI)': 'Feature Contribution to AI Score (XAI)',
+      'Investigasi Insiden': 'Investigate Incidents',
       'Precision = ketepatan prediksi positif · Recall = rasio anomali terdeteksi · FPR = False Positive Rate · TP = True Positive · FP = False Positive · FN = False Negative': 'Precision = positive predictive value · Recall = anomaly detection rate · FPR = False Positive Rate · TP = True Positive · FP = False Positive · FN = False Negative',
       'Cara Kerja Deteksi AI (6 Tahap)': 'How AI Detection Works (6 Stages)',
       'Data Masuk': 'Data Ingestion',
@@ -5019,7 +5387,7 @@
 
     const _origTextMap = new WeakMap();
     const _origPlaceholderMap = new WeakMap();
-    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge']);
+    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'cm-threshold-tag']);
 
     function applyStaticI18n() {
       const toEn = state.lang === 'en';
@@ -5071,6 +5439,7 @@
       document.documentElement.lang = state.lang;
       try { localStorage.setItem(LANG_STORAGE_KEY, state.lang); } catch {}
       updateLangButtons();
+      updateLiveStreamButton();
       applyStaticI18n();
       const themeLabelEl = document.getElementById('sidebar-theme-label');
       if (themeLabelEl) themeLabelEl.textContent = document.documentElement.classList.contains('dark') ? L('Gelap', 'Dark') : L('Terang', 'Light');
