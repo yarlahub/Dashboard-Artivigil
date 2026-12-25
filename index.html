@@ -321,9 +321,11 @@
       }
       #executive-print-report {
         display: block !important;
-        font-family: 'Inter', system-ui, sans-serif;
-        color: #1E1B4B !important;
+        font-family: 'Calibri', 'Arial', 'Inter', sans-serif;
+        color: #111827 !important;
         background: #FFFFFF !important;
+        font-size: 9.5pt;
+        line-height: 1.45;
       }
       #executive-print-report .rpt-card,
       #executive-print-report .rpt-section {
@@ -333,29 +335,30 @@
       #executive-print-report .rpt-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 9.5pt;
+        font-size: 8.8pt;
       }
       #executive-print-report .rpt-table th {
-        background: #F4F2FF !important;
-        color: #1E1B4B !important;
+        background: #F3F4F6 !important;
+        color: #111827 !important;
         text-align: left;
-        padding: 6px 8px;
-        border: 1px solid #DDD8F8;
+        padding: 5.5px 7px;
+        border: 1px solid #9CA3AF;
         font-weight: 700;
-        font-size: 8.5pt;
+        font-size: 8pt;
         text-transform: uppercase;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.02em;
       }
       #executive-print-report .rpt-table td {
-        padding: 5.5px 8px;
-        border: 1px solid #E6E8F2;
-        color: #1E293B !important;
+        padding: 5px 7px;
+        border: 1px solid #D1D5DB;
+        color: #111827 !important;
         vertical-align: top;
       }
       #executive-print-report .rpt-table tr.rpt-highlight td {
-        background: #F6F4FF !important;
+        background: #F9FAFB !important;
         font-weight: 700;
-        color: #4733B3 !important;
+        border-top: 1.5px solid #1B2A4A;
+        border-bottom: 1.5px solid #1B2A4A;
       }
     }
   </style>
@@ -3961,280 +3964,7 @@
       addAudit('Ekspor JSON', `Mengekspor artivigil_evaluation_summary.json untuk ${ds.name}`);
       showToast('Ringkasan evaluasi JSON berhasil diunduh.', 'success');
     }
-    function buildExecutivePrintReport() {
-      const container = document.getElementById('executive-print-report');
-      if (!container) return;
-      const viewData = computeActiveViewData();
-      const { ds, rows, evalTable, severityDist } = viewData;
-      const adv = generateAiAdvisory(viewData);
-      const rule = evalTable[0];
-      const ens = evalTable[evalTable.length - 1];
-      const w = getNormalizedWeights();
-      const mult = rule.Recall > 0 ? (ens.Recall / rule.Recall) : 1;
-      const now = new Date();
-      const pad2 = (n) => String(n).padStart(2, '0');
-      const docNo = `RPT-AV-${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}-${pad2(now.getHours())}${pad2(now.getMinutes())}`;
-      const printedAt = now.toLocaleString(isEn() ? 'en-US' : 'id-ID', { dateStyle: 'long', timeStyle: 'short' });
-      const preparerName = (state.user && state.user.name) ? state.user.name : ROLE_LABELS[state.role];
-      const preparerRole = ROLE_LABELS[state.role];
-
-      const topIncidents = rows
-        .filter((r) => r.severity === 'Critical' || r.severity === 'Medium')
-        .sort((a, b) => b.fused_risk_score - a.fused_risk_score)
-        .slice(0, 10);
-
-      const recentAudit = state.auditLog.slice(0, 10);
-      const sc = adv.suggested_calibration;
-
-      const statusBadgeBg = adv.status_tone === 'danger' ? '#FEE2E2' : adv.status_tone === 'warn' ? '#FEF3C7' : '#EDE9FE';
-      const statusBadgeFg = adv.status_tone === 'danger' ? '#B91C1C' : adv.status_tone === 'warn' ? '#B45309' : '#5842D6';
-
-      container.innerHTML = `
-        <!-- 1. OFFICIAL DOCUMENT HEADER -->
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; border-bottom:2.5px solid #6C5CE7; padding-bottom:12px; margin-bottom:16px;">
-          <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
-            <svg width="42" height="42" viewBox="0 0 64 64" style="flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">
-              <rect width="64" height="64" rx="14" fill="#6C5CE7"/>
-              <path d="M19 42L32 16L45 42" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              <rect x="28" y="34" width="8" height="8" rx="2" transform="rotate(45 32 38)" fill="#FBBF24"/>
-            </svg>
-            <div style="min-width:0;">
-              <div style="font-size:13.5pt; font-weight:800; color:#1E1B4B; letter-spacing:-0.01em; line-height:1.2;">
-                ${L('LAPORAN EKSEKUTIF DETEKSI DINI ANOMALI BUMN', 'SOE EXECUTIVE ANOMALY & RISK REPORT')}
-              </div>
-              <div style="font-size:8.5pt; color:#64748B; margin-top:3px;">
-                ARTIVIGIL • AI-Based Financial &amp; Operational Risk Monitoring
-              </div>
-            </div>
-          </div>
-          <div style="text-align:right; font-size:8pt; color:#475569; line-height:1.45; flex-shrink:0; white-space:nowrap;">
-            <div style="font-weight:700; color:#5842D6;">${escapeHtml(docNo)}</div>
-            <div>${escapeHtml(printedAt)}</div>
-            <div style="font-size:7pt; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:0.05em;">${L('INTERNAL — RAHASIA BUMN', 'INTERNAL — CONFIDENTIAL')}</div>
-          </div>
-        </div>
-
-        <!-- ENTITY & PREPARER METADATA BAR -->
-        <div class="rpt-card" style="display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:10px; background:#F8F8FD; border:1px solid #E2E0F5; border-radius:10px; padding:10px 12px; margin-bottom:16px; font-size:8.8pt;">
-          <div>
-            <div style="font-size:7.5pt; text-transform:uppercase; color:#64748B; font-weight:700;">${L('Entitas / Dataset Aktif', 'Active Entity / Dataset')}</div>
-            <div style="font-weight:700; color:#1E1B4B; margin-top:2px;">${escapeHtml(ds.name)}</div>
-            <div style="font-size:8pt; color:#64748B;">${fmtInt(ds.totalRows)} ${L('titik data dievaluasi', 'records evaluated')} • ${escapeHtml(adv.source_mode)}</div>
-          </div>
-          <div>
-            <div style="font-size:7.5pt; text-transform:uppercase; color:#64748B; font-weight:700;">${L('Konfigurasi Model AI', 'AI Model Configuration')}</div>
-            <div style="font-weight:700; color:#1E1B4B; margin-top:2px;">${L('Batas Peringatan', 'Threshold')}: ${state.calibration.threshold}</div>
-            <div style="font-size:8pt; color:#64748B;">AE ${Math.round(w.ae * 100)}% · LSTM ${Math.round(w.lstm * 100)}% · TF ${Math.round(w.tf * 100)}%</div>
-          </div>
-          <div>
-            <div style="font-size:7.5pt; text-transform:uppercase; color:#64748B; font-weight:700;">${L('Disusun Oleh', 'Prepared By')}</div>
-            <div style="font-weight:700; color:#1E1B4B; margin-top:2px;">${escapeHtml(preparerName)}</div>
-            <div style="font-size:8pt; color:#64748B;">${escapeHtml(preparerRole)}</div>
-          </div>
-        </div>
-
-        <!-- 2. EXECUTIVE SUMMARY & 4 KPI CARDS -->
-        <div class="rpt-section" style="margin-bottom:16px;">
-          <div style="font-size:10.5pt; font-weight:800; color:#1E1B4B; margin-bottom:8px;">
-            1. ${L('Ringkasan Eksekutif & Indikator Kinerja Utama (KPI)', 'Executive Summary & Key Performance Indicators')}
-          </div>
-          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:10px;">
-            <div style="border:1px solid #E2E0F5; border-radius:10px; padding:9px 10px; background:#FFFFFF;">
-              <div style="font-size:7.5pt; color:#64748B; font-weight:700; text-transform:uppercase;">${L('Daya Tangkap AI', 'AI Recall Rate')}</div>
-              <div style="font-size:15pt; font-weight:800; color:#5842D6; margin-top:2px;">${fmtPct(ens.Recall)}</div>
-              <div style="font-size:7.8pt; color:#64748B;">${fmtDec(mult, 1)}x vs ${fmtPct(rule.Recall)} ${L('manual', 'legacy')}</div>
-            </div>
-            <div style="border:1px solid #E2E0F5; border-radius:10px; padding:9px 10px; background:#FFFFFF;">
-              <div style="font-size:7.5pt; color:#64748B; font-weight:700; text-transform:uppercase;">${L('Akurasi AI (F1)', 'AI Accuracy (F1)')}</div>
-              <div style="font-size:15pt; font-weight:800; color:#1E1B4B; margin-top:2px;">${fmtPct(ens.F1)}</div>
-              <div style="font-size:7.8pt; color:#64748B;">${L('Tepat', 'Prec')} ${fmtPct(ens.Precision)} · FPR ${fmtPct(ens.FPR)}</div>
-            </div>
-            <div style="border:1px solid #E2E0F5; border-radius:10px; padding:9px 10px; background:#FFFFFF;">
-              <div style="font-size:7.5pt; color:#64748B; font-weight:700; text-transform:uppercase;">${L('Peringatan Aktif', 'Active Alerts')}</div>
-              <div style="font-size:15pt; font-weight:800; color:#E11D48; margin-top:2px;">${fmtInt(severityDist.Critical)} <span style="font-size:9pt; color:#64748B; font-weight:600;">/ ${fmtInt(severityDist.Medium)} ${L('Waspada', 'Warn')}</span></div>
-              <div style="font-size:7.8pt; color:#64748B;">${fmtInt(severityDist.Low)} ${L('kondisi normal', 'normal points')}</div>
-            </div>
-            <div style="border:1px solid #E2E0F5; border-radius:10px; padding:9px 10px; background:#FFFFFF;">
-              <div style="font-size:7.5pt; color:#64748B; font-weight:700; text-transform:uppercase;">${escapeHtml(L(ds.riskLabel, ds.key === 'AI4I_2020_PUBLIC' ? 'Machine Failures' : 'Risk Exposure'))}</div>
-              <div style="font-size:15pt; font-weight:800; color:#1E1B4B; margin-top:2px;">${escapeHtml(ds.riskValue)}</div>
-              <div style="font-size:7.8pt; color:#64748B;">${escapeHtml(ds.riskSub)}</div>
-            </div>
-          </div>
-
-          <div style="background:#F6F4FF; border:1px solid #DDD8F8; border-left:4px solid #6C5CE7; border-radius:8px; padding:10px 12px; font-size:9.2pt; line-height:1.55;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <strong style="color:#4733B3; font-size:8.5pt; text-transform:uppercase;">${L('Ringkasan Utama dari AI', 'AI Executive Summary')}</strong>
-              <span style="background:${statusBadgeBg}; color:${statusBadgeFg}; font-size:7.8pt; font-weight:700; padding:2px 8px; border-radius:999px;">${escapeHtml(adv.status)}</span>
-            </div>
-            <div style="color:#1E1B4B;">${escapeHtml(adv.executive_summary)}</div>
-          </div>
-        </div>
-
-        <!-- 3. AI RECOMMENDATIONS & ACTION PLAN -->
-        <div class="rpt-section" style="margin-bottom:16px;">
-          <div style="font-size:10.5pt; font-weight:800; color:#1E1B4B; margin-bottom:8px;">
-            2. ${L('Saran & Rencana Tindak Lanjut AI', 'AI Recommendations & Action Plan')}
-          </div>
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; font-size:8.4pt; line-height:1.45;">
-            <div style="border:1px solid #E2E0F5; border-radius:8px; padding:9px 10px;">
-              <div style="font-weight:700; color:#1E1B4B; margin-bottom:5px;">${L('Tindakan Tim Keuangan & Audit', 'Finance & Audit Actions')}</div>
-              <ul style="margin:0; padding-left:14px; color:#334155;">
-                ${adv.financial_recommendations.map((item) => `<li style="margin-bottom:3px;">${escapeHtml(item)}</li>`).join('')}
-              </ul>
-            </div>
-            <div style="border:1px solid #E2E0F5; border-radius:8px; padding:9px 10px;">
-              <div style="font-weight:700; color:#1E1B4B; margin-bottom:5px;">${L('Penyetelan Model AI', 'AI Model Tuning')}</div>
-              <ul style="margin:0; padding-left:14px; color:#334155;">
-                ${adv.calibration_recommendation.map((item) => `<li style="margin-bottom:3px;">${escapeHtml(item)}</li>`).join('')}
-              </ul>
-              <div style="margin-top:6px; padding-top:5px; border-top:1px dashed #CBD5E1; font-weight:700; color:#5842D6; font-size:8pt;">
-                ${L('Target:', 'Target:')} ${L('Batas', 'Threshold')} ${sc.threshold} | AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%
-              </div>
-            </div>
-            <div style="border:1px solid #E2E0F5; border-radius:8px; padding:9px 10px;">
-              <div style="font-weight:700; color:#1E1B4B; margin-bottom:5px;">${L('Prioritas Kerja & Tata Kelola', 'Team Priorities & Governance')}</div>
-              <ul style="margin:0; padding-left:14px; color:#334155;">
-                ${adv.governance_recommendations.map((item) => `<li style="margin-bottom:3px;">${escapeHtml(item)}</li>`).join('')}
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. TOP 10 PRIORITY INCIDENTS -->
-        <div class="rpt-section" style="margin-bottom:16px;">
-          <div style="font-size:10.5pt; font-weight:800; color:#1E1B4B; margin-bottom:6px;">
-            3. ${L('Daftar 10 Temuan Risiko Tertinggi (Prioritas Investigasi)', 'Top 10 Highest-Risk Findings (Investigation Priority)')}
-          </div>
-          <table class="rpt-table">
-            <thead>
-              <tr>
-                <th>${L('Waktu', 'Timestamp')}</th>
-                <th>${L('Unit', 'Unit')}</th>
-                <th style="text-align:right;">${L('Skor', 'Score')}</th>
-                <th>${L('Tingkat', 'Level')}</th>
-                <th>${L('Dugaan Penyebab & Catatan', 'Probable Cause & Notes')}</th>
-                <th>${L('Sistem Lama', 'Legacy')}</th>
-                <th>${L('Status', 'Status')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${topIncidents.length === 0
-                ? `<tr><td colspan="7" style="text-align:center; color:#64748B;">${L('Tidak ada temuan Kritis/Waspada pada konfigurasi saat ini.', 'No Critical/Warning findings under current settings.')}</td></tr>`
-                : topIncidents.map((r) => {
-                    const tr = getIncidentTriage(r.id);
-                    const latestNote = tr.notes && tr.notes.length ? `<div style="font-size:7.8pt; color:#5842D6; margin-top:2px;">${L('Catatan:', 'Note:')} ${escapeHtml(tr.notes[0].text)}</div>` : '';
-                    const legacyTxt = (r.rule_flag === 0 && r.fused_risk_score >= state.calibration.threshold)
-                      ? L('Lolos sistem lama', 'Missed by legacy')
-                      : (r.rule_flag === 1 ? L('Terdeteksi', 'Caught') : 'Normal');
-                    return `
-                      <tr>
-                        <td style="white-space:nowrap; font-family:monospace; font-size:8.3pt;">${escapeHtml(r.timestamp)}</td>
-                        <td style="white-space:nowrap; font-weight:600;">${escapeHtml(r.unit)}</td>
-                        <td style="text-align:right; font-weight:700; color:${r.severity === 'Critical' ? '#E11D48' : '#1E1B4B'};">${fmtDec(r.fused_risk_score, 1)}</td>
-                        <td style="font-weight:700; color:${r.severity === 'Critical' ? '#E11D48' : '#B45309'};">${escapeHtml(SEV_LABELS[r.severity] || r.severity)}</td>
-                        <td>${escapeHtml(r.rootCause)}${latestNote}</td>
-                        <td style="white-space:nowrap; color:${legacyTxt.includes('Lolos') || legacyTxt.includes('Missed') ? '#5842D6' : '#475569'}; font-weight:600;">${escapeHtml(legacyTxt)}</td>
-                        <td style="white-space:nowrap;">${escapeHtml(STATUS_LABELS[tr.status] || tr.status)}</td>
-                      </tr>
-                    `;
-                  }).join('')}
-            </tbody>
-          </table>
-        </div>
-
-        <!-- 5. 5-MODEL EVALUATION BENCHMARK TABLE -->
-        <div class="rpt-section" style="margin-bottom:16px;">
-          <div style="font-size:10.5pt; font-weight:800; color:#1E1B4B; margin-bottom:6px;">
-            4. ${L('Perbandingan Evaluasi 5 Model AI vs Sistem Lama', '5-Model AI Evaluation Benchmark vs Legacy Rules')}
-          </div>
-          <table class="rpt-table">
-            <thead>
-              <tr>
-                <th>Model</th>
-                <th style="text-align:right;">Precision</th>
-                <th style="text-align:right;">Recall (ADR)</th>
-                <th style="text-align:right;">F1-Score</th>
-                <th style="text-align:right;">FPR</th>
-                <th style="text-align:right;">TP</th>
-                <th style="text-align:right;">FP</th>
-                <th style="text-align:right;">FN</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${evalTable.map((row, idx) => `
-                <tr class="${idx === evalTable.length - 1 ? 'rpt-highlight' : ''}">
-                  <td>${escapeHtml(row.Model)}</td>
-                  <td style="text-align:right;">${fmtPct(row.Precision)}</td>
-                  <td style="text-align:right;">${fmtPct(row.Recall)}</td>
-                  <td style="text-align:right;">${fmtPct(row.F1)}</td>
-                  <td style="text-align:right;">${fmtPct(row.FPR)}</td>
-                  <td style="text-align:right;">${fmtInt(row.TP)}</td>
-                  <td style="text-align:right;">${fmtInt(row.FP)}</td>
-                  <td style="text-align:right;">${fmtInt(row.FN)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-
-        <!-- 6. RECENT SPI AUDIT TRAIL -->
-        <div class="rpt-section" style="margin-bottom:18px;">
-          <div style="font-size:10.5pt; font-weight:800; color:#1E1B4B; margin-bottom:6px;">
-            5. ${L('Ringkasan Jejak Aktivitas Audit SPI (10 Terbaru)', 'Recent SPI Audit Activity Trail (Latest 10)')}
-          </div>
-          <table class="rpt-table">
-            <thead>
-              <tr>
-                <th>${L('Waktu', 'Timestamp')}</th>
-                <th>${L('Peran RBAC', 'RBAC Role')}</th>
-                <th>${L('Kategori', 'Category')}</th>
-                <th>${L('Detail Aktivitas', 'Activity Details')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${recentAudit.map((item) => `
-                <tr>
-                  <td style="white-space:nowrap; font-family:monospace; font-size:8.3pt;">${escapeHtml(item.timestamp)}</td>
-                  <td style="white-space:nowrap; font-weight:600;">${escapeHtml(item.role)}</td>
-                  <td style="white-space:nowrap; color:#5842D6; font-weight:600;">${escapeHtml(item.category)}</td>
-                  <td>${escapeHtml(item.detail)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-
-        <!-- 7. SIGN-OFF / APPROVAL BLOCK -->
-        <div class="rpt-section" style="margin-top:20px; padding-top:14px; border-top:1.5px solid #CBD5E1;">
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; text-align:center; font-size:8.8pt;">
-            <div>
-              <div style="color:#64748B;">${L('Disusun oleh,', 'Prepared by,')}</div>
-              <div style="font-weight:700; color:#1E1B4B; margin-top:2px;">${L('Tim Analisis Risiko / SOC', 'Risk Analysis / SOC Team')}</div>
-              <div style="height:52px; border-bottom:1px solid #94A3B8; margin:0 16px;"></div>
-              <div style="font-size:8pt; color:#64748B; margin-top:4px;">${escapeHtml(preparerName)}</div>
-            </div>
-            <div>
-              <div style="color:#64748B;">${L('Diperiksa oleh,', 'Reviewed by,')}</div>
-              <div style="font-weight:700; color:#1E1B4B; margin-top:2px;">${L('Kepala Satuan Pengawasan Intern (SPI)', 'Head of Internal Audit (SPI)')}</div>
-              <div style="height:52px; border-bottom:1px solid #94A3B8; margin:0 16px;"></div>
-              <div style="font-size:8pt; color:#64748B; margin-top:4px;">( ........................................ )</div>
-            </div>
-            <div>
-              <div style="color:#64748B;">${L('Diketahui / Disetujui oleh,', 'Approved by,')}</div>
-              <div style="font-weight:700; color:#1E1B4B; margin-top:2px;">${L('Direktur Risiko & Manajemen', 'Director of Risk & Management')}</div>
-              <div style="height:52px; border-bottom:1px solid #94A3B8; margin:0 16px;"></div>
-              <div style="font-size:8pt; color:#64748B; margin-top:4px;">( ........................................ )</div>
-            </div>
-          </div>
-          <div style="margin-top:14px; display:flex; justify-content:space-between; font-size:7.5pt; color:#94A3B8;">
-            <span>ARTIVIGIL • ${L('Kepatuhan Tata Kelola Risiko BUMN — Permen BUMN PER-2/MBU/03/2023', 'SOE Risk Governance Compliance — Regulation PER-2/MBU/03/2023')}</span>
-            <span>${escapeHtml(docNo)}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function exportWordAuditReport() {
+    function buildFormalAuditReportBody(isWord = false) {
       const viewData = computeActiveViewData();
       const { ds, rows, evalTable, severityDist } = viewData;
       const adv = generateAiAdvisory(viewData);
@@ -4245,7 +3975,8 @@
       const now = new Date();
       const pad2 = (n) => String(n).padStart(2, '0');
       const dateSlug = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}`;
-      const docNo = `RPT-AV-${dateSlug}-${pad2(now.getHours())}${pad2(now.getMinutes())}`;
+      const docNo = `LHA/AV/${now.getFullYear()}/${pad2(now.getMonth() + 1)}/${pad2(now.getDate())}-${pad2(now.getHours())}${pad2(now.getMinutes())}`;
+      const dateOnly = now.toLocaleDateString(isEn() ? 'en-US' : 'id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
       const printedAt = now.toLocaleString(isEn() ? 'en-US' : 'id-ID', { dateStyle: 'long', timeStyle: 'short' });
       const preparerName = (state.user && state.user.name) ? state.user.name : ROLE_LABELS[state.role];
       const preparerRole = ROLE_LABELS[state.role];
@@ -4257,14 +3988,292 @@
         .slice(0, 10);
       const recentAudit = state.auditLog.slice(0, 10);
 
-      // Pure table-based HTML optimized specifically for Microsoft Word, Google Docs & LibreOffice Writer
+      const tblClass = isWord ? '' : ' class="rpt-table"';
+      const secClass = isWord ? '' : ' class="rpt-section"';
+      const secStyle = 'font-size:10.5pt; font-weight:700; color:#1B2A4A; text-transform:uppercase; letter-spacing:0.03em; border-bottom:1.5px solid #1B2A4A; padding-bottom:3px; margin:16px 0 8px 0;';
+
+      const bodyHtml = `
+        <!-- KOP DOKUMEN RESMI KORPORASI -->
+        <table style="width:100%; border-collapse:collapse; border-bottom:2.5px solid #1B2A4A; margin-bottom:2px;">
+          <tr>
+            <td style="border:none; padding:0 0 8px 0; vertical-align:bottom;">
+              <div style="font-size:8.5pt; font-weight:700; color:#4B5563; letter-spacing:0.08em; text-transform:uppercase;">
+                ARTIVIGIL &mdash; ${L('SISTEM MONITORING RISIKO & DETEKSI ANOMALI BUMN', 'SOE RISK MONITORING & ANOMALY DETECTION SYSTEM')}
+              </div>
+              <div style="font-size:13.5pt; font-weight:700; color:#111827; margin-top:3px; letter-spacing:0.01em;">
+                ${L('LAPORAN HASIL MONITORING & EVALUASI ANOMALI KINERJA', 'EXECUTIVE RISK MONITORING & ANOMALY AUDIT REPORT')}
+              </div>
+            </td>
+            <td style="border:none; padding:0 0 8px 12px; text-align:right; vertical-align:bottom; white-space:nowrap; width:1%;">
+              <div style="display:inline-block; border:1px solid #1B2A4A; padding:2px 8px; font-size:7.5pt; font-weight:700; color:#1B2A4A; letter-spacing:0.06em; text-transform:uppercase;">
+                ${L('RAHASIA / INTERNAL', 'CONFIDENTIAL')}
+              </div>
+              <div style="font-size:8pt; color:#4B5563; margin-top:4px;">${escapeHtml(docNo)}</div>
+            </td>
+          </tr>
+        </table>
+        <div style="border-top:1px solid #9CA3AF; margin-bottom:12px;"></div>
+
+        <!-- TABEL METADATA DOKUMEN (GAYA MEMO KORPORASI) -->
+        <table${tblClass} style="width:100%; border-collapse:collapse; margin-bottom:12px; font-size:8.8pt;">
+          <tr>
+            <td style="width:20%; background:#F3F4F6; font-weight:700; border:1px solid #D1D5DB; padding:5px 7px;">${L('Entitas / Unit', 'Entity / Unit')}</td>
+            <td style="width:32%; border:1px solid #D1D5DB; padding:5px 7px;"><strong>${escapeHtml(ds.name)}</strong></td>
+            <td style="width:20%; background:#F3F4F6; font-weight:700; border:1px solid #D1D5DB; padding:5px 7px;">${L('Tanggal Laporan', 'Report Date')}</td>
+            <td style="width:28%; border:1px solid #D1D5DB; padding:5px 7px;">${escapeHtml(printedAt)}</td>
+          </tr>
+          <tr>
+            <td style="background:#F3F4F6; font-weight:700; border:1px solid #D1D5DB; padding:5px 7px;">${L('Disusun Oleh', 'Prepared By')}</td>
+            <td style="border:1px solid #D1D5DB; padding:5px 7px;">${escapeHtml(preparerName)} (${escapeHtml(preparerRole)})</td>
+            <td style="background:#F3F4F6; font-weight:700; border:1px solid #D1D5DB; padding:5px 7px;">${L('Parameter Model', 'Model Parameters')}</td>
+            <td style="border:1px solid #D1D5DB; padding:5px 7px;">${L('Batas', 'Threshold')} ${state.calibration.threshold} | AE ${Math.round(w.ae * 100)}%, LSTM ${Math.round(w.lstm * 100)}%, TF ${Math.round(w.tf * 100)}%</td>
+          </tr>
+          <tr>
+            <td style="background:#F3F4F6; font-weight:700; border:1px solid #D1D5DB; padding:5px 7px;">${L('Cakupan Data', 'Data Scope')}</td>
+            <td style="border:1px solid #D1D5DB; padding:5px 7px;">${fmtInt(ds.totalRows)} ${L('titik observasi', 'observations')} (${escapeHtml(adv.source_mode)})</td>
+            <td style="background:#F3F4F6; font-weight:700; border:1px solid #D1D5DB; padding:5px 7px;">${L('Dasar Kepatuhan', 'Compliance Basis')}</td>
+            <td style="border:1px solid #D1D5DB; padding:5px 7px;">Permen BUMN PER-2/MBU/03/2023</td>
+          </tr>
+        </table>
+
+        <!-- BAB I. RINGKASAN EKSEKUTIF -->
+        <div${secClass}>
+          <div style="${secStyle}">I. ${L('Ringkasan Eksekutif', 'Executive Summary')}</div>
+          <p style="margin:0 0 8px 0; text-align:justify; font-size:9.3pt; color:#111827;">
+            ${escapeHtml(adv.executive_summary)}
+            ${L('Status kesiapan model saat ini dinilai:', 'Current model readiness assessment:')} <strong>${escapeHtml(adv.status)}</strong>.
+          </p>
+          <table${tblClass} style="width:100%; border-collapse:collapse; margin-bottom:6px;">
+            <thead>
+              <tr>
+                <th style="width:25%;">${L('Daya Tangkap (Recall)', 'Detection Recall')}</th>
+                <th style="width:25%;">${L('Akurasi Gabungan (F1)', 'Combined F1-Score')}</th>
+                <th style="width:25%;">${L('Distribusi Peringatan', 'Alert Distribution')}</th>
+                <th style="width:25%;">${escapeHtml(L(ds.riskLabel, ds.key === 'AI4I_2020_PUBLIC' ? 'Machine Failures' : 'Risk Exposure'))}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div style="font-size:12pt; font-weight:700; color:#111827;">${fmtPct(ens.Recall)}</div>
+                  <div style="font-size:8pt; color:#4B5563;">${fmtDec(mult, 2)}x ${L('dibanding sistem lama', 'vs legacy rules')} (${fmtPct(rule.Recall)})</div>
+                </td>
+                <td>
+                  <div style="font-size:12pt; font-weight:700; color:#111827;">${fmtPct(ens.F1)}</div>
+                  <div style="font-size:8pt; color:#4B5563;">Precision ${fmtPct(ens.Precision)} | FPR ${fmtPct(ens.FPR)}</div>
+                </td>
+                <td>
+                  <div style="font-size:12pt; font-weight:700; color:#111827;">${fmtInt(severityDist.Critical)} ${L('Kritis', 'Critical')}</div>
+                  <div style="font-size:8pt; color:#4B5563;">${fmtInt(severityDist.Medium)} ${L('Waspada', 'Warning')} | ${fmtInt(severityDist.Low)} Normal</div>
+                </td>
+                <td>
+                  <div style="font-size:12pt; font-weight:700; color:#111827;">${escapeHtml(ds.riskValue)}</div>
+                  <div style="font-size:8pt; color:#4B5563;">${escapeHtml(ds.riskSub)}</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- BAB II. REKOMENDASI PENGENDALIAN RISIKO & TINDAK LANJUT -->
+        <div${secClass}>
+          <div style="${secStyle}">II. ${L('Rekomendasi Pengendalian Risiko & Tindak Lanjut', 'Risk Control Recommendations & Action Plan')}</div>
+          <table${tblClass} style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="width:24%;">${L('Bidang / Fokus', 'Area / Focus')}</th>
+                <th style="width:54%;">${L('Uraian Rekomendasi Tindak Lanjut', 'Recommended Actions')}</th>
+                <th style="width:22%;">${L('Target / Penanggung Jawab', 'Target / Owner')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>${L('1. Keuangan & Audit SPI', '1. Finance & Internal Audit')}</strong></td>
+                <td>
+                  <ul style="margin:0; padding-left:15px;">
+                    ${adv.financial_recommendations.map((x) => `<li style="margin-bottom:2px;">${escapeHtml(x)}</li>`).join('')}
+                  </ul>
+                </td>
+                <td>${L('Divisi Keuangan & SPI Unit', 'Finance Division & Unit SPI')}</td>
+              </tr>
+              <tr>
+                <td><strong>${L('2. Kalibrasi Sistem Deteksi', '2. Detection Model Tuning')}</strong></td>
+                <td>
+                  <ul style="margin:0; padding-left:15px;">
+                    ${adv.calibration_recommendation.map((x) => `<li style="margin-bottom:2px;">${escapeHtml(x)}</li>`).join('')}
+                  </ul>
+                </td>
+                <td><strong>${L('Batas', 'Threshold')} ${sc.threshold}</strong><br/><span style="font-size:8pt; color:#4B5563;">AE ${sc.ae}% · LSTM ${sc.lstm}% · TF ${sc.tf}%</span></td>
+              </tr>
+              <tr>
+                <td><strong>${L('3. Tata Kelola & SLA', '3. Governance & SLA')}</strong></td>
+                <td>
+                  <ul style="margin:0; padding-left:15px;">
+                    ${adv.governance_recommendations.map((x) => `<li style="margin-bottom:2px;">${escapeHtml(x)}</li>`).join('')}
+                  </ul>
+                </td>
+                <td>${L('SLA Kritis <= 2 Jam', 'Critical SLA <= 2 Hrs')}<br/><span style="font-size:8pt; color:#4B5563;">PER-2/MBU/03/2023</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- BAB III. DAFTAR TEMUAN ANOMALI PRIORITAS (KERTAS KERJA SPI) -->
+        <div${secClass}>
+          <div style="${secStyle}">III. ${L('Daftar Temuan Anomali Prioritas (Kertas Kerja Verifikasi SPI)', 'Priority Anomaly Findings (SPI Verification Workpaper)')}</div>
+          <table${tblClass} style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="width:4%; text-align:center;">No</th>
+                <th style="width:14%;">${L('Waktu', 'Timestamp')}</th>
+                <th style="width:15%;">${L('Unit Operasional', 'Unit')}</th>
+                <th style="width:7%; text-align:right;">${L('Skor', 'Score')}</th>
+                <th style="width:9%;">${L('Tingkat', 'Level')}</th>
+                <th style="width:23%;">${L('Indikasi Penyimpangan', 'Indicated Deviation')}</th>
+                <th style="width:10%;">${L('Status', 'Status')}</th>
+                <th style="width:18%;">${L('Catatan Verifikasi Auditor', 'Auditor Notes')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${topIncidents.length === 0
+                ? `<tr><td colspan="8" style="text-align:center; color:#4B5563;">${L('Tidak terdapat temuan Kritis/Waspada pada periode evaluasi ini.', 'No Critical/Warning findings in this evaluation period.')}</td></tr>`
+                : topIncidents.map((r, idx) => {
+                    const tr = getIncidentTriage(r.id);
+                    const noteTxt = tr.notes && tr.notes.length ? escapeHtml(tr.notes[0].text) : '&nbsp;';
+                    return `
+                      <tr>
+                        <td style="text-align:center;">${idx + 1}</td>
+                        <td style="white-space:nowrap; font-family:Consolas, monospace; font-size:8pt;">${escapeHtml(r.timestamp)}</td>
+                        <td>${escapeHtml(r.unit)}</td>
+                        <td style="text-align:right; font-weight:700;">${fmtDec(r.fused_risk_score, 1)}</td>
+                        <td style="font-weight:700;">${escapeHtml(SEV_LABELS[r.severity] || r.severity)}</td>
+                        <td>${escapeHtml(r.rootCause)}</td>
+                        <td>${escapeHtml(STATUS_LABELS[tr.status] || tr.status)}</td>
+                        <td>${noteTxt}</td>
+                      </tr>`;
+                  }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- BAB IV. HASIL PENGUJIAN & PERBANDINGAN MODEL -->
+        <div${secClass}>
+          <div style="${secStyle}">IV. ${L('Hasil Pengujian & Perbandingan Model Deteksi', 'Detection Model Benchmark Results')}</div>
+          <table${tblClass} style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th>${L('Nama Model / Metode', 'Model / Method')}</th>
+                <th style="text-align:right;">Precision</th>
+                <th style="text-align:right;">Recall (ADR)</th>
+                <th style="text-align:right;">F1-Score</th>
+                <th style="text-align:right;">FPR</th>
+                <th style="text-align:right;">TP</th>
+                <th style="text-align:right;">FP</th>
+                <th style="text-align:right;">FN</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${evalTable.map((row, idx) => {
+                const isLast = idx === evalTable.length - 1;
+                return `
+                  <tr${isLast ? (isWord ? ' class="highlight"' : ' class="rpt-highlight"') : ''}>
+                    <td>${escapeHtml(row.Model)}</td>
+                    <td style="text-align:right;">${fmtPct(row.Precision)}</td>
+                    <td style="text-align:right;">${fmtPct(row.Recall)}</td>
+                    <td style="text-align:right;">${fmtPct(row.F1)}</td>
+                    <td style="text-align:right;">${fmtPct(row.FPR)}</td>
+                    <td style="text-align:right;">${fmtInt(row.TP)}</td>
+                    <td style="text-align:right;">${fmtInt(row.FP)}</td>
+                    <td style="text-align:right;">${fmtInt(row.FN)}</td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+          <div style="font-size:7.8pt; color:#4B5563; margin-top:4px;">
+            ${L('Keterangan: Precision = ketepatan peringatan; Recall (ADR) = persentase anomali tertangkap; FPR = tingkat alarm palsu; TP = deteksi tepat; FP = alarm palsu; FN = anomali terlewat.', 'Notes: Precision = alert accuracy; Recall (ADR) = anomaly detection rate; FPR = false positive rate; TP = true positive; FP = false positive; FN = missed anomaly.')}
+          </div>
+        </div>
+
+        <!-- BAB V. RINGKASAN JEJAK AUDIT SISTEM -->
+        <div${secClass}>
+          <div style="${secStyle}">V. ${L('Ringkasan Jejak Aktivitas Audit Sistem (10 Terbaru)', 'System Audit Activity Trail (Latest 10)')}</div>
+          <table${tblClass} style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="width:18%;">${L('Waktu', 'Timestamp')}</th>
+                <th style="width:22%;">${L('Peran Pengguna', 'User Role')}</th>
+                <th style="width:16%;">${L('Kategori', 'Category')}</th>
+                <th style="width:44%;">${L('Uraian Aktivitas', 'Activity Description')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${recentAudit.map((item) => `
+                <tr>
+                  <td style="white-space:nowrap; font-family:Consolas, monospace; font-size:8pt;">${escapeHtml(item.timestamp)}</td>
+                  <td>${escapeHtml(item.role)}</td>
+                  <td>${escapeHtml(item.category)}</td>
+                  <td>${escapeHtml(item.detail)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- LEMBAR PENGESAHAN RESMI -->
+        <div${secClass} style="margin-top:20px;">
+          <div style="text-align:right; font-size:9pt; color:#111827; margin-bottom:10px;">
+            ${L('Jakarta,', 'Jakarta,')} ${escapeHtml(dateOnly)}
+          </div>
+          <table style="width:100%; border-collapse:collapse; text-align:center; font-size:8.8pt;">
+            <tr>
+              <td style="width:33%; border:none; padding:4px;">
+                <div style="color:#4B5563;">${L('Disusun oleh,', 'Prepared by,')}</div>
+                <div style="font-weight:700; color:#111827;">${L('Tim Analisis Risiko / SOC', 'Risk Analysis / SOC Team')}</div>
+                <div style="height:54px;"></div>
+                <div style="border-top:1px solid #111827; margin:0 16px; padding-top:4px; font-weight:700; color:#111827;">${escapeHtml(preparerName)}</div>
+                <div style="font-size:7.8pt; color:#4B5563;">NIP / ID: ..............................</div>
+              </td>
+              <td style="width:34%; border:none; padding:4px;">
+                <div style="color:#4B5563;">${L('Diperiksa oleh,', 'Reviewed by,')}</div>
+                <div style="font-weight:700; color:#111827;">${L('Kepala Satuan Pengawasan Intern (SPI)', 'Head of Internal Audit (SPI)')}</div>
+                <div style="height:54px;"></div>
+                <div style="border-top:1px solid #111827; margin:0 16px; padding-top:4px; font-weight:700; color:#111827;">( ........................................ )</div>
+                <div style="font-size:7.8pt; color:#4B5563;">NIP / ID: ..............................</div>
+              </td>
+              <td style="width:33%; border:none; padding:4px;">
+                <div style="color:#4B5563;">${L('Disetujui oleh,', 'Approved by,')}</div>
+                <div style="font-weight:700; color:#111827;">${L('Direktur Manajemen Risiko', 'Director of Risk Management')}</div>
+                <div style="height:54px;"></div>
+                <div style="border-top:1px solid #111827; margin:0 16px; padding-top:4px; font-weight:700; color:#111827;">( ........................................ )</div>
+                <div style="font-size:7.8pt; color:#4B5563;">NIP / ID: ..............................</div>
+              </td>
+            </tr>
+          </table>
+          <div style="margin-top:14px; border-top:1px solid #9CA3AF; padding-top:5px; font-size:7.5pt; color:#4B5563; display:flex; justify-content:space-between;">
+            <span>${L('Dokumen ini dihasilkan secara otomatis oleh sistem ARTIVIGIL sesuai Permen BUMN PER-2/MBU/03/2023.', 'Generated automatically by ARTIVIGIL in compliance with SOE Regulation PER-2/MBU/03/2023.')}</span>
+            <span>${escapeHtml(docNo)}</span>
+          </div>
+        </div>
+      `;
+
+      return { bodyHtml, docNo, dateSlug, ds };
+    }
+
+    function buildExecutivePrintReport() {
+      const container = document.getElementById('executive-print-report');
+      if (!container) return;
+      const { bodyHtml } = buildFormalAuditReportBody(false);
+      container.innerHTML = bodyHtml;
+    }
+
+    function exportWordAuditReport() {
+      const { bodyHtml, docNo, dateSlug, ds } = buildFormalAuditReportBody(true);
       const wordHtml = `<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:w="urn:schemas-microsoft-com:office:word"
       xmlns="http://www.w3.org/TR/REC-html40">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(docNo)} - ARTIVIGIL</title>
+  <title>${escapeHtml(docNo)} - Laporan Audit ARTIVIGIL</title>
   <!--[if gte mso 9]>
   <xml>
     <w:WordDocument>
@@ -4282,243 +4291,23 @@
       mso-footer-margin: 1.0cm;
     }
     div.WordSection1 { page: WordSection1; }
-    body { font-family: 'Calibri', 'Arial', sans-serif; font-size: 10pt; color: #1E1B4B; line-height: 1.4; }
-    h1 { font-size: 14pt; color: #1E1B4B; margin: 0 0 2pt 0; }
-    h2 { font-size: 11pt; color: #1E1B4B; margin: 14pt 0 6pt 0; border-bottom: 1pt solid #D9D2FF; padding-bottom: 3pt; }
-    p { margin: 0 0 6pt 0; }
-    ul { margin: 2pt 0 6pt 16pt; padding: 0; }
-    li { margin-bottom: 3pt; }
+    body { font-family: 'Calibri', 'Arial', sans-serif; font-size: 9.5pt; color: #111827; line-height: 1.45; }
     table { border-collapse: collapse; width: 100%; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
-    th { background-color: #EFECEB; background: #F4F2FF; color: #1E1B4B; font-weight: bold; font-size: 9pt; text-align: left; padding: 5pt 6pt; border: 1pt solid #C8C2EC; }
-    td { font-size: 9pt; padding: 5pt 6pt; border: 1pt solid #D8DCE8; vertical-align: top; color: #1E293B; }
-    .no-border td, .no-border th { border: none; padding: 3pt 4pt; }
-    .meta-table td { background: #F8F8FD; border: 1pt solid #D8DCE8; font-size: 9pt; }
-    .kpi-label { font-size: 8pt; color: #64748B; text-transform: uppercase; font-weight: bold; }
-    .kpi-val { font-size: 13pt; font-weight: bold; color: #1E1B4B; }
-    .kpi-sub { font-size: 8pt; color: #64748B; }
-    .highlight td { background: #F4F2FF; font-weight: bold; color: #4733B3; }
-    .summary-box { background: #F6F4FF; border: 1pt solid #C8C2EC; border-left: 4pt solid #6C5CE7; padding: 8pt 10pt; margin: 8pt 0; }
-    .right { text-align: right; }
-    .center { text-align: center; }
-    .muted { color: #64748B; font-size: 8.5pt; }
-    .sig-line { height: 48pt; border-bottom: 1pt solid #64748B; }
+    th { background: #F3F4F6; color: #111827; font-weight: bold; font-size: 8.5pt; text-align: left; padding: 5pt 6pt; border: 1pt solid #9CA3AF; text-transform: uppercase; }
+    td { font-size: 8.8pt; padding: 4.5pt 6pt; border: 1pt solid #D1D5DB; vertical-align: top; color: #111827; }
+    tr.highlight td { background: #F9FAFB; font-weight: bold; border-top: 1.5pt solid #1B2A4A; border-bottom: 1.5pt solid #1B2A4A; }
+    ul { margin: 2pt 0 2pt 14pt; padding: 0; }
+    li { margin-bottom: 2pt; }
   </style>
 </head>
 <body>
-<div class="WordSection1">
-
-  <!-- KOP LAPORAN AUDIT -->
-  <table class="no-border" style="border-bottom: 2.5pt solid #6C5CE7; margin-bottom: 10pt;">
-    <tr>
-      <td style="width: 68%; padding-bottom: 8pt;">
-        <h1>${L('LAPORAN EKSEKUTIF &amp; KERTAS KERJA AUDIT ANOMALI BUMN', 'SOE EXECUTIVE &amp; AUDIT ANOMALY REPORT')}</h1>
-        <div class="muted"><strong>ARTIVIGIL</strong> &bull; AI-Based Financial &amp; Operational Risk Monitoring (Autoencoder &middot; LSTM &middot; Transformer)</div>
-      </td>
-      <td style="width: 32%; text-align: right; padding-bottom: 8pt;">
-        <div style="font-weight: bold; color: #5842D6; font-size: 9.5pt;">${escapeHtml(docNo)}</div>
-        <div class="muted">${escapeHtml(printedAt)}</div>
-        <div style="font-size: 7.5pt; font-weight: bold; color: #64748B;">${L('INTERNAL — RAHASIA BUMN', 'INTERNAL — CONFIDENTIAL')}</div>
-      </td>
-    </tr>
-  </table>
-
-  <!-- INFORMASI DOKUMEN -->
-  <table class="meta-table" style="margin-bottom: 10pt;">
-    <tr>
-      <td style="width: 40%;">
-        <div class="kpi-label">${L('Entitas / Dataset Aktif', 'Active Entity / Dataset')}</div>
-        <div style="font-weight: bold; color: #1E1B4B;">${escapeHtml(ds.name)}</div>
-        <div class="kpi-sub">${fmtInt(ds.totalRows)} ${L('titik data dievaluasi', 'records evaluated')} &bull; ${escapeHtml(adv.source_mode)}</div>
-      </td>
-      <td style="width: 30%;">
-        <div class="kpi-label">${L('Konfigurasi Model AI', 'AI Model Configuration')}</div>
-        <div style="font-weight: bold; color: #1E1B4B;">${L('Batas Peringatan', 'Threshold')}: ${state.calibration.threshold}</div>
-        <div class="kpi-sub">AE ${Math.round(w.ae * 100)}% &middot; LSTM ${Math.round(w.lstm * 100)}% &middot; TF ${Math.round(w.tf * 100)}%</div>
-      </td>
-      <td style="width: 30%;">
-        <div class="kpi-label">${L('Disusun Oleh', 'Prepared By')}</div>
-        <div style="font-weight: bold; color: #1E1B4B;">${escapeHtml(preparerName)}</div>
-        <div class="kpi-sub">${escapeHtml(preparerRole)}</div>
-      </td>
-    </tr>
-  </table>
-
-  <!-- 1. RINGKASAN EKSEKUTIF & 4 KPI -->
-  <h2>1. ${L('Ringkasan Eksekutif &amp; Indikator Kinerja Utama (KPI)', 'Executive Summary &amp; Key Performance Indicators')}</h2>
-  <table style="margin-bottom: 8pt;">
-    <tr>
-      <td style="width: 25%;">
-        <div class="kpi-label">${L('Daya Tangkap AI', 'AI Recall Rate')}</div>
-        <div class="kpi-val" style="color: #5842D6;">${fmtPct(ens.Recall)}</div>
-        <div class="kpi-sub">${fmtDec(mult, 1)}x vs ${fmtPct(rule.Recall)} ${L('manual', 'legacy')}</div>
-      </td>
-      <td style="width: 25%;">
-        <div class="kpi-label">${L('Akurasi AI (F1)', 'AI Accuracy (F1)')}</div>
-        <div class="kpi-val">${fmtPct(ens.F1)}</div>
-        <div class="kpi-sub">${L('Tepat', 'Prec')} ${fmtPct(ens.Precision)} &middot; FPR ${fmtPct(ens.FPR)}</div>
-      </td>
-      <td style="width: 25%;">
-        <div class="kpi-label">${L('Peringatan Aktif', 'Active Alerts')}</div>
-        <div class="kpi-val" style="color: #DC2626;">${fmtInt(severityDist.Critical)} / ${fmtInt(severityDist.Medium)}</div>
-        <div class="kpi-sub">${fmtInt(severityDist.Low)} ${L('kondisi normal', 'normal points')}</div>
-      </td>
-      <td style="width: 25%;">
-        <div class="kpi-label">${escapeHtml(L(ds.riskLabel, ds.key === 'AI4I_2020_PUBLIC' ? 'Machine Failures' : 'Risk Exposure'))}</div>
-        <div class="kpi-val">${escapeHtml(ds.riskValue)}</div>
-        <div class="kpi-sub">${escapeHtml(ds.riskSub)}</div>
-      </td>
-    </tr>
-  </table>
-
-  <div class="summary-box">
-    <p><strong>${L('Ringkasan Utama dari AI', 'AI Executive Summary')}</strong> (${L('Status:', 'Status:')} <strong>${escapeHtml(adv.status)}</strong>)</p>
-    <p style="margin-bottom: 0;">${escapeHtml(adv.executive_summary)}</p>
-  </div>
-
-  <!-- 2. SARAN & RENCANA TINDAK LANJUT AI -->
-  <h2>2. ${L('Saran &amp; Rencana Tindak Lanjut AI', 'AI Recommendations &amp; Action Plan')}</h2>
-  <table>
-    <thead>
-      <tr>
-        <th style="width: 34%;">${L('Tindakan Tim Keuangan &amp; Audit', 'Finance &amp; Audit Actions')}</th>
-        <th style="width: 33%;">${L('Penyetelan Model AI', 'AI Model Tuning')}</th>
-        <th style="width: 33%;">${L('Prioritas Kerja &amp; Tata Kelola', 'Team Priorities &amp; Governance')}</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><ul>${adv.financial_recommendations.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul></td>
-        <td>
-          <ul>${adv.calibration_recommendation.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
-          <p style="margin-top: 4pt; font-weight: bold; color: #5842D6; font-size: 8.5pt;">${L('Target:', 'Target:')} ${L('Batas', 'Threshold')} ${sc.threshold} | AE ${sc.ae}% &middot; LSTM ${sc.lstm}% &middot; TF ${sc.tf}%</p>
-        </td>
-        <td><ul>${adv.governance_recommendations.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul></td>
-      </tr>
-    </tbody>
-  </table>
-
-  <!-- 3. DAFTAR 10 TEMUAN RISIKO TERTINGGI (SIAP EDIT AUDITOR) -->
-  <h2>3. ${L('Daftar 10 Temuan Risiko Tertinggi (Kertas Kerja Verifikasi SPI)', 'Top 10 Highest-Risk Findings (SPI Verification Workpaper)')}</h2>
-  <table>
-    <thead>
-      <tr>
-        <th style="width: 14%;">${L('Waktu', 'Timestamp')}</th>
-        <th style="width: 15%;">${L('Unit', 'Unit')}</th>
-        <th style="width: 7%;" class="right">${L('Skor', 'Score')}</th>
-        <th style="width: 9%;">${L('Tingkat', 'Level')}</th>
-        <th style="width: 24%;">${L('Dugaan Penyebab', 'Probable Cause')}</th>
-        <th style="width: 11%;">${L('Status', 'Status')}</th>
-        <th style="width: 20%;">${L('Catatan Verifikasi Auditor', 'Auditor Verification Notes')}</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${topIncidents.length === 0
-        ? `<tr><td colspan="7" class="center muted">${L('Tidak ada temuan Kritis/Waspada.', 'No Critical/Warning findings.')}</td></tr>`
-        : topIncidents.map((r) => {
-            const tr = getIncidentTriage(r.id);
-            const noteTxt = tr.notes && tr.notes.length ? escapeHtml(tr.notes[0].text) : '<span class="muted">...</span>';
-            return `
-              <tr>
-                <td>${escapeHtml(r.timestamp)}</td>
-                <td><strong>${escapeHtml(r.unit)}</strong></td>
-                <td class="right"><strong>${fmtDec(r.fused_risk_score, 1)}</strong></td>
-                <td>${escapeHtml(SEV_LABELS[r.severity] || r.severity)}</td>
-                <td>${escapeHtml(r.rootCause)}</td>
-                <td>${escapeHtml(STATUS_LABELS[tr.status] || tr.status)}</td>
-                <td>${noteTxt}</td>
-              </tr>`;
-          }).join('')}
-    </tbody>
-  </table>
-
-  <!-- 4. EVALUASI 5 MODEL -->
-  <h2>4. ${L('Perbandingan Evaluasi 5 Model AI vs Sistem Lama', '5-Model AI Evaluation Benchmark vs Legacy Rules')}</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Model</th>
-        <th class="right">Precision</th>
-        <th class="right">Recall (ADR)</th>
-        <th class="right">F1-Score</th>
-        <th class="right">FPR</th>
-        <th class="right">TP</th>
-        <th class="right">FP</th>
-        <th class="right">FN</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${evalTable.map((row, idx) => `
-        <tr class="${idx === evalTable.length - 1 ? 'highlight' : ''}">
-          <td>${escapeHtml(row.Model)}</td>
-          <td class="right">${fmtPct(row.Precision)}</td>
-          <td class="right">${fmtPct(row.Recall)}</td>
-          <td class="right">${fmtPct(row.F1)}</td>
-          <td class="right">${fmtPct(row.FPR)}</td>
-          <td class="right">${fmtInt(row.TP)}</td>
-          <td class="right">${fmtInt(row.FP)}</td>
-          <td class="right">${fmtInt(row.FN)}</td>
-        </tr>`).join('')}
-    </tbody>
-  </table>
-
-  <!-- 5. JEJAK AKTIVITAS AUDIT SPI -->
-  <h2>5. ${L('Ringkasan Jejak Aktivitas Audit SPI (10 Terbaru)', 'Recent SPI Audit Activity Trail (Latest 10)')}</h2>
-  <table>
-    <thead>
-      <tr>
-        <th style="width: 18%;">${L('Waktu', 'Timestamp')}</th>
-        <th style="width: 22%;">${L('Peran RBAC', 'RBAC Role')}</th>
-        <th style="width: 16%;">${L('Kategori', 'Category')}</th>
-        <th style="width: 44%;">${L('Detail Aktivitas', 'Activity Details')}</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${recentAudit.map((item) => `
-        <tr>
-          <td>${escapeHtml(item.timestamp)}</td>
-          <td><strong>${escapeHtml(item.role)}</strong></td>
-          <td>${escapeHtml(item.category)}</td>
-          <td>${escapeHtml(item.detail)}</td>
-        </tr>`).join('')}
-    </tbody>
-  </table>
-
-  <!-- 6. LEMBAR PENGESAHAN / TANDA TANGAN -->
-  <h2>6. ${L('Lembar Pengesahan &amp; Tindak Lanjut Audit', 'Audit Sign-Off &amp; Approval')}</h2>
-  <table class="no-border" style="margin-top: 8pt;">
-    <tr>
-      <td class="center" style="width: 33%;">
-        <div class="muted">${L('Disusun oleh,', 'Prepared by,')}</div>
-        <div style="font-weight: bold;">${L('Tim Analisis Risiko / SOC', 'Risk Analysis / SOC Team')}</div>
-        <div class="sig-line" style="margin: 0 14pt;"></div>
-        <div class="muted" style="margin-top: 4pt;">${escapeHtml(preparerName)}</div>
-      </td>
-      <td class="center" style="width: 34%;">
-        <div class="muted">${L('Diperiksa oleh,', 'Reviewed by,')}</div>
-        <div style="font-weight: bold;">${L('Kepala Satuan Pengawasan Intern (SPI)', 'Head of Internal Audit (SPI)')}</div>
-        <div class="sig-line" style="margin: 0 14pt;"></div>
-        <div class="muted" style="margin-top: 4pt;">( ........................................ )</div>
-      </td>
-      <td class="center" style="width: 33%;">
-        <div class="muted">${L('Diketahui / Disetujui oleh,', 'Approved by,')}</div>
-        <div style="font-weight: bold;">${L('Direktur Risiko &amp; Manajemen', 'Director of Risk &amp; Management')}</div>
-        <div class="sig-line" style="margin: 0 14pt;"></div>
-        <div class="muted" style="margin-top: 4pt;">( ........................................ )</div>
-      </td>
-    </tr>
-  </table>
-
-  <p class="muted" style="margin-top: 14pt; border-top: 1pt solid #D8DCE8; padding-top: 6pt;">
-    ARTIVIGIL &bull; ${L('Kepatuhan Tata Kelola Risiko BUMN — Permen BUMN PER-2/MBU/03/2023', 'SOE Risk Governance Compliance — Regulation PER-2/MBU/03/2023')} &bull; ${escapeHtml(docNo)}
-  </p>
-
-</div>
+<div class="WordSection1">${bodyHtml}</div>
 </body>
 </html>`;
 
       const fname = `Laporan_Audit_ARTIVIGIL_${ds.key.toLowerCase()}_${dateSlug}.doc`;
       triggerDownload(fname, '\uFEFF' + wordHtml, 'application/msword;charset=utf-8');
-      addAudit('Ekspor Word', `Mengunduh Laporan Audit Microsoft Word (${fname})`);
+      addAudit('Ekspor Word', `Mengunduh Laporan Audit Resmi Microsoft Word (${fname})`);
       showToast(L(`Dokumen Word ${fname} berhasil diunduh.`, `Word document ${fname} downloaded.`), 'success');
     }
 
