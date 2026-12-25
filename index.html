@@ -1277,6 +1277,69 @@
 
       <!-- VIEW 4: INTERACTIVE MULTI-BUMN CSV NORMALIZATION & PRE-PROCESSING PIPELINE -->
       <section id="view-csv" class="tab-view hidden space-y-5">
+        <!-- Full-Stack Real-Time Database & REST Ingest Connector -->
+        <div id="db-connector-card" class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-ink text-base">Koneksi Database &amp; API Real-Time (Full-Stack)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Hubungkan ERP, SIEM, atau SCADA perusahaan ke backend SQLite ARTIVIGIL melalui REST API &amp; Server-Sent Events (SSE)</p>
+            </div>
+            <span id="db-status-badge" class="inline-flex items-center gap-1.5 self-start sm:self-center px-3 py-1.5 rounded-full text-xs font-bold border border-[#ECEEF6] bg-[#F8F8FD] text-slate-600 whitespace-nowrap">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+              Mode Offline (Browser)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5">
+              <label for="db-api-url" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">URL Backend Server</label>
+              <input id="db-api-url" type="text" value="http://127.0.0.1:8080" class="w-full px-3.5 py-2 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] text-xs font-mono text-ink focus:outline-none focus:border-violetBrand-500" />
+            </div>
+            <div class="md:col-span-4">
+              <label for="db-api-key" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Kunci API (X-API-Key)</label>
+              <input id="db-api-key" type="text" value="AV-BUMN-DEMO-2026" class="w-full px-3.5 py-2 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] text-xs font-mono text-ink focus:outline-none focus:border-violetBrand-500" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Entitas Target</label>
+              <div id="db-entity-label" class="w-full px-3.5 py-2 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] text-xs font-semibold text-ink truncate">PLN_SIMULASI</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Database SQLite (WAL)</div>
+              <div id="db-metric-rows" class="text-xs font-bold text-ink mt-1">Belum terhubung</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Push Real-Time (SSE)</div>
+              <div id="db-metric-sse" class="text-xs font-bold text-slate-500 mt-1">Terputus</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Endpoint Ingest</div>
+              <div class="text-xs font-mono font-bold text-violetBrand-600 mt-1 truncate">POST /api/ingest</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" id="btn-db-connect" onclick="toggleBackendConnection()" class="px-4 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white text-xs font-bold transition shadow-sm">
+              Hubungkan ke Database
+            </button>
+            <button type="button" id="btn-db-send-normal" onclick="sendTestIngestToDb(false)" class="px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-[#F8F8FD] hover:border-violetBrand-300 text-ink text-xs font-semibold transition">
+              Kirim 1 Data Normal ke DB
+            </button>
+            <button type="button" id="btn-db-send-anom" onclick="sendTestIngestToDb(true)" class="px-3.5 py-2 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+              Kirim 1 Anomali ke DB
+            </button>
+            <button type="button" id="btn-db-copy-curl" onclick="copyIngestCurl()" class="px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-white hover:border-violetBrand-300 text-slate-600 hover:text-ink text-xs font-semibold transition">
+              Salin Perintah cURL
+            </button>
+          </div>
+
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Untuk menjalankan server lokal &amp; database SQLite: klik dua kali <code class="font-mono text-ink font-semibold">start-fullstack.bat</code> (atau jalankan <code class="font-mono text-ink">node backend/server.mjs</code>), lalu opsional jalankan simulator ERP eksternal dengan <code class="font-mono text-ink">node backend/erp_feeder.mjs</code>.
+          </p>
+        </div>
+
         <!-- 3-Stage Interactive Stepper -->
         <div class="bg-white rounded-3xl border border-[#ECEEF6] p-4 sm:p-5 shadow-card">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -2220,6 +2283,7 @@
       calendarDate: new Date(2026, 11, 1), selectedDateStr: null,
       prefs: { toastEnabled: true, dailyDigest: true },
       liveActive: false, liveTimer: null, liveRows: [], liveTickCount: 0,
+      backend: { connected: false, url: 'http://127.0.0.1:8080', apiKey: 'AV-BUMN-DEMO-2026', eventSource: null, storedRows: 0, auditRows: 0, sseClients: 0 },
     };
 
     const escapeHtml = (str) => String(str ?? '')
@@ -2280,8 +2344,17 @@
 
     function addAudit(category, detail, shouldRender = true) {
       const ts = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' });
-      state.auditLog.unshift({ timestamp: ts, role: ROLE_LABELS[state.role], category, detail });
+      const roleLabel = ROLE_LABELS[state.role];
+      state.auditLog.unshift({ timestamp: ts, role: roleLabel, category, detail });
       saveState();
+      if (state.backend && state.backend.connected && category !== 'Database SQLite') {
+        const baseUrl = getBackendBaseUrl();
+        fetch(`${baseUrl}/api/audit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ timestamp: ts, role: roleLabel, category, detail }),
+        }).catch(() => {});
+      }
       if (shouldRender && state.activeTab === 'audit') renderAuditTable();
     }
 
@@ -2765,7 +2838,7 @@
       document.getElementById('calib-lock-badge').classList.toggle('hidden', isDirector);
       const dz = document.getElementById('csv-dropzone'), hint = document.getElementById('csv-rbac-hint');
       if (dz && hint) { dz.classList.toggle('opacity-60', isViewer); hint.classList.toggle('hidden', !isViewer); }
-      ['btn-preview-normalization', 'btn-run-csv-scoring', 'csv-imputation-method', 'csv-scaling-method', 'csv-baseline-ratio', 'csv-map-time', 'csv-map-unit', 'csv-map-actual', 'csv-map-rule'].forEach((id) => {
+      ['btn-preview-normalization', 'btn-run-csv-scoring', 'csv-imputation-method', 'csv-scaling-method', 'csv-baseline-ratio', 'csv-map-time', 'csv-map-unit', 'csv-map-actual', 'csv-map-rule', 'btn-db-send-normal', 'btn-db-send-anom'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) { el.disabled = isViewer; el.classList.toggle('opacity-50', isViewer); el.classList.toggle('cursor-not-allowed', isViewer); }
       });
@@ -2802,6 +2875,10 @@
       syncCalibrationSliders();
       addAudit('Dataset', `Mengganti entitas/dataset aktif ke ${ds.name}`);
       showToast(`Dataset aktif: ${ds.name}`, 'info');
+      updateDbConnectorUI();
+      if (state.backend && state.backend.connected) {
+        connectBackendStream(true);
+      }
       renderAll();
     }
 
@@ -5436,6 +5513,17 @@
       'Saran Tindak Lanjut': 'Recommended Action',
       'Pembaruan Status & Catatan Audit': 'Status Update & Audit Notes',
       'Simpan Catatan Audit': 'Save Audit Note',
+      'Koneksi Database & API Real-Time (Full-Stack)': 'Real-Time Database & API Connection (Full-Stack)',
+      'Hubungkan ERP, SIEM, atau SCADA perusahaan ke backend SQLite ARTIVIGIL melalui REST API & Server-Sent Events (SSE)': 'Connect company ERP, SIEM, or SCADA to the ARTIVIGIL SQLite backend via REST API & Server-Sent Events (SSE)',
+      'URL Backend Server': 'Backend Server URL',
+      'Kunci API (X-API-Key)': 'API Key (X-API-Key)',
+      'Entitas Target': 'Target Entity',
+      'Database SQLite (WAL)': 'SQLite Database (WAL)',
+      'Push Real-Time (SSE)': 'Real-Time Push (SSE)',
+      'Endpoint Ingest': 'Ingest Endpoint',
+      'Kirim 1 Data Normal ke DB': 'Send 1 Normal Record to DB',
+      'Kirim 1 Anomali ke DB': 'Send 1 Anomaly to DB',
+      'Salin Perintah cURL': 'Copy cURL Command',
     };
 
     const PLACEHOLDER_EN = {
@@ -5447,7 +5535,7 @@
 
     const _origTextMap = new WeakMap();
     const _origPlaceholderMap = new WeakMap();
-    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'btn-inject-anomaly', 'cm-threshold-tag']);
+    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'btn-inject-anomaly', 'cm-threshold-tag', 'db-status-badge', 'db-metric-rows', 'db-metric-sse', 'btn-db-connect', 'db-entity-label']);
 
     function applyStaticI18n() {
       const toEn = state.lang === 'en';
@@ -5500,6 +5588,7 @@
       try { localStorage.setItem(LANG_STORAGE_KEY, state.lang); } catch {}
       updateLangButtons();
       updateLiveStreamButton();
+      updateDbConnectorUI();
       applyStaticI18n();
       const themeLabelEl = document.getElementById('sidebar-theme-label');
       if (themeLabelEl) themeLabelEl.textContent = document.documentElement.classList.contains('dark') ? L('Gelap', 'Dark') : L('Terang', 'Light');
@@ -5520,6 +5609,212 @@
       }
     }
 
+    // =========================================================================
+    // FULL-STACK REAL-TIME DATABASE + REST INGEST + SSE CONNECTOR
+    // =========================================================================
+    function getBackendBaseUrl() {
+      const inp = document.getElementById('db-api-url');
+      const raw = (inp && inp.value ? inp.value.trim() : state.backend.url) || 'http://127.0.0.1:8080';
+      const cleaned = raw.replace(/\/+$/, '');
+      state.backend.url = cleaned;
+      return cleaned;
+    }
+
+    function getBackendApiKey() {
+      const inp = document.getElementById('db-api-key');
+      const raw = (inp && inp.value ? inp.value.trim() : state.backend.apiKey) || 'AV-BUMN-DEMO-2026';
+      state.backend.apiKey = raw;
+      return raw;
+    }
+
+    function updateDbConnectorUI() {
+      const badge = document.getElementById('db-status-badge');
+      const rowsEl = document.getElementById('db-metric-rows');
+      const sseEl = document.getElementById('db-metric-sse');
+      const btn = document.getElementById('btn-db-connect');
+      const entEl = document.getElementById('db-entity-label');
+      if (entEl) entEl.textContent = state.datasetKey;
+      const on = Boolean(state.backend && state.backend.connected);
+      if (badge) {
+        badge.className = on
+          ? 'inline-flex items-center gap-1.5 self-start sm:self-center px-3 py-1.5 rounded-full text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 whitespace-nowrap'
+          : 'inline-flex items-center gap-1.5 self-start sm:self-center px-3 py-1.5 rounded-full text-xs font-bold border border-[#ECEEF6] bg-[#F8F8FD] text-slate-600 whitespace-nowrap';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full ${on ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}"></span>${escapeHtml(on ? L('Terhubung • SQLite Aktif', 'Connected • SQLite Active') : L('Mode Offline (Browser)', 'Offline Mode (Browser)'))}`;
+      }
+      if (rowsEl) {
+        rowsEl.textContent = on
+          ? L(`${state.backend.storedRows} baris tersimpan`, `${state.backend.storedRows} rows stored`)
+          : L('Belum terhubung', 'Not connected');
+      }
+      if (sseEl) {
+        sseEl.className = on ? 'text-xs font-bold text-emerald-600 mt-1' : 'text-xs font-bold text-slate-500 mt-1';
+        sseEl.textContent = on ? L('Aktif • Mendengarkan Stream', 'Active • Listening to Stream') : L('Terputus', 'Disconnected');
+      }
+      if (btn) {
+        btn.className = on
+          ? 'px-4 py-2 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition'
+          : 'px-4 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white text-xs font-bold transition shadow-sm';
+        btn.textContent = on ? L('Putuskan Koneksi DB', 'Disconnect DB') : L('Hubungkan ke Database', 'Connect to Database');
+      }
+    }
+
+    function disconnectBackendStream(silent = false) {
+      if (state.backend.eventSource) {
+        try { state.backend.eventSource.close(); } catch {}
+        state.backend.eventSource = null;
+      }
+      state.backend.connected = false;
+      updateDbConnectorUI();
+      if (!silent) {
+        addAudit('Database SQLite', 'Memutuskan koneksi SSE real-time ke backend SQLite');
+        showToast(L('Koneksi backend SQLite diputuskan.', 'Disconnected from SQLite backend.'), 'info');
+      }
+    }
+
+    function ingestIncomingDbRow(rec, fromStream = true) {
+      if (!rec || !rec.id) return;
+      if (rec.entity_key && rec.entity_key !== state.datasetKey) return;
+      if (state.liveRows.some((r) => r.id === rec.id)) return;
+      state.liveRows.push(rec);
+      if (state.liveRows.length > 48) state.liveRows.shift();
+      if (fromStream) {
+        state.selectedDateStr = null;
+        if (state.timelineWindow === 'all') state.timelineWindow = '7d';
+        updateLiveStreamButton();
+        renderAll();
+        if (rec.severity === 'Critical') {
+          showToast(L(
+            `ANOMALI DB REAL-TIME! Skor ${fmtDec(rec.fused_risk_score, 1)} (${rec.unit})`,
+            `REAL-TIME DB ANOMALY! Score ${fmtDec(rec.fused_risk_score, 1)} (${rec.unit})`
+          ), 'warn');
+        }
+      }
+    }
+
+    async function connectBackendStream(silent = false) {
+      const baseUrl = getBackendBaseUrl();
+      if (state.backend.eventSource) {
+        try { state.backend.eventSource.close(); } catch {}
+        state.backend.eventSource = null;
+      }
+      try {
+        const res = await fetch(`${baseUrl}/api/health`, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const health = await res.json();
+        state.backend.connected = true;
+        state.backend.storedRows = Number(health.stored_telemetry_rows || 0);
+        state.backend.auditRows = Number(health.stored_audit_rows || 0);
+        state.backend.sseClients = Number(health.sse_clients || 0);
+
+        // Load stored telemetry rows from SQLite for active entity
+        try {
+          const telRes = await fetch(`${baseUrl}/api/telemetry?entity=${encodeURIComponent(state.datasetKey)}&limit=36`);
+          if (telRes.ok) {
+            const telData = await telRes.json();
+            if (Array.isArray(telData.rows) && telData.rows.length > 0) {
+              telData.rows.forEach((row) => ingestIncomingDbRow(row, false));
+              if (state.timelineWindow === 'all') state.timelineWindow = '7d';
+            }
+          }
+        } catch {}
+
+        // Open real-time SSE stream
+        const es = new EventSource(`${baseUrl}/api/stream?entity=${encodeURIComponent(state.datasetKey)}`);
+        es.addEventListener('telemetry', (evt) => {
+          try {
+            const rec = JSON.parse(evt.data);
+            state.backend.storedRows++;
+            updateDbConnectorUI();
+            ingestIncomingDbRow(rec, true);
+          } catch (e) { console.error('SSE parse error', e); }
+        });
+        es.onerror = () => {
+          if (es.readyState === EventSource.CLOSED) {
+            state.backend.connected = false;
+            updateDbConnectorUI();
+          }
+        };
+        state.backend.eventSource = es;
+
+        updateDbConnectorUI();
+        renderAll();
+        if (!silent) {
+          addAudit('Database SQLite', `Terhubung ke backend SQLite (${baseUrl}) • ${state.backend.storedRows} baris tersimpan`);
+          showToast(L(`Terhubung ke SQLite & SSE (${state.backend.storedRows} baris tersimpan).`, `Connected to SQLite & SSE (${state.backend.storedRows} rows stored).`), 'success');
+        }
+      } catch (err) {
+        disconnectBackendStream(true);
+        if (!silent) {
+          showToast(L('Backend SQLite belum aktif. Jalankan start-fullstack.bat atau node backend/server.mjs terlebih dulu.', 'SQLite backend unreachable. Run start-fullstack.bat or node backend/server.mjs first.'), 'warn');
+        }
+      }
+    }
+
+    function toggleBackendConnection() {
+      if (state.backend.connected) {
+        disconnectBackendStream(false);
+      } else {
+        connectBackendStream(false);
+      }
+    }
+
+    async function sendTestIngestToDb(isAnomaly = false) {
+      if (state.role === 'VIEWER') {
+        showToast(L('Akses ditolak: peran Komisaris bersifat read-only.', 'Access denied: Commissioner role is read-only.'), 'warn');
+        return;
+      }
+      const baseUrl = getBackendBaseUrl();
+      const apiKey = getBackendApiKey();
+      const ds = getActiveDataset();
+      const stats = getDatasetBaselineStats(ds);
+      const stErp = stats.erp_cost_idr || { mean: 196000000, std: 6200000 };
+      const stIt = stats.it_log_events || { mean: 3.1, std: 1.4 };
+      const stSens = stats.sensor_metric || { mean: 86.7, std: 0.72 };
+
+      const payload = {
+        entity_key: state.datasetKey === 'CUSTOM_CSV' ? 'PLN_SIMULASI' : state.datasetKey,
+        unit: ds.key === 'PERTAMINA_SIMULASI' ? 'Pertamina Region JBB' : ds.key === 'AI4I_2020_PUBLIC' ? 'Industrial CNC Line (UCI)' : 'PLTU Paiton Unit 1-2',
+        source: isAnomaly ? 'DASHBOARD_ANOMALY_TEST' : 'DASHBOARD_NORMAL_TEST',
+        erp_cost_idr: Number((isAnomaly ? stErp.mean + stErp.std * 6.0 : stErp.mean + (Math.random() - 0.5) * stErp.std).toFixed(2)),
+        it_log_events: Math.max(0, Number((isAnomaly ? stIt.mean + stIt.std * 6.2 : stIt.mean + (Math.random() - 0.5) * stIt.std).toFixed(1))),
+        sensor_metric: Number((isAnomaly ? stSens.mean - stSens.std * 5.2 : stSens.mean + (Math.random() - 0.5) * stSens.std).toFixed(2)),
+      };
+
+      try {
+        const res = await fetch(`${baseUrl}/api/ingest`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const rec = data.records && data.records[0];
+        if (!state.backend.connected && rec) {
+          ingestIncomingDbRow(rec, true);
+        }
+        showToast(L(
+          `Tersimpan ke SQLite! Skor AI: ${rec ? fmtDec(rec.fused_risk_score, 1) : '-'} (${rec ? getSevLabel(rec.severity) : ''})`,
+          `Saved to SQLite! AI Score: ${rec ? fmtDec(rec.fused_risk_score, 1) : '-'} (${rec ? getSevLabel(rec.severity) : ''})`
+        ), isAnomaly ? 'warn' : 'success');
+      } catch (err) {
+        showToast(L('Gagal mengirim ke DB. Pastikan server backend aktif (start-fullstack.bat).', 'Failed to send to DB. Make sure the backend server is running.'), 'warn');
+      }
+    }
+
+    function copyIngestCurl() {
+      const baseUrl = getBackendBaseUrl();
+      const apiKey = getBackendApiKey();
+      const entity = state.datasetKey === 'CUSTOM_CSV' ? 'PLN_SIMULASI' : state.datasetKey;
+      const cmd = `curl -X POST "${baseUrl}/api/ingest" -H "Content-Type: application/json" -H "X-API-Key: ${apiKey}" -d "{\\"entity_key\\":\\"${entity}\\",\\"erp_cost_idr\\":245000000,\\"it_log_events\\":14,\\"sensor_metric\\":81.2,\\"source\\":\\"SAP_ERP_PROD\\"}"`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(() => {
+          showToast(L('Perintah cURL POST /api/ingest berhasil disalin.', 'cURL POST /api/ingest command copied.'), 'success');
+        }).catch(() => showToast(cmd, 'info'));
+      } else {
+        showToast(cmd, 'info');
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const savedTheme = (() => { try { return localStorage.getItem(THEME_STORAGE_KEY); } catch { return null; } })();
       applyTheme(savedTheme === 'dark' ? 'dark' : 'light', true);
@@ -5527,12 +5822,22 @@
       state.lang = savedLang === 'en' ? 'en' : 'id';
       document.documentElement.lang = state.lang;
       loadState();
+      const isLocalHost = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+      const dbUrlInp = document.getElementById('db-api-url');
+      if (dbUrlInp && isLocalHost && location.port) {
+        dbUrlInp.value = location.origin;
+        state.backend.url = location.origin;
+      }
       document.getElementById('role-selector').value = state.role;
       document.getElementById('role-avatar').textContent = getInitials(state.user && state.user.name, state.role);
       syncCalendarToDataset(getActiveDataset());
       syncCalibrationSliders();
       switchTab('overview');
       setLanguage(state.lang, true);
+      updateDbConnectorUI();
+      if (isLocalHost) {
+        connectBackendStream(true);
+      }
       if (state.user) {
         document.documentElement.classList.remove('auth-active');
         document.getElementById('auth-screen').classList.add('hidden');

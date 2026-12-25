@@ -1,5 +1,8 @@
-# Ignore proposal document, duplicate filename with &, & OS temp files
+# Ignore proposal document, duplicate filename with &, local SQLite DBs, & OS temp files
 *.docx
 ARTIVIGIL*.html
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
 .DS_Store
 Thumbs.db
