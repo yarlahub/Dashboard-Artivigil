@@ -256,6 +256,16 @@
     ::-webkit-scrollbar-thumb { background: #D7DAF0; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #B8BCE0; }
 
+    /* Full-Stack Anomaly Test Button contrast in Dark Mode */
+    html.dark #btn-db-send-anom {
+      background-color: rgba(244, 63, 94, 0.16) !important;
+      border-color: rgba(251, 113, 133, 0.45) !important;
+      color: #FDA4AF !important;
+    }
+    html.dark #btn-db-send-anom:hover {
+      background-color: rgba(244, 63, 94, 0.28) !important;
+    }
+
     /* Native Modal Dialog rules (Modern Web Guidance) */
     dialog.artivigil-modal {
       margin: auto;
@@ -268,11 +278,24 @@
       box-shadow: 0 24px 60px -12px rgba(30, 27, 75, 0.25);
       overflow: hidden;
     }
+    dialog.artivigil-modal.tutorial-modal {
+      max-width: 52rem;
+      max-height: 88vh;
+    }
+    dialog.artivigil-modal.tutorial-modal[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    html.dark dialog.artivigil-modal {
+      background: #131726 !important;
+      border-color: #252B43 !important;
+      color: #E2E8F0 !important;
+    }
     dialog.artivigil-modal:modal {
       overscroll-behavior: contain;
     }
     dialog.artivigil-modal::backdrop {
-      background: rgba(30, 27, 75, 0.42);
+      background: rgba(30, 27, 75, 0.48);
       backdrop-filter: blur(6px);
       overflow: hidden;
       overscroll-behavior: contain;
@@ -704,6 +727,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
           </svg>
           <span>Skema BUMN</span>
+        </button>
+
+        <button type="button" onclick="openTutorialModal('quickstart')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition text-slate-500 hover:bg-[#F8F8FD] hover:text-ink">
+          <svg class="w-[18px] h-[18px] shrink-0 text-violetBrand-600" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          <span>Panduan BUMN</span>
         </button>
 
         <button type="button" onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
@@ -1284,10 +1314,18 @@
               <h2 class="font-display font-bold text-ink text-base">Koneksi Database &amp; API Real-Time (Full-Stack)</h2>
               <p class="text-xs text-slate-500 mt-0.5">Hubungkan ERP, SIEM, atau SCADA perusahaan ke backend SQLite ARTIVIGIL melalui REST API &amp; Server-Sent Events (SSE)</p>
             </div>
-            <span id="db-status-badge" class="inline-flex items-center gap-1.5 self-start sm:self-center px-3 py-1.5 rounded-full text-xs font-bold border border-[#ECEEF6] bg-[#F8F8FD] text-slate-600 whitespace-nowrap">
-              <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-              Mode Offline (Browser)
-            </span>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+              <button type="button" onclick="openTutorialModal('database')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-violetBrand-200 bg-violetBrand-50 hover:bg-violetBrand-100 text-violetBrand-700 transition whitespace-nowrap">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+                <span>Panduan Cara Pakai</span>
+              </button>
+              <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-[#ECEEF6] bg-[#F8F8FD] text-slate-600 whitespace-nowrap">
+                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                Mode Offline (Browser)
+              </span>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -2071,6 +2109,37 @@
       </div>
     </div>
   </aside>
+
+  <!-- INTERACTIVE BUMN TUTORIAL & IMPLEMENTATION GUIDE MODAL -->
+  <dialog id="tutorial-modal" closedby="any" class="artivigil-modal tutorial-modal" aria-labelledby="tutorial-modal-title">
+    <div class="px-6 py-4 border-b border-[#ECEEF6] flex items-center justify-between gap-3 shrink-0">
+      <div>
+        <h3 id="tutorial-modal-title" class="font-display font-bold text-ink text-base sm:text-lg">Panduan Pengaplikasian ARTIVIGIL untuk BUMN</h3>
+        <p id="tutorial-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Langkah praktis bagi Direksi, Auditor SPI, Analis Operasi, dan Tim TI perusahaan</p>
+      </div>
+      <button type="button" onclick="closeTutorialModal()" aria-label="Tutup panduan" class="p-1.5 rounded-xl text-slate-400 hover:text-ink hover:bg-violetBrand-50 transition shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="tutorial-tabs" class="px-6 pt-3 pb-2 border-b border-[#ECEEF6] flex flex-wrap gap-2 shrink-0 bg-[#F8F8FD]">
+      <button type="button" data-tut-tab="quickstart" onclick="setTutorialTab('quickstart')" class="tut-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition">1. Alur Cepat (3 Menit)</button>
+      <button type="button" data-tut-tab="database" onclick="setTutorialTab('database')" class="tut-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition">2. Hubungkan Database ERP</button>
+      <button type="button" data-tut-tab="csv" onclick="setTutorialTab('csv')" class="tut-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition">3. Unggah CSV (Excel)</button>
+      <button type="button" data-tut-tab="rbac" onclick="setTutorialTab('rbac')" class="tut-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition">4. Peran Tim &amp; Kalibrasi</button>
+    </div>
+
+    <div id="tutorial-body" class="flex-1 overflow-y-auto p-6 space-y-5 text-xs text-slate-600"></div>
+
+    <div class="px-6 py-3.5 border-t border-[#ECEEF6] flex flex-wrap items-center justify-between gap-2 shrink-0 bg-[#F8F8FD]">
+      <span id="tutorial-footer-hint" class="text-[11px] text-slate-500">Panduan ini dapat dibuka kapan saja lewat menu <strong>Panduan BUMN</strong> di sidebar kiri.</span>
+      <button type="button" onclick="closeTutorialModal()" class="px-4 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white text-xs font-bold transition">
+        Mengerti, Tutup Panduan
+      </button>
+    </div>
+  </dialog>
 
   <script>
     const fmtInt = (n) => new Intl.NumberFormat('id-ID').format(Math.round(n || 0));
@@ -5513,6 +5582,9 @@
       'Saran Tindak Lanjut': 'Recommended Action',
       'Pembaruan Status & Catatan Audit': 'Status Update & Audit Notes',
       'Simpan Catatan Audit': 'Save Audit Note',
+      'Panduan BUMN': 'SOE Guide',
+      'Panduan Cara Pakai': 'How to Use Guide',
+      'Mengerti, Tutup Panduan': 'Got It, Close Guide',
       'Koneksi Database & API Real-Time (Full-Stack)': 'Real-Time Database & API Connection (Full-Stack)',
       'Hubungkan ERP, SIEM, atau SCADA perusahaan ke backend SQLite ARTIVIGIL melalui REST API & Server-Sent Events (SSE)': 'Connect company ERP, SIEM, or SCADA to the ARTIVIGIL SQLite backend via REST API & Server-Sent Events (SSE)',
       'URL Backend Server': 'Backend Server URL',
@@ -5535,7 +5607,7 @@
 
     const _origTextMap = new WeakMap();
     const _origPlaceholderMap = new WeakMap();
-    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'btn-inject-anomaly', 'cm-threshold-tag', 'db-status-badge', 'db-metric-rows', 'db-metric-sse', 'btn-db-connect', 'db-entity-label']);
+    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'btn-inject-anomaly', 'cm-threshold-tag', 'db-status-badge', 'db-metric-rows', 'db-metric-sse', 'btn-db-connect', 'db-entity-label', 'tutorial-modal-title', 'tutorial-modal-subtitle', 'tutorial-body', 'tutorial-tabs', 'tutorial-footer-hint']);
 
     function applyStaticI18n() {
       const toEn = state.lang === 'en';
@@ -5589,6 +5661,8 @@
       updateLangButtons();
       updateLiveStreamButton();
       updateDbConnectorUI();
+      const tutDlg = document.getElementById('tutorial-modal');
+      if (tutDlg && tutDlg.open) renderTutorialModal();
       applyStaticI18n();
       const themeLabelEl = document.getElementById('sidebar-theme-label');
       if (themeLabelEl) themeLabelEl.textContent = document.documentElement.classList.contains('dark') ? L('Gelap', 'Dark') : L('Terang', 'Light');
@@ -5813,6 +5887,333 @@
       } else {
         showToast(cmd, 'info');
       }
+    }
+
+    // =========================================================================
+    // INTERACTIVE BUMN TUTORIAL & IMPLEMENTATION GUIDE MODAL
+    // =========================================================================
+    let activeTutorialTab = 'quickstart';
+    let activeSnippetLang = 'python';
+
+    function openTutorialModal(tab = 'quickstart') {
+      activeTutorialTab = tab || 'quickstart';
+      toggleMobileSidebar(false);
+      renderTutorialModal();
+      const dlg = document.getElementById('tutorial-modal');
+      if (dlg && !dlg.open) {
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+        else dlg.setAttribute('open', 'open');
+      }
+    }
+
+    function closeTutorialModal() {
+      const dlg = document.getElementById('tutorial-modal');
+      if (dlg && dlg.open) {
+        if (typeof dlg.close === 'function') dlg.close();
+        else dlg.removeAttribute('open');
+      }
+    }
+
+    function setTutorialTab(tab) {
+      activeTutorialTab = tab;
+      renderTutorialModal();
+    }
+
+    function setTutorialSnippet(lang) {
+      activeSnippetLang = lang;
+      renderTutorialModal();
+    }
+
+    function jumpFromTutorial(targetTab) {
+      closeTutorialModal();
+      switchTab(targetTab);
+    }
+
+    function getTutorialCodeSnippet(lang) {
+      const baseUrl = getBackendBaseUrl();
+      const apiKey = getBackendApiKey();
+      const entity = state.datasetKey === 'CUSTOM_CSV' ? 'PLN_SIMULASI' : state.datasetKey;
+      if (lang === 'python') {
+        return `# Contoh skrip ETL Python (jalankan via Cron / Task Scheduler tiap 15-60 menit)
+import requests
+
+payload = {
+    "entity_key": "${entity}",
+    "unit": "PLTU Paiton Unit 1-2",
+    "erp_cost_idr": 198500000,   # Total biaya operasional dari ERP / SAP
+    "it_log_events": 4,          # Jumlah peringatan / akses abnormal dari SIEM
+    "sensor_metric": 86.4,       # Pembacaan sensor utama dari SCADA / IoT
+    "source": "PYTHON_ERP_SYNC"
+}
+
+res = requests.post(
+    "${baseUrl}/api/ingest",
+    headers={"X-API-Key": "${apiKey}"},
+    json=payload,
+    timeout=10
+)
+print(res.json())`;
+      }
+      if (lang === 'json') {
+        return `// Endpoint : POST ${baseUrl}/api/ingest
+// Header   : Content-Type: application/json
+// Header   : X-API-Key: ${apiKey}
+
+{
+  "entity_key": "${entity}",
+  "unit": "Unit Operasional BUMN",
+  "erp_cost_idr": 245000000,
+  "it_log_events": 14,
+  "sensor_metric": 81.2,
+  "source": "SAP_ERP_WEBHOOK"
+}`;
+      }
+      return `curl -X POST "${baseUrl}/api/ingest" \\
+  -H "Content-Type: application/json" \\
+  -H "X-API-Key: ${apiKey}" \\
+  -d "{\\"entity_key\\":\\"${entity}\\",\\"erp_cost_idr\\":245000000,\\"it_log_events\\":14,\\"sensor_metric\\":81.2,\\"source\\":\\"SAP_ERP_PROD\\"}"`;
+    }
+
+    function copyTutorialSnippet() {
+      const code = getTutorialCodeSnippet(activeSnippetLang);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showToast(L('Contoh kode integrasi berhasil disalin.', 'Integration code snippet copied.'), 'success');
+        }).catch(() => {});
+      }
+    }
+
+    function renderTutorialModal() {
+      const titleEl = document.getElementById('tutorial-modal-title');
+      const subEl = document.getElementById('tutorial-modal-subtitle');
+      const hintEl = document.getElementById('tutorial-footer-hint');
+      const bodyEl = document.getElementById('tutorial-body');
+      if (!bodyEl) return;
+
+      if (titleEl) titleEl.textContent = L('Panduan Pengaplikasian ARTIVIGIL untuk BUMN', 'ARTIVIGIL Implementation Guide for SOEs');
+      if (subEl) subEl.textContent = L(
+        'Langkah praktis bagi Direksi, Auditor SPI, Analis Operasi, dan Tim TI perusahaan',
+        'Step-by-step guide for Executives, Internal Auditors (SPI), Operations Analysts, and IT Teams'
+      );
+      if (hintEl) hintEl.innerHTML = L(
+        'Panduan ini dapat dibuka kapan saja lewat menu <strong>Panduan BUMN</strong> di sidebar kiri.',
+        'Reopen this guide anytime via <strong>SOE Guide</strong> in the left sidebar.'
+      );
+
+      const tabLabels = {
+        quickstart: L('1. Alur Cepat (3 Menit)', '1. Quick Start (3 Min)'),
+        database: L('2. Hubungkan Database ERP', '2. Connect ERP Database'),
+        csv: L('3. Unggah CSV (Excel)', '3. Upload CSV (Excel)'),
+        rbac: L('4. Peran Tim & Kalibrasi', '4. Team Roles & Calibration'),
+      };
+      document.querySelectorAll('.tut-tab-btn').forEach((btn) => {
+        const key = btn.dataset.tutTab;
+        const active = key === activeTutorialTab;
+        btn.textContent = tabLabels[key] || key;
+        btn.className = active
+          ? 'tut-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-violetBrand-600 text-white shadow-sm'
+          : 'tut-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition border border-[#ECEEF6] bg-white text-slate-600 hover:border-violetBrand-300 hover:text-ink';
+      });
+
+      if (activeTutorialTab === 'quickstart') {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-violetBrand-50/70 border border-violetBrand-200 text-ink">
+            <div class="font-bold text-sm text-violetBrand-700 mb-1">${L('Ringkasnya: Apa yang dilakukan ARTIVIGIL?', 'In Short: What Does ARTIVIGIL Do?')}</div>
+            <p class="leading-relaxed text-slate-600">
+              ${L(
+                'ARTIVIGIL membaca 3 sumber data perusahaan secara bersamaan (<strong>Biaya ERP</strong>, <strong>Log Sistem IT</strong>, dan <strong>Sensor Operasional</strong>), lalu memberi <strong>Skor Risiko 0–100</strong> secara otomatis agar potensi kebocoran anggaran atau gangguan operasional ketahuan sebelum menjadi temuan audit.',
+                'ARTIVIGIL monitors 3 corporate data streams together (<strong>ERP Costs</strong>, <strong>IT Logs</strong>, and <strong>Operational Sensors</strong>) and computes a <strong>0–100 Risk Score</strong> so budget leaks or operational disruptions are caught early.'
+              )}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-violetBrand-600 text-white font-bold flex items-center justify-center shrink-0">1</span>
+                <h4 class="font-bold text-ink text-[13px]">${L('Pilih Entitas & Peran Kerja', 'Select Entity & Role')}</h4>
+              </div>
+              <p class="leading-relaxed text-slate-600">${L('Gunakan dropdown di kanan atas untuk memilih unit BUMN (PLN, Pertamina, atau data perusahaan sendiri) serta peran Anda (Direktur, Analis SPI, atau Komisaris).', 'Use the top-right selectors to switch between SOE units (PLN, Pertamina, or custom company data) and your role.')}</p>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-violetBrand-600 text-white font-bold flex items-center justify-center shrink-0">2</span>
+                <h4 class="font-bold text-ink text-[13px]">${L('Baca Skor Risiko & Live Stream', 'Read Risk Scores & Live Stream')}</h4>
+              </div>
+              <p class="leading-relaxed text-slate-600">
+                ${L('Patokan cepat skor AI: <strong>0–44,9 Normal</strong> (aman), <strong>45–69,9 Waspada</strong> (pantau), dan <strong>70–100 Kritis</strong> (tindak lanjuti maksimal 2 jam). Klik <em>Live Stream</em> di Dashboard untuk melihat pemantauan berjalan langsung.', 'Quick guide: <strong>0–44.9 Normal</strong>, <strong>45–69.9 Warning</strong>, <strong>70–100 Critical</strong> (act within 2 hours). Click <em>Live Stream</em> on Dashboard to watch live scoring.')}
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-violetBrand-600 text-white font-bold flex items-center justify-center shrink-0">3</span>
+                <h4 class="font-bold text-ink text-[13px]">${L('Investigasi Penyebab (XAI)', 'Investigate Root Cause (XAI)')}</h4>
+              </div>
+              <p class="leading-relaxed text-slate-600">${L('Di tab <strong>Peringatan</strong>, klik baris insiden untuk membuka panel detail. Grafik <em>Kontribusi Fitur (XAI)</em> langsung menunjukkan sinyal mana yang memicu anomali. Ubah status dan simpan catatan SPI.', 'In <strong>Alerts</strong>, click any row to inspect the <em>XAI Feature Contribution</em> bars showing what triggered the alert, then update status & save SPI notes.')}</p>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-violetBrand-600 text-white font-bold flex items-center justify-center shrink-0">4</span>
+                <h4 class="font-bold text-ink text-[13px]">${L('Unduh Laporan Audit Resmi', 'Export Official Audit Report')}</h4>
+              </div>
+              <p class="leading-relaxed text-slate-600">${L('Masuk ke tab <strong>Log Audit SPI</strong>, lalu klik <strong>Unduh Laporan Word (.doc)</strong> atau <strong>Cetak PDF</strong>. Format dokumen sudah resmi korporasi BUMN lengkap dengan lembar pengesahan.', 'Go to <strong>SPI Audit Log</strong> and click <strong>Download Word (.doc)</strong> or <strong>Print PDF</strong> for formal corporate audit documentation ready for SPI / BPK RI.')}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="jumpFromTutorial('overview')" class="px-3.5 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white font-bold transition">${L('Coba di Dashboard →', 'Try on Dashboard →')}</button>
+            <button type="button" onclick="jumpFromTutorial('triage')" class="px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-white hover:border-violetBrand-300 text-ink font-semibold transition">${L('Lihat Peringatan →', 'View Alerts →')}</button>
+            <button type="button" onclick="jumpFromTutorial('audit')" class="px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-white hover:border-violetBrand-300 text-ink font-semibold transition">${L('Cetak Laporan SPI →', 'Audit Reports →')}</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeTutorialTab === 'database') {
+        const snippet = escapeHtml(getTutorialCodeSnippet(activeSnippetLang));
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] space-y-2.5">
+            <div class="font-bold text-ink text-[13px]">${L('Alur Koneksi Database Perusahaan ke ARTIVIGIL (On-Premise)', 'How Company Databases Connect to ARTIVIGIL (On-Premise)')}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+              <div class="p-3 rounded-xl bg-white border border-[#ECEEF6]">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">1. Sistem BUMN</div>
+                <div class="font-bold text-ink mt-0.5">SAP / Oracle ERP, SIEM, SCADA</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-violetBrand-300">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-violetBrand-600">2. Pintu Masuk API</div>
+                <div class="font-mono font-bold text-ink mt-0.5">POST /api/ingest</div>
+                <div class="text-[10px] text-slate-500">+ Header X-API-Key</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#ECEEF6]">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">3. ARTIVIGIL Live</div>
+                <div class="font-bold text-ink mt-0.5">SQLite + AI + Dasbor SSE</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              ${L(
+                '<strong>Untuk Pimpinan / Auditor (Non-Teknis):</strong> Anda cukup memberikan <strong>URL Endpoint</strong>, <strong>Kunci API</strong>, dan contoh kode di bawah ini ke Divisi TI / Admin ERP perusahaan. Data tidak keluar dari server internal BUMN.',
+                '<strong>For Non-Technical Managers / Auditors:</strong> Simply share the <strong>Endpoint URL</strong>, <strong>API Key</strong>, and code snippet below with your company IT / ERP team. All data stays inside your internal network.'
+              )}
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="font-bold text-ink text-[13px]">${L('3 Langkah Penerapan untuk Tim TI:', '3 Implementation Steps for IT Teams:')}</div>
+            <ol class="space-y-2 list-decimal pl-5 leading-relaxed text-slate-600">
+              <li>${L('<strong>Jalankan Server Lokal ARTIVIGIL:</strong> Klik dua kali <code class="font-mono text-ink font-semibold">start-fullstack.bat</code> (Windows) atau jalankan <code class="font-mono text-ink font-semibold">node backend/server.mjs</code> di server internal. Database SQLite (<code class="font-mono">backend/artivigil.db</code>) otomatis dibuat.', '<strong>Start the On-Premise Server:</strong> Double-click <code class="font-mono text-ink font-semibold">start-fullstack.bat</code> or run <code class="font-mono text-ink font-semibold">node backend/server.mjs</code>. SQLite DB is initialized automatically.')}</li>
+              <li>${L('<strong>Hubungkan Jadwal Kirim Data ERP/SCADA:</strong> Kirim data JSON secara berkala (misalnya setiap 5–60 menit via Python ETL, SAP CPI, atau Cron) ke <code class="font-mono text-violetBrand-600 font-semibold">POST /api/ingest</code> memakai contoh di bawah.', '<strong>Schedule ERP/SCADA Push:</strong> Send JSON readings periodically via Python ETL, SAP CPI, or Cron to <code class="font-mono text-violetBrand-600 font-semibold">POST /api/ingest</code>.')}</li>
+              <li>${L('<strong>Uji & Pantau Real-Time:</strong> Di tab <strong>Sumber Data</strong>, klik <strong>Hubungkan ke Database</strong> lalu uji dengan tombol <strong>Kirim 1 Anomali ke DB</strong> (atau jalankan simulator <code class="font-mono text-ink font-semibold">node backend/erp_feeder.mjs</code>). Titik baru akan langsung muncul di Dashboard tanpa refresh.', '<strong>Test & Monitor Live:</strong> In <strong>Data Sources</strong>, click <strong>Connect to Database</strong> and test using <strong>Send 1 Anomaly to DB</strong> (or run <code class="font-mono text-ink font-semibold">node backend/erp_feeder.mjs</code>).')}</li>
+            </ol>
+          </div>
+
+          <div class="rounded-2xl border border-[#ECEEF6] overflow-hidden">
+            <div class="px-3.5 py-2 bg-[#F8F8FD] border-b border-[#ECEEF6] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setTutorialSnippet('python')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${activeSnippetLang === 'python' ? 'bg-violetBrand-600 text-white' : 'text-slate-500 hover:text-ink'}">Python (ETL / Cron)</button>
+                <button type="button" onclick="setTutorialSnippet('json')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${activeSnippetLang === 'json' ? 'bg-violetBrand-600 text-white' : 'text-slate-500 hover:text-ink'}">Format JSON (SAP/API)</button>
+                <button type="button" onclick="setTutorialSnippet('curl')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${activeSnippetLang === 'curl' ? 'bg-violetBrand-600 text-white' : 'text-slate-500 hover:text-ink'}">cURL Terminal</button>
+              </div>
+              <button type="button" onclick="copyTutorialSnippet()" class="px-2.5 py-1 rounded-lg border border-[#ECEEF6] bg-white hover:border-violetBrand-300 text-[11px] font-semibold text-ink transition">
+                ${L('Salin Kode', 'Copy Code')}
+              </button>
+            </div>
+            <pre class="p-3.5 text-[11px] font-mono leading-relaxed overflow-x-auto bg-[#0F1322] text-slate-200 m-0"><code>${snippet}</code></pre>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="jumpFromTutorial('csv')" class="px-3.5 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white font-bold transition">${L('Buka Panel Koneksi Database →', 'Open Database Panel →')}</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeTutorialTab === 'csv') {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-violetBrand-50/70 border border-violetBrand-200">
+            <div class="font-bold text-sm text-violetBrand-700 mb-1">${L('Audit Data Historis Tanpa Bantuan Tim TI', 'Audit Historical Data Without IT Setup')}</div>
+            <p class="leading-relaxed text-slate-600">
+              ${L(
+                'Jika perusahaan belum menghubungkan database secara langsung, tim SPI atau keuangan tetap bisa mengaudit data ekspor Excel/CSV dari unit BUMN mana pun — berapa pun jumlah kolom indikatornya (tidak terbatas 3 kolom).',
+                'If direct database integration is not yet active, SPI or finance teams can still audit exported Excel/CSV files from any SOE unit with any number of indicator columns.'
+              )}
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD]">
+              <div class="font-bold text-ink text-[13px] mb-1">${L('Tahap 1 — Unggah & Auto-Profiling', 'Stage 1 — Upload & Auto-Profiling')}</div>
+              <p class="leading-relaxed text-slate-600">${L('Tarik berkas CSV ke area unggah di tab <strong>Sumber Data</strong>. Sistem otomatis mendeteksi pemisah koma (<code>,</code>) maupun titik koma (<code>;</code>) ekspor Excel Indonesia, serta menghitung sel kosong (<em>missing values</em>). Belum punya file uji? Klik tombol <strong>Template Multi-BUMN (6 Fitur)</strong>.', 'Drag any CSV file into <strong>Data Sources</strong>. Delimiters (comma or semicolon) and missing cells are detected automatically. Need sample data? Download the <strong>Multi-SOE Template (6 Features)</strong>.')}</p>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD]">
+              <div class="font-bold text-ink text-[13px] mb-1">${L('Tahap 2 — Schema Mapping & Normalisasi', 'Stage 2 — Schema Mapping & Normalization')}</div>
+              <p class="leading-relaxed text-slate-600">${L('Pilih kolom waktu, centang kolom angka yang ingin dinilai (biaya, transaksi, log, sensor), lalu tentukan kategori domainnya. Pilih metode <strong>Robust Scaling</strong> (disarankan, tahan lonjakan ekstrem) agar satuan rupiah dan sensor setara sebelum masuk ke AI.', 'Select the timestamp column, check which numeric indicators to score, assign their signal domains, and keep <strong>Robust Scaling</strong> (outlier-resistant) so Rupiah and sensor scales are aligned fairly.')}</p>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD]">
+              <div class="font-bold text-ink text-[13px] mb-1">${L('Tahap 3 — Pratinjau Before vs After & Jalankan AI', 'Stage 3 — Before vs After Preview & Run AI')}</div>
+              <p class="leading-relaxed text-slate-600">${L('Periksa hasil pembersihan data kosong dan normalisasi, lalu klik <strong>Jalankan Skoring ARTIVIGIL</strong>. Seluruh grafik Dashboard, Peringatan, XAI, dan Laporan Word langsung otomatis terisi data Anda.', 'Review the cleaned & normalized preview table, then click <strong>Run ARTIVIGIL Scoring</strong>. All dashboards, alerts, XAI bars, and Word reports immediately populate with your file.')}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="jumpFromTutorial('csv')" class="px-3.5 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white font-bold transition">${L('Mulai Unggah CSV →', 'Start CSV Upload →')}</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Tab 4: RBAC & Calibration
+      bodyEl.innerHTML = `
+        <div class="space-y-3">
+          <div class="font-bold text-ink text-[13px]">${L('Pembagian Tugas Sesuai Tata Kelola BUMN (RBAC)', 'Role Responsibilities Aligned with SOE Governance (RBAC)')}</div>
+          <div class="overflow-x-auto rounded-2xl border border-[#ECEEF6]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#F8F8FD] border-b border-[#ECEEF6] text-[10px] uppercase tracking-wider text-slate-400">
+                  <th class="py-2.5 px-3 font-bold">${L('Peran', 'Role')}</th>
+                  <th class="py-2.5 px-3 font-bold">${L('Tugas Utama', 'Primary Duties')}</th>
+                  <th class="py-2.5 px-3 font-bold">${L('Hak Akses', 'Permissions')}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#ECEEF6]">
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-ink whitespace-nowrap">${L('Direktur Risiko & Audit', 'Risk & Audit Director')}</td>
+                  <td class="py-2.5 px-3 text-slate-600">${L('Menetapkan batas sensitivitas AI, menyetujui kalibrasi, dan mengesahkan laporan audit.', 'Sets AI alert thresholds, approves calibration, and signs off audit reports.')}</td>
+                  <td class="py-2.5 px-3 font-semibold text-violetBrand-600">${L('Penuh (Termasuk Kalibrasi AI)', 'Full (Incl. AI Calibration)')}</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-ink whitespace-nowrap">${L('Analis Operasi / SPI', 'Ops / SPI Analyst')}</td>
+                  <td class="py-2.5 px-3 text-slate-600">${L('Menghubungkan DB / unggah CSV, memverifikasi peringatan Kritis, dan menulis catatan audit.', 'Connects DB / uploads CSV, investigates Critical alerts, and logs audit notes.')}</td>
+                  <td class="py-2.5 px-3 font-semibold text-emerald-600">${L('Operasional & Triage', 'Operations & Triage')}</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-ink whitespace-nowrap">${L('Komisaris / Eksekutif', 'Commissioner / Exec')}</td>
+                  <td class="py-2.5 px-3 text-slate-600">${L('Memantau KPI risiko lintas unit & mengunduh laporan resmi untuk rapat direksi/dekom.', 'Monitors executive risk KPIs & downloads formal reports for board meetings.')}</td>
+                  <td class="py-2.5 px-3 font-semibold text-slate-500">${L('Baca & Ekspor (Read-Only)', 'Read & Export Only')}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] space-y-2">
+          <div class="font-bold text-ink text-[13px]">${L('Tips Cepat Menyetel Kepekaan AI (Tab Evaluasi AI)', 'Quick Tips for Tuning AI Sensitivity (AI Evaluation Tab)')}</div>
+          <ul class="space-y-1.5 list-disc pl-5 text-slate-600 leading-relaxed">
+            <li>${L('<strong>Jika terlalu banyak False Positive (alarm palsu):</strong> Geser <em>Batas Peringatan (Threshold)</em> sedikit lebih tinggi (misalnya 55–65) agar tim audit tidak kelelahan.', '<strong>Too many False Positives:</strong> Raise the <em>Alert Threshold</em> slightly (e.g. 55–65) to reduce alert fatigue.')}</li>
+            <li>${L('<strong>Jika ada anomali yang terlewat (False Negative > 0):</strong> Turunkan <em>Threshold</em> (misalnya 45–50) agar deteksi lebih ketat.', '<strong>Missed anomalies (False Negative > 0):</strong> Lower the <em>Threshold</em> (e.g. 45–50) for stricter capture.')}</li>
+            <li>${L('<strong>Cara paling mudah:</strong> Klik tombol <strong>Terapkan Saran Kalibrasi</strong> di kartu <em>Ringkasan & Saran dari AI</em> — sistem otomatis memilih bobot dan batas paling seimbang.', '<strong>Easiest option:</strong> Click <strong>Apply AI Calibration</strong> in the <em>AI Summary & Advisory</em> card to auto-tune optimal weights.')}</li>
+          </ul>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="jumpFromTutorial('modellab')" class="px-3.5 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white font-bold transition">${L('Buka Evaluasi & Kalibrasi AI →', 'Open AI Evaluation & Calibration →')}</button>
+          <button type="button" onclick="jumpFromTutorial('settings')" class="px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-white hover:border-violetBrand-300 text-ink font-semibold transition">${L('Pengaturan Akun & NIP →', 'Account Settings & ID →')}</button>
+        </div>
+      `;
     }
 
     window.addEventListener('DOMContentLoaded', () => {
