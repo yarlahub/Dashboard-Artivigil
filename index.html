@@ -687,6 +687,14 @@
           <span>Skema BUMN</span>
         </button>
 
+        <button type="button" onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
+          <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Pengaturan Akun</span>
+        </button>
+
         <button type="button" onclick="handleLogout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-rose-500 hover:bg-rose-50 hover:text-rose-600 transition">
           <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
@@ -769,7 +777,7 @@
           </button>
 
           <div class="flex items-center gap-1.5 bg-white border border-[#ECEEF6] rounded-full pl-1.5 pr-2.5 py-1 shadow-card shrink-0">
-            <div id="role-avatar" class="w-7 h-7 rounded-full hero-gradient text-white text-[11px] font-bold flex items-center justify-center shrink-0">DR</div>
+            <button type="button" id="role-avatar" onclick="switchTab('settings')" title="Pengaturan Akun" aria-label="Buka Pengaturan Akun" class="w-7 h-7 rounded-full hero-gradient text-white text-[11px] font-bold flex items-center justify-center shrink-0 hover:opacity-90 transition cursor-pointer">DR</button>
             <select id="role-selector" aria-label="Pilih Peran RBAC" onchange="handleRoleChange(this.value)" class="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer max-w-[104px] sm:max-w-none truncate">
               <option value="DIRECTOR">Direktur Risiko</option>
               <option value="ANALYST">Analis SOC</option>
@@ -1651,6 +1659,174 @@
         </div>
       </section>
 
+      <!-- VIEW 7: ACCOUNT SETTINGS -->
+      <section id="view-settings" class="tab-view hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- LEFT COLUMN (7 cols): Profile + Security -->
+          <div class="xl:col-span-7 space-y-6">
+            <!-- 1. Profil & Identitas Korporasi -->
+            <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card space-y-5">
+              <div class="flex items-center gap-4 pb-5 border-b border-[#ECEEF6]">
+                <div id="settings-avatar" class="w-14 h-14 rounded-2xl hero-gradient text-white font-display font-extrabold text-xl flex items-center justify-center shrink-0 shadow-md">DR</div>
+                <div class="min-w-0">
+                  <h2 id="settings-profile-heading" class="font-display font-bold text-ink text-base sm:text-lg truncate">Direktur SPI</h2>
+                  <p id="settings-profile-sub" class="text-xs text-slate-500 truncate">direktur.spi@pln.co.id • Direktur Risiko &amp; Audit</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="font-display font-bold text-ink text-sm">Profil &amp; Identitas Korporasi</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Nama dan NIP otomatis digunakan pada sapaan dasbor serta Lembar Pengesahan Laporan Audit Word/PDF.</p>
+              </div>
+
+              <form id="settings-profile-form" onsubmit="saveProfileSettings(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="set-name" class="block text-xs font-semibold text-ink mb-1.5">Nama Lengkap</label>
+                    <input id="set-name" type="text" required placeholder="Contoh: Raynaldi Raton Racitra" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                  </div>
+                  <div>
+                    <label for="set-nip" class="block text-xs font-semibold text-ink mb-1.5">NIP / ID Pegawai BUMN</label>
+                    <input id="set-nip" type="text" placeholder="Contoh: 19950814-PLN-042" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="set-email" class="block text-xs font-semibold text-ink mb-1.5">Email Korporasi</label>
+                    <input id="set-email" type="email" required placeholder="nama@bumn.co.id" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                  </div>
+                  <div>
+                    <label for="set-unit" class="block text-xs font-semibold text-ink mb-1.5">Jabatan / Unit Kerja</label>
+                    <input id="set-unit" type="text" placeholder="Contoh: Satuan Pengawasan Intern (SPI)" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="set-entity" class="block text-xs font-semibold text-ink mb-1.5">Entitas BUMN Default</label>
+                  <select id="set-entity" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm font-medium text-ink">
+                    <option value="PLN_SIMULASI">PT PLN (Persero) — PLTU Paiton</option>
+                    <option value="PERTAMINA_SIMULASI">PT Pertamina (Persero) — Region JBB</option>
+                    <option value="AI4I_2020_PUBLIC">Benchmark Publik — UCI AI4I 2020</option>
+                  </select>
+                </div>
+
+                <div class="pt-1 flex justify-end">
+                  <button type="submit" class="px-5 py-2.5 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white text-xs font-bold transition shadow-sm">
+                    Simpan Profil
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 2. Keamanan & Kata Sandi -->
+            <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card space-y-5">
+              <div>
+                <h3 class="font-display font-bold text-ink text-sm">Keamanan &amp; Kata Sandi</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Perbarui kata sandi akun lokal atau akhiri sesi login aktif Anda.</p>
+              </div>
+
+              <form id="settings-password-form" onsubmit="savePasswordSettings(event)" class="space-y-4">
+                <div>
+                  <label for="set-pwd-old" class="block text-xs font-semibold text-ink mb-1.5">Kata Sandi Saat Ini</label>
+                  <input id="set-pwd-old" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="set-pwd-new" class="block text-xs font-semibold text-ink mb-1.5">Kata Sandi Baru</label>
+                    <input id="set-pwd-new" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                  </div>
+                  <div>
+                    <label for="set-pwd-confirm" class="block text-xs font-semibold text-ink mb-1.5">Konfirmasi Kata Sandi Baru</label>
+                    <input id="set-pwd-confirm" type="password" autocomplete="new-password" minlength="6" required placeholder="Ulangi kata sandi baru" class="w-full px-3.5 py-2.5 rounded-xl border border-[#ECEEF6] bg-[#F8F8FD] focus:bg-white focus:outline-none focus:border-violetBrand-500 text-xs sm:text-sm text-ink transition" />
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <span class="text-[11px] text-slate-400">Enkripsi TLS + RBAC • Sesi aktif di browser ini</span>
+                  <button type="submit" class="px-5 py-2.5 rounded-full bg-violetBrand-50 hover:bg-violetBrand-100 text-violetBrand-700 text-xs font-bold transition">
+                    Perbarui Kata Sandi
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN (5 cols): Preferences + RBAC Matrix -->
+          <div class="xl:col-span-5 space-y-6">
+            <!-- 3. Preferensi Tampilan & Notifikasi -->
+            <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card space-y-5">
+              <div>
+                <h3 class="font-display font-bold text-ink text-sm">Preferensi Tampilan &amp; Notifikasi</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Sesuaikan kenyamanan tampilan dan perilaku notifikasi dasbor.</p>
+              </div>
+
+              <div class="space-y-3.5">
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+                  <div>
+                    <div class="text-xs font-bold text-ink">Bahasa Antarmuka</div>
+                    <div class="text-[11px] text-slate-400">Pilih Bahasa Indonesia atau English</div>
+                  </div>
+                  <div class="inline-flex rounded-full bg-white border border-[#ECEEF6] p-0.5 text-[11px] font-bold shrink-0">
+                    <button type="button" onclick="setLanguage('id')" class="lang-btn-id px-2.5 py-1 rounded-full bg-violetBrand-600 text-white transition">ID</button>
+                    <button type="button" onclick="setLanguage('en')" class="lang-btn-en px-2.5 py-1 rounded-full text-slate-500 hover:text-ink transition">EN</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
+                  <div>
+                    <div class="text-xs font-bold text-ink">Tema Antarmuka</div>
+                    <div class="text-[11px] text-slate-400">Ubah antara Mode Terang dan Mode Gelap</div>
+                  </div>
+                  <button type="button" onclick="toggleTheme()" class="px-3.5 py-1.5 rounded-full bg-white border border-[#ECEEF6] hover:border-violetBrand-300 text-xs font-bold text-violetBrand-600 transition shrink-0">
+                    <span id="settings-theme-btn-label">Terang</span>
+                  </button>
+                </div>
+
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6] cursor-pointer">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-ink">Notifikasi Peringatan Otomatis</div>
+                    <div class="text-[11px] text-slate-400">Tampilkan pesan toast saat aksi dan peringatan diproses</div>
+                  </div>
+                  <input id="pref-toast-alerts" type="checkbox" checked onchange="savePreferences()" class="w-4 h-4 rounded border-slate-300 text-violetBrand-600 focus:ring-violetBrand-500 shrink-0 cursor-pointer" />
+                </label>
+
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6] cursor-pointer">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-ink">Ringkasan Harian ke Email</div>
+                    <div class="text-[11px] text-slate-400">Kirim rekap harian peringatan Kritis ke email korporasi</div>
+                  </div>
+                  <input id="pref-daily-digest" type="checkbox" checked onchange="savePreferences()" class="w-4 h-4 rounded border-slate-300 text-violetBrand-600 focus:ring-violetBrand-500 shrink-0 cursor-pointer" />
+                </label>
+              </div>
+            </div>
+
+            <!-- 4. Ringkasan Hak Akses (RBAC) -->
+            <div class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display font-bold text-ink text-sm">Ringkasan Hak Akses (RBAC)</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Izin operasional sesuai peran aktif Anda.</p>
+                </div>
+                <span id="settings-role-badge" class="text-xs font-bold text-violetBrand-600 shrink-0">Direktur</span>
+              </div>
+
+              <ul id="settings-rbac-list" class="space-y-2.5 text-xs"></ul>
+
+              <div class="pt-3 border-t border-[#ECEEF6] flex items-center justify-between gap-3">
+                <button type="button" onclick="resetDemoData()" class="text-xs font-semibold text-slate-500 hover:text-ink transition">
+                  Reset Data Demo
+                </button>
+                <button type="button" onclick="handleLogout()" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                  Keluar Akun
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -1985,6 +2161,7 @@
       calibration: { threshold: 50, ae: 35, lstm: 30, tf: 35, isCustom: false },
       triageMap: {}, auditLog: [], customDataset: null, selectedIncidentId: null,
       calendarDate: new Date(2026, 11, 1), selectedDateStr: null,
+      prefs: { toastEnabled: true, dailyDigest: true },
     };
 
     const escapeHtml = (str) => String(str ?? '')
@@ -2028,6 +2205,7 @@
           state.user = parsed.user || null;
           state.triageMap = parsed.triageMap || {};
           state.auditLog = Array.isArray(parsed.auditLog) ? parsed.auditLog : [];
+          if (parsed.prefs) state.prefs = { toastEnabled: parsed.prefs.toastEnabled !== false, dailyDigest: parsed.prefs.dailyDigest !== false };
         }
       } catch (e) { console.error(e); }
       if (state.auditLog.length === 0) addAudit('Sistem', 'Inisialisasi sesi ARTIVIGIL dengan kalibrasi PyTorch Google Colab', false);
@@ -2037,7 +2215,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           role: state.role, user: state.user, triageMap: state.triageMap,
-          auditLog: state.auditLog.slice(0, 100),
+          auditLog: state.auditLog.slice(0, 100), prefs: state.prefs,
         }));
       } catch (e) { console.error(e); }
     }
@@ -2050,6 +2228,7 @@
     }
 
     function showToast(message, type = 'info') {
+      if (state.prefs && state.prefs.toastEnabled === false && type === 'info') return;
       const container = document.getElementById('toast-container');
       const colors = { info: 'bg-ink text-white border-violetBrand-700', success: 'bg-emerald-600 text-white border-emerald-500', warn: 'bg-amber-500 text-white border-amber-400' };
       const el = document.createElement('div');
@@ -2242,6 +2421,13 @@
           'Pilot rollout, ERP integration, and annual licensing aligned with RKAP budgets.'
         ),
       },
+      settings: {
+        title: () => L('Pengaturan Akun', 'Account Settings'),
+        sub: () => L(
+          'Kelola profil korporasi, keamanan kata sandi, preferensi tampilan, dan hak akses RBAC.',
+          'Manage corporate profile, password security, display preferences, and RBAC permissions.'
+        ),
+      },
     };
 
     function switchTab(tab) {
@@ -2342,6 +2528,7 @@
       if (state.activeTab === 'triage') renderTriageTable(viewData);
       if (state.activeTab === 'modellab') renderModelLab(viewData);
       if (state.activeTab === 'audit') renderAuditTable();
+      if (state.activeTab === 'settings') renderSettings();
       applyRBAC();
     }
 
@@ -4230,7 +4417,7 @@
                 <div style="font-weight:700; color:#111827;">${L('Tim Analisis Risiko / SOC', 'Risk Analysis / SOC Team')}</div>
                 <div style="height:54px;"></div>
                 <div style="border-top:1px solid #111827; margin:0 16px; padding-top:4px; font-weight:700; color:#111827;">${escapeHtml(preparerName)}</div>
-                <div style="font-size:7.8pt; color:#4B5563;">NIP / ID: ..............................</div>
+                <div style="font-size:7.8pt; color:#4B5563;">NIP / ID: ${(state.user && state.user.nip) ? escapeHtml(state.user.nip) : '..............................'}</div>
               </td>
               <td style="width:34%; border:none; padding:4px;">
                 <div style="color:#4B5563;">${L('Diperiksa oleh,', 'Reviewed by,')}</div>
@@ -4317,6 +4504,123 @@
       window.print();
     }
     window.addEventListener('beforeprint', buildExecutivePrintReport);
+    function renderSettings() {
+      const u = state.user || { name: ROLE_LABELS[state.role], email: 'direktur.spi@pln.co.id', role: state.role, entity: state.datasetKey, nip: '', unit: '' };
+      const initials = getInitials(u.name, state.role);
+      const avatarEl = document.getElementById('settings-avatar');
+      if (avatarEl) avatarEl.textContent = initials;
+      const headEl = document.getElementById('settings-profile-heading');
+      if (headEl) headEl.textContent = u.name || ROLE_LABELS[state.role];
+      const subEl = document.getElementById('settings-profile-sub');
+      if (subEl) subEl.textContent = `${u.email || '-'} • ${ROLE_LABELS[state.role]}${u.unit ? ' (' + u.unit + ')' : ''}`;
+
+      const setName = document.getElementById('set-name');
+      const setNip = document.getElementById('set-nip');
+      const setEmail = document.getElementById('set-email');
+      const setUnit = document.getElementById('set-unit');
+      const setEntity = document.getElementById('set-entity');
+      if (setName && document.activeElement !== setName) setName.value = u.name || '';
+      if (setNip && document.activeElement !== setNip) setNip.value = u.nip || '';
+      if (setEmail && document.activeElement !== setEmail) setEmail.value = u.email || '';
+      if (setUnit && document.activeElement !== setUnit) setUnit.value = u.unit || '';
+      if (setEntity && BUILTIN_DATASETS[u.entity || state.datasetKey]) setEntity.value = u.entity || state.datasetKey;
+
+      const prefToast = document.getElementById('pref-toast-alerts');
+      const prefDigest = document.getElementById('pref-daily-digest');
+      if (prefToast) prefToast.checked = state.prefs.toastEnabled !== false;
+      if (prefDigest) prefDigest.checked = state.prefs.dailyDigest !== false;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const themeBtnLabel = document.getElementById('settings-theme-btn-label');
+      if (themeBtnLabel) themeBtnLabel.textContent = isDark ? L('Gelap', 'Dark') : L('Terang', 'Light');
+
+      const roleBadge = document.getElementById('settings-role-badge');
+      if (roleBadge) roleBadge.textContent = ROLE_GREETING[state.role];
+
+      const isDirector = state.role === 'DIRECTOR';
+      const isViewer = state.role === 'VIEWER';
+      const perms = [
+        { label: L('Pantau Dashboard, KPI & Grafik Risiko', 'Monitor Dashboard, KPIs & Risk Charts'), allowed: true },
+        { label: L('Unduh Laporan Audit (Word .doc, PDF, CSV, JSON)', 'Export Audit Reports (Word .doc, PDF, CSV, JSON)'), allowed: true },
+        { label: L('Triage Peringatan & Catatan Investigasi SPI', 'Alert Triage & SPI Investigation Notes'), allowed: !isViewer },
+        { label: L('Unggah & Olah Data CSV Multi-BUMN', 'Upload & Process Multi-SOE CSV Data'), allowed: !isViewer },
+        { label: L('Kalibrasi Bobot & Batas Peringatan Model AI', 'Calibrate AI Model Weights & Alert Threshold'), allowed: isDirector },
+      ];
+      const listEl = document.getElementById('settings-rbac-list');
+      if (listEl) {
+        listEl.innerHTML = perms.map((p) => `
+          <li class="flex items-center justify-between gap-2 py-1.5 border-b border-[#F1F2F9] last:border-none">
+            <span class="${p.allowed ? 'text-ink font-medium' : 'text-slate-400'}">${p.label}</span>
+            <span class="text-[11px] font-bold shrink-0 ${p.allowed ? 'text-emerald-600' : 'text-slate-400'}">${p.allowed ? L('Diizinkan', 'Allowed') : L('Terkunci', 'Locked')}</span>
+          </li>
+        `).join('');
+      }
+    }
+
+    function saveProfileSettings(e) {
+      e.preventDefault();
+      const name = (document.getElementById('set-name').value || '').trim();
+      const nip = (document.getElementById('set-nip').value || '').trim();
+      const email = (document.getElementById('set-email').value || '').trim();
+      const unit = (document.getElementById('set-unit').value || '').trim();
+      const entity = document.getElementById('set-entity').value;
+      if (!name || !email) { showToast(L('Nama lengkap dan email wajib diisi.', 'Full name and email are required.'), 'warn'); return; }
+
+      const prevEmail = state.user && state.user.email;
+      state.user = { ...(state.user || {}), name, nip, email, unit, entity, role: state.role };
+
+      // Sync with registered local users if present
+      const regList = getRegisteredUsers();
+      const existing = regList.find((x) => prevEmail && x.email.toLowerCase() === prevEmail.toLowerCase());
+      if (existing) {
+        saveRegisteredUser({ ...existing, name, nip, email, unit, entity, role: state.role });
+      }
+
+      document.getElementById('role-avatar').textContent = getInitials(name, state.role);
+      if (entity && BUILTIN_DATASETS[entity] && state.datasetKey !== entity) {
+        state.datasetKey = entity;
+        document.getElementById('dataset-selector').value = entity;
+        syncCalendarToDataset(getActiveDataset());
+      }
+      saveState();
+      renderSettings();
+      addAudit('Pengaturan Akun', `Memperbarui profil akun: ${name}${nip ? ' (NIP ' + nip + ')' : ''}`);
+      showToast(L('Profil akun berhasil disimpan.', 'Account profile saved.'), 'success');
+    }
+
+    function savePasswordSettings(e) {
+      e.preventDefault();
+      const oldPwd = document.getElementById('set-pwd-old').value || '';
+      const newPwd = document.getElementById('set-pwd-new').value || '';
+      const confirmPwd = document.getElementById('set-pwd-confirm').value || '';
+      if (newPwd.length < 6) { showToast(L('Kata sandi baru minimal 6 karakter.', 'New password must be at least 6 characters.'), 'warn'); return; }
+      if (newPwd !== confirmPwd) { showToast(L('Konfirmasi kata sandi baru tidak cocok.', 'New password confirmation does not match.'), 'warn'); return; }
+
+      const email = (state.user && state.user.email) || '';
+      const regList = getRegisteredUsers();
+      const existing = regList.find((x) => x.email.toLowerCase() === email.toLowerCase());
+      if (existing && oldPwd && existing.password !== oldPwd) {
+        showToast(L('Kata sandi saat ini tidak sesuai.', 'Current password is incorrect.'), 'warn');
+        return;
+      }
+      if (email) {
+        saveRegisteredUser({ ...(existing || state.user || {}), email, password: newPwd, role: state.role });
+      }
+      document.getElementById('set-pwd-old').value = '';
+      document.getElementById('set-pwd-new').value = '';
+      document.getElementById('set-pwd-confirm').value = '';
+      addAudit('Keamanan Akun', `Kata sandi akun diperbarui oleh ${(state.user && state.user.name) || ROLE_LABELS[state.role]}`);
+      showToast(L('Kata sandi berhasil diperbarui.', 'Password updated successfully.'), 'success');
+    }
+
+    function savePreferences() {
+      state.prefs.toastEnabled = Boolean(document.getElementById('pref-toast-alerts').checked);
+      state.prefs.dailyDigest = Boolean(document.getElementById('pref-daily-digest').checked);
+      saveState();
+      addAudit('Preferensi', `Memperbarui preferensi notifikasi (Toast: ${state.prefs.toastEnabled ? 'Aktif' : 'Nonaktif'}, Email Harian: ${state.prefs.dailyDigest ? 'Aktif' : 'Nonaktif'})`);
+      showToast(L('Preferensi notifikasi disimpan.', 'Notification preferences saved.'), 'success');
+    }
+
     function resetDemoData() {
       localStorage.removeItem(STORAGE_KEY);
       state.triageMap = {}; state.auditLog = [];
@@ -4336,6 +4640,8 @@
       if (metaTheme) metaTheme.setAttribute('content', isDark ? '#131726' : '#6C5CE7');
       const themeLabelEl = document.getElementById('sidebar-theme-label');
       if (themeLabelEl) themeLabelEl.textContent = isDark ? L('Gelap', 'Dark') : L('Terang', 'Light');
+      const setThemeLabelEl = document.getElementById('settings-theme-btn-label');
+      if (setThemeLabelEl) setThemeLabelEl.textContent = isDark ? L('Gelap', 'Dark') : L('Terang', 'Light');
       try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch {}
       if (!silent) {
         renderAll();
@@ -4395,6 +4701,32 @@
       'Log Audit SPI': 'SPI Audit Log',
       'Implementasi': 'Deployment',
       'Skema BUMN': 'SOE Plans',
+      'Pengaturan Akun': 'Account Settings',
+      'Profil & Identitas Korporasi': 'Corporate Profile & Identity',
+      'Nama dan NIP otomatis digunakan pada sapaan dasbor serta Lembar Pengesahan Laporan Audit Word/PDF.': 'Name and Employee ID automatically appear in the dashboard greeting and Word/PDF Audit Report sign-off.',
+      'NIP / ID Pegawai BUMN': 'SOE Employee ID / NIP',
+      'Jabatan / Unit Kerja': 'Title / Work Unit',
+      'Entitas BUMN Default': 'Default SOE Entity',
+      'Simpan Profil': 'Save Profile',
+      'Keamanan & Kata Sandi': 'Security & Password',
+      'Perbarui kata sandi akun lokal atau akhiri sesi login aktif Anda.': 'Update your local account password or end your active login session.',
+      'Kata Sandi Saat Ini': 'Current Password',
+      'Kata Sandi Baru': 'New Password',
+      'Konfirmasi Kata Sandi Baru': 'Confirm New Password',
+      'Enkripsi TLS + RBAC • Sesi aktif di browser ini': 'TLS Encryption + RBAC • Active session on this browser',
+      'Perbarui Kata Sandi': 'Update Password',
+      'Preferensi Tampilan & Notifikasi': 'Display & Notification Preferences',
+      'Sesuaikan kenyamanan tampilan dan perilaku notifikasi dasbor.': 'Customize dashboard appearance and notification behavior.',
+      'Bahasa Antarmuka': 'Interface Language',
+      'Pilih Bahasa Indonesia atau English': 'Choose Bahasa Indonesia or English',
+      'Tema Antarmuka': 'Interface Theme',
+      'Ubah antara Mode Terang dan Mode Gelap': 'Switch between Light Mode and Dark Mode',
+      'Notifikasi Peringatan Otomatis': 'Automatic Alert Notifications',
+      'Tampilkan pesan toast saat aksi dan peringatan diproses': 'Show toast messages when actions and alerts are processed',
+      'Ringkasan Harian ke Email': 'Daily Email Summary',
+      'Kirim rekap harian peringatan Kritis ke email korporasi': 'Send daily Critical alert recap to corporate email',
+      'Ringkasan Hak Akses (RBAC)': 'Access Permissions Summary (RBAC)',
+      'Izin operasional sesuai peran aktif Anda.': 'Operational permissions based on your active role.',
       'Keluar Akun': 'Sign Out',
       'Bahasa': 'Language',
       'Tema': 'Theme',
@@ -4597,7 +4929,7 @@
 
     const _origTextMap = new WeakMap();
     const _origPlaceholderMap = new WeakMap();
-    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label']);
+    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge']);
 
     function applyStaticI18n() {
       const toEn = state.lang === 'en';
@@ -4652,6 +4984,8 @@
       applyStaticI18n();
       const themeLabelEl = document.getElementById('sidebar-theme-label');
       if (themeLabelEl) themeLabelEl.textContent = document.documentElement.classList.contains('dark') ? L('Gelap', 'Dark') : L('Terang', 'Light');
+      const setThemeLabelEl = document.getElementById('settings-theme-btn-label');
+      if (setThemeLabelEl) setThemeLabelEl.textContent = document.documentElement.classList.contains('dark') ? L('Gelap', 'Dark') : L('Terang', 'Light');
       setAuthMode(state.authMode);
       if (TAB_META[state.activeTab]) {
         document.getElementById('header-page-title').textContent = TAB_META[state.activeTab].title();
