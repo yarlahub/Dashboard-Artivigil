@@ -31,6 +31,7 @@
     html.auth-active #sidebar-backdrop,
     html.auth-active #main-wrapper,
     html.auth-active #mobile-bottom-nav { display: none !important; }
+    html.auth-active body { overflow: hidden; }
     html.dark, html.dark body { background-color: #0B0E17; color: #E2E8F0; }
   </style>
   <link rel="manifest" href="/manifest.json" />
@@ -245,17 +246,6 @@
       border-top-color: #252B43 !important;
     }
 
-    /* Hide dashboard chrome completely while Auth Screen is active (prevents Android bottom nav leakage) */
-    html.auth-active #sidebar,
-    html.auth-active #sidebar-backdrop,
-    html.auth-active #main-wrapper,
-    html.auth-active #mobile-bottom-nav {
-      display: none !important;
-    }
-    html.auth-active body {
-      overflow: hidden;
-    }
-
     /* Automatic Viewport Adaptation (Auto-Fit View for 100% zoom on compact laptops) */
     @media (min-width: 1024px) {
       html.compact-viewport {
@@ -375,17 +365,6 @@
     }
     .sidebar-promo-gradient {
       background: linear-gradient(145deg, #8269FF 0%, #6C5CE7 60%, #5842D6 100%);
-    }
-
-    /* Hide dashboard chrome completely while Auth Screen is active (prevents Android bottom nav leakage) */
-    html.auth-active #sidebar,
-    html.auth-active #sidebar-backdrop,
-    html.auth-active #main-wrapper,
-    html.auth-active #mobile-bottom-nav {
-      display: none !important;
-    }
-    html.auth-active body {
-      overflow: hidden;
     }
 
     /* Automatic Viewport Adaptation (Auto-Fit View for 100% zoom on compact laptops) */
@@ -1458,7 +1437,7 @@
             </button>
           </div>
 
-          <p class="text-[11px] text-slate-500 leading-relaxed">
+          <p id="db-connector-footnote" class="text-[11px] text-slate-500 leading-relaxed">
             Untuk menjalankan server lokal &amp; database SQLite: klik dua kali <code class="font-mono text-ink font-semibold">start-fullstack.bat</code> (atau jalankan <code class="font-mono text-ink">node backend/server.mjs</code>), lalu opsional jalankan simulator ERP eksternal dengan <code class="font-mono text-ink">node backend/erp_feeder.mjs</code>.
           </p>
         </div>
@@ -2047,7 +2026,7 @@
               <ul id="settings-rbac-list" class="space-y-2.5 text-xs"></ul>
 
               <div class="pt-3 border-t border-[#ECEEF6] flex items-center justify-between gap-3">
-                <button type="button" onclick="resetDemoData()" class="text-xs font-semibold text-slate-500 hover:text-ink transition">
+                <button type="button" id="btn-reset-demo" onclick="resetDemoData()" class="text-xs font-semibold text-slate-500 hover:text-ink transition">
                   Reset Data Demo
                 </button>
                 <button type="button" onclick="handleLogout()" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
@@ -2883,6 +2862,10 @@
     }
 
     function injectLiveAnomaly() {
+      if (state.role === 'VIEWER') {
+        showToast(L('Mode Komisaris (Read-Only) tidak dapat menyuntikkan anomali uji.', 'Commissioner (Read-Only) mode cannot inject test anomalies.'), 'warn');
+        return;
+      }
       if (!state.liveActive) return;
       pushLiveTick(true);
     }
@@ -3032,7 +3015,7 @@
       document.getElementById('calib-lock-badge').classList.toggle('hidden', isDirector);
       const dz = document.getElementById('csv-dropzone'), hint = document.getElementById('csv-rbac-hint');
       if (dz && hint) { dz.classList.toggle('opacity-60', isViewer); hint.classList.toggle('hidden', !isViewer); }
-      ['btn-preview-normalization', 'btn-run-csv-scoring', 'csv-imputation-method', 'csv-scaling-method', 'csv-baseline-ratio', 'csv-map-time', 'csv-map-unit', 'csv-map-actual', 'csv-map-rule', 'btn-db-send-normal', 'btn-db-send-anom'].forEach((id) => {
+      ['btn-preview-normalization', 'btn-run-csv-scoring', 'csv-imputation-method', 'csv-scaling-method', 'csv-baseline-ratio', 'csv-map-time', 'csv-map-unit', 'csv-map-actual', 'csv-map-rule', 'btn-db-send-normal', 'btn-db-send-anom', 'btn-inject-anomaly', 'btn-reset-demo'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) { el.disabled = isViewer; el.classList.toggle('opacity-50', isViewer); el.classList.toggle('cursor-not-allowed', isViewer); }
       });
@@ -5372,9 +5355,15 @@
 
       document.getElementById('role-avatar').textContent = getInitials(name, state.role);
       if (entity && BUILTIN_DATASETS[entity] && state.datasetKey !== entity) {
+        stopLiveStream(true);
         state.datasetKey = entity;
         document.getElementById('dataset-selector').value = entity;
-        syncCalendarToDataset(getActiveDataset());
+        const ds = getActiveDataset();
+        syncCalendarToDataset(ds);
+        state.calibration = { threshold: ds.defaultWeights.threshold, ae: ds.defaultWeights.ae, lstm: ds.defaultWeights.lstm, tf: ds.defaultWeights.tf, isCustom: false };
+        syncCalibrationSliders();
+        updateDbConnectorUI();
+        if (state.backend && state.backend.connected) connectBackendStream(true);
       }
       saveState();
       renderSettings();
@@ -5393,7 +5382,7 @@
       const email = (state.user && state.user.email) || '';
       const regList = getRegisteredUsers();
       const existing = regList.find((x) => x.email.toLowerCase() === email.toLowerCase());
-      if (existing && oldPwd && existing.password !== oldPwd) {
+      if (existing && existing.password && existing.password !== oldPwd) {
         showToast(L('Kata sandi saat ini tidak sesuai.', 'Current password is incorrect.'), 'warn');
         return;
       }
@@ -5416,10 +5405,30 @@
     }
 
     function resetDemoData() {
+      if (state.role === 'VIEWER') {
+        showToast(L('Mode Komisaris (Read-Only) tidak dapat mengatur ulang data demo.', 'Commissioner (Read-Only) mode cannot reset demo data.'), 'warn');
+        return;
+      }
       stopLiveStream(true);
       localStorage.removeItem(STORAGE_KEY);
-      state.triageMap = {}; state.auditLog = [];
-      addAudit('Reset Demo', 'Seluruh status triage dan audit log telah diatur ulang', true);
+      state.triageMap = {};
+      state.auditLog = [];
+      state.customDataset = null;
+      const selEl = document.getElementById('dataset-selector');
+      if (selEl) {
+        const customOpt = selEl.querySelector('option[value="CUSTOM_CSV"]');
+        if (customOpt) customOpt.remove();
+      }
+      if (state.datasetKey === 'CUSTOM_CSV') {
+        state.datasetKey = 'PLN_SIMULASI';
+        if (selEl) selEl.value = 'PLN_SIMULASI';
+      }
+      const ds = getActiveDataset();
+      syncCalendarToDataset(ds);
+      state.calibration = { threshold: ds.defaultWeights.threshold, ae: ds.defaultWeights.ae, lstm: ds.defaultWeights.lstm, tf: ds.defaultWeights.tf, isCustom: false };
+      syncCalibrationSliders();
+      updateDbConnectorUI();
+      addAudit('Reset Demo', 'Seluruh status triage, CSV kustom, dan audit log telah diatur ulang', true);
       showToast(L('Data demo berhasil diatur ulang.', 'Demo data has been reset.'), 'info');
       renderAll();
     }
@@ -5746,7 +5755,7 @@
 
     const _origTextMap = new WeakMap();
     const _origPlaceholderMap = new WeakMap();
-    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'btn-inject-anomaly', 'cm-threshold-tag', 'db-status-badge', 'db-metric-rows', 'db-metric-sse', 'btn-db-connect', 'db-entity-label', 'tutorial-modal-title', 'tutorial-modal-subtitle', 'tutorial-body', 'tutorial-tabs', 'tutorial-footer-hint', 'compliance-view-root']);
+    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'btn-inject-anomaly', 'cm-threshold-tag', 'db-status-badge', 'db-metric-rows', 'db-metric-sse', 'btn-db-connect', 'db-entity-label', 'db-connector-footnote', 'tutorial-modal-title', 'tutorial-modal-subtitle', 'tutorial-body', 'tutorial-tabs', 'tutorial-footer-hint', 'compliance-view-root']);
 
     function applyStaticI18n() {
       const toEn = state.lang === 'en';
@@ -5868,6 +5877,13 @@
           ? 'px-4 py-2 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition'
           : 'px-4 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white text-xs font-bold transition shadow-sm';
         btn.textContent = on ? L('Putuskan Koneksi Server', 'Disconnect Server') : L('Hubungkan ke Server Data', 'Connect to Data Server');
+      }
+      const foot = document.getElementById('db-connector-footnote');
+      if (foot) {
+        foot.innerHTML = L(
+          'Untuk menjalankan server lokal &amp; database SQLite: klik dua kali <code class="font-mono text-ink font-semibold">start-fullstack.bat</code> (atau jalankan <code class="font-mono text-ink">node backend/server.mjs</code>), lalu opsional jalankan simulator ERP eksternal dengan <code class="font-mono text-ink">node backend/erp_feeder.mjs</code>.',
+          'To start the local server &amp; SQLite database: double-click <code class="font-mono text-ink font-semibold">start-fullstack.bat</code> (or run <code class="font-mono text-ink">node backend/server.mjs</code>), then optionally run the external ERP simulator via <code class="font-mono text-ink">node backend/erp_feeder.mjs</code>.'
+        );
       }
     }
 
@@ -6622,9 +6638,9 @@ print(res.json())`;
       state.lang = savedLang === 'en' ? 'en' : 'id';
       document.documentElement.lang = state.lang;
       loadState();
-      const isLocalHost = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+      const isBackendHost = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') && location.port === '8080';
       const dbUrlInp = document.getElementById('db-api-url');
-      if (dbUrlInp && isLocalHost && location.port) {
+      if (dbUrlInp && isBackendHost) {
         dbUrlInp.value = location.origin;
         state.backend.url = location.origin;
       }
@@ -6635,7 +6651,7 @@ print(res.json())`;
       switchTab('overview');
       setLanguage(state.lang, true);
       updateDbConnectorUI();
-      if (isLocalHost) {
+      if (isBackendHost) {
         connectBackendStream(true);
       }
       if (state.user) {
