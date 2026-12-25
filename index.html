@@ -342,8 +342,12 @@
 
     /* Responsive table container */
     .table-wrapper {
-      overflow: auto;
+      overflow-x: auto;
+      overflow-y: visible;
       max-inline-size: 100%;
+      width: 100%;
+      min-width: 0;
+      -webkit-overflow-scrolling: touch;
       container-type: inline-size;
     }
     .table-wrapper table {
@@ -460,7 +464,7 @@
     }
   </style>
 </head>
-<body class="font-sans antialiased selection:bg-violetBrand-100 selection:text-violetBrand-800">
+<body class="font-sans antialiased selection:bg-violetBrand-100 selection:text-violetBrand-800 overflow-x-clip">
 
   <!-- Toast Notification Container (Positioned above Android bottom nav on mobile) -->
   <div id="toast-container" aria-live="polite" class="fixed bottom-20 lg:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-[95] flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
@@ -973,45 +977,45 @@
             </div>
 
             <!-- 4 KPI Cards Row (Symmetrical Top-Aligned Layout) -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between gap-2 mb-2.5">
-                  <span class="text-xs font-semibold text-slate-500 whitespace-nowrap">Daya Tangkap AI</span>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-3.5 sm:p-4 min-w-0 overflow-hidden shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between gap-1.5 mb-2">
+                  <span class="text-[11px] sm:text-xs font-semibold text-slate-500 min-w-0 truncate">Daya Tangkap AI</span>
                   <span id="kpi-recall-badge" class="text-[11px] font-bold text-violetBrand-600 shrink-0">3,4x</span>
                 </div>
-                <div id="kpi-recall-val" class="font-display text-2xl font-extrabold text-ink leading-tight">100,00%</div>
+                <div id="kpi-recall-val" class="font-display text-xl sm:text-2xl font-extrabold text-ink leading-tight">100,00%</div>
                 <p id="kpi-recall-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">vs 29,41% cara manual</p>
               </div>
 
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between gap-2 mb-2.5">
-                  <span class="text-xs font-semibold text-slate-500">Akurasi AI (F1)</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-3.5 sm:p-4 min-w-0 overflow-hidden shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between gap-1.5 mb-2">
+                  <span class="text-[11px] sm:text-xs font-semibold text-slate-500 min-w-0 truncate">Akurasi AI (F1)</span>
                   <span id="kpi-f1-badge" class="text-[11px] font-bold text-violetBrand-600 shrink-0">+53,2%</span>
                 </div>
-                <div id="kpi-f1-val" class="font-display text-2xl font-extrabold text-ink leading-tight">61,26%</div>
+                <div id="kpi-f1-val" class="font-display text-xl sm:text-2xl font-extrabold text-ink leading-tight">61,26%</div>
                 <p id="kpi-f1-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">Prec 44,16% • FPR 6,37%</p>
               </div>
 
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between gap-2 mb-2.5">
-                  <span class="text-xs font-semibold text-slate-500">Peringatan Aktif</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-3.5 sm:p-4 min-w-0 overflow-hidden shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between gap-1.5 mb-2">
+                  <span class="text-[11px] sm:text-xs font-semibold text-slate-500 min-w-0 truncate">Peringatan Aktif</span>
                   <span class="text-[11px] font-bold text-rose-600 shrink-0">Kritis</span>
                 </div>
-                <div class="flex items-baseline gap-2 leading-tight">
-                  <span id="kpi-critical-val" class="font-display text-2xl font-extrabold text-rose-600">75</span>
+                <div class="flex items-baseline flex-wrap gap-x-1.5 gap-y-0.5 leading-tight">
+                  <span id="kpi-critical-val" class="font-display text-xl sm:text-2xl font-extrabold text-rose-600">75</span>
                   <span class="text-xs text-slate-300">/</span>
-                  <span id="kpi-medium-val" class="font-display text-base font-bold text-slate-600">6</span>
-                  <span class="text-[11px] text-slate-400 font-medium">Waspada</span>
+                  <span id="kpi-medium-val" class="font-display text-sm sm:text-base font-bold text-slate-600">6</span>
+                  <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Waspada</span>
                 </div>
                 <p id="kpi-alerts-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">628 kondisi normal</p>
               </div>
 
-              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-4 shadow-card hover:shadow-soft transition print-break">
-                <div class="flex items-center justify-between gap-2 mb-2.5">
-                  <span id="kpi-risk-label" class="text-xs font-semibold text-slate-500">Nilai Risiko</span>
+              <div class="bg-white rounded-2xl border border-[#ECEEF6] p-3.5 sm:p-4 min-w-0 overflow-hidden shadow-card hover:shadow-soft transition print-break">
+                <div class="flex items-center justify-between gap-1.5 mb-2">
+                  <span id="kpi-risk-label" class="text-[11px] sm:text-xs font-semibold text-slate-500 min-w-0 truncate">Nilai Risiko</span>
                   <span class="text-[11px] font-semibold text-slate-400 shrink-0">Mitigasi</span>
                 </div>
-                <div id="kpi-risk-val" class="font-display text-2xl font-extrabold text-ink leading-tight">Rp 4,82 M</div>
+                <div id="kpi-risk-val" class="font-display text-xl sm:text-2xl font-extrabold text-ink leading-tight">Rp 4,82 M</div>
                 <p id="kpi-risk-sub" class="text-[11px] text-slate-400 mt-1.5 leading-snug">Potensi kerugian terdeteksi</p>
               </div>
             </div>
@@ -1300,7 +1304,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break">
+        <div class="bg-white rounded-3xl border border-[#ECEEF6] p-4 sm:p-6 shadow-card print-break overflow-hidden">
           <div class="mb-4">
             <h2 class="font-display font-bold text-ink text-base">Tabel Evaluasi Lengkap 5 Model</h2>
             <p class="text-xs text-slate-500">Precision = ketepatan prediksi positif · Recall = rasio anomali terdeteksi · FPR = False Positive Rate · TP = True Positive · FP = False Positive · FN = False Negative</p>
@@ -1345,7 +1349,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-[#ECEEF6] p-6 shadow-card print-break">
+        <div class="bg-white rounded-3xl border border-[#ECEEF6] p-4 sm:p-6 shadow-card print-break overflow-hidden">
           <h2 class="font-display font-bold text-ink text-base mb-1">Arsitektur 6 Tahap ARTIVIGIL Research Framework</h2>
           <p class="text-xs text-slate-500 mb-4">Alur end-to-end deteksi dini anomali finansial &amp; operasional berbasis semi-supervised deep learning</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
@@ -3730,46 +3734,46 @@
       if (thrTag) thrTag.textContent = `Threshold ${state.calibration.threshold}`;
 
       container.innerHTML = `
-        <div class="lg:col-span-8 p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6]">
-          <div class="grid grid-cols-[96px_1fr_1fr] gap-2 items-stretch text-xs">
-            <div></div>
-            <div class="text-center text-[10px] font-bold uppercase tracking-wider text-slate-500 pb-1">${L('Prediksi Anomali (+)', 'Predicted Anomaly (+)')}</div>
-            <div class="text-center text-[10px] font-bold uppercase tracking-wider text-slate-500 pb-1">${L('Prediksi Normal (−)', 'Predicted Normal (−)')}</div>
+        <div class="lg:col-span-8 p-3 sm:p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6] overflow-hidden">
+          <div class="grid grid-cols-2 sm:grid-cols-[92px_1fr_1fr] gap-2 items-stretch text-xs">
+            <div class="hidden sm:block"></div>
+            <div class="hidden sm:block text-center text-[10px] font-bold uppercase tracking-wider text-slate-500 pb-1">${L('Prediksi Anomali (+)', 'Predicted Anomaly (+)')}</div>
+            <div class="hidden sm:block text-center text-[10px] font-bold uppercase tracking-wider text-slate-500 pb-1">${L('Prediksi Normal (−)', 'Predicted Normal (−)')}</div>
 
-            <div class="flex items-center justify-end pr-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 text-right leading-tight">${L('Aktual Anomali', 'Actual Anomaly')}</div>
-            <div class="cm-cell-tp p-3.5 rounded-xl flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1">
-                <span class="cm-val-tp text-[10px] font-bold uppercase">True Positive (TP)</span>
-                <span class="cm-val-tp text-[10px] font-semibold">${fmtPct1(tp / denom)}</span>
+            <div class="hidden sm:flex items-center justify-end pr-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 text-right leading-tight">${L('Aktual Anomali', 'Actual Anomaly')}</div>
+            <div class="cm-cell-tp p-3 sm:p-3.5 rounded-xl flex flex-col justify-between min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="cm-val-tp text-[10px] font-bold uppercase leading-tight">True Positive (TP)</span>
+                <span class="cm-val-tp text-[10px] font-semibold shrink-0">${fmtPct1(tp / denom)}</span>
               </div>
-              <div class="cm-val-tp font-display text-2xl font-extrabold mt-1">${fmtInt(tp)}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${L('Anomali terdeteksi tepat', 'Correctly detected')}</div>
+              <div class="cm-val-tp font-display text-xl sm:text-2xl font-extrabold mt-1">${fmtInt(tp)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${L('Anomali terdeteksi tepat', 'Correctly detected')}</div>
             </div>
-            <div class="cm-cell-fn p-3.5 rounded-xl flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1">
-                <span class="cm-val-fn text-[10px] font-bold uppercase">False Negative (FN)</span>
-                <span class="cm-val-fn text-[10px] font-semibold">${fmtPct1(fn / denom)}</span>
+            <div class="cm-cell-fn p-3 sm:p-3.5 rounded-xl flex flex-col justify-between min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="cm-val-fn text-[10px] font-bold uppercase leading-tight">False Negative (FN)</span>
+                <span class="cm-val-fn text-[10px] font-semibold shrink-0">${fmtPct1(fn / denom)}</span>
               </div>
-              <div class="cm-val-fn font-display text-2xl font-extrabold mt-1">${fmtInt(fn)}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${L('Anomali terlewat', 'Missed anomalies')}</div>
+              <div class="cm-val-fn font-display text-xl sm:text-2xl font-extrabold mt-1">${fmtInt(fn)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${L('Anomali terlewat', 'Missed anomalies')}</div>
             </div>
 
-            <div class="flex items-center justify-end pr-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 text-right leading-tight">${L('Aktual Normal', 'Actual Normal')}</div>
-            <div class="cm-cell-fp p-3.5 rounded-xl flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1">
-                <span class="cm-val-fp text-[10px] font-bold uppercase">False Positive (FP)</span>
-                <span class="cm-val-fp text-[10px] font-semibold">${fmtPct1(fp / denom)}</span>
+            <div class="hidden sm:flex items-center justify-end pr-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 text-right leading-tight">${L('Aktual Normal', 'Actual Normal')}</div>
+            <div class="cm-cell-fp p-3 sm:p-3.5 rounded-xl flex flex-col justify-between min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="cm-val-fp text-[10px] font-bold uppercase leading-tight">False Positive (FP)</span>
+                <span class="cm-val-fp text-[10px] font-semibold shrink-0">${fmtPct1(fp / denom)}</span>
               </div>
-              <div class="cm-val-fp font-display text-2xl font-extrabold mt-1">${fmtInt(fp)}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${L('Normal terdeteksi anomali', 'Normal flagged as anomaly')}</div>
+              <div class="cm-val-fp font-display text-xl sm:text-2xl font-extrabold mt-1">${fmtInt(fp)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${L('Normal terdeteksi anomali', 'Normal flagged as anomaly')}</div>
             </div>
-            <div class="cm-cell-tn p-3.5 rounded-xl flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] font-bold uppercase text-slate-500">True Negative (TN)</span>
-                <span class="text-[10px] font-semibold text-slate-400">${fmtPct1(tn / denom)}</span>
+            <div class="cm-cell-tn p-3 sm:p-3.5 rounded-xl flex flex-col justify-between min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-[10px] font-bold uppercase text-slate-500 leading-tight">True Negative (TN)</span>
+                <span class="text-[10px] font-semibold text-slate-400 shrink-0">${fmtPct1(tn / denom)}</span>
               </div>
-              <div class="cm-val-tn font-display text-2xl font-extrabold mt-1">${fmtInt(tn)}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${L('Normal teridentifikasi tepat', 'Correctly cleared')}</div>
+              <div class="cm-val-tn font-display text-xl sm:text-2xl font-extrabold mt-1">${fmtInt(tn)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${L('Normal teridentifikasi tepat', 'Correctly cleared')}</div>
             </div>
           </div>
         </div>
