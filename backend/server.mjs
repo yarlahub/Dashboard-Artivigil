@@ -359,8 +359,8 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/ingest' && req.method === 'POST') {
     try {
       const providedKey = req.headers['x-api-key'];
-      if (providedKey && providedKey !== API_KEY) {
-        sendJson(res, 401, { error: 'X-API-Key tidak valid' });
+      if (!providedKey || providedKey !== API_KEY) {
+        sendJson(res, 401, { error: 'Header X-API-Key wajib diisi dan valid' });
         return;
       }
       const body = await readJsonBody(req);
@@ -386,6 +386,11 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === '/api/audit' && req.method === 'POST') {
     try {
+      const providedKey = req.headers['x-api-key'];
+      if (!providedKey || providedKey !== API_KEY) {
+        sendJson(res, 401, { error: 'Header X-API-Key wajib diisi dan valid' });
+        return;
+      }
       const body = await readJsonBody(req);
       const ts = body.timestamp || new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' });
       stmtInsertAudit.run(ts, String(body.role || 'User'), String(body.category || 'Umum'), String(body.detail || ''));
@@ -396,10 +401,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // --- Static Dashboard File Serving (safe root confinement) ---
+  // --- Static Dashboard File Serving (strict root confinement) ---
   const relPath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const fullPath = path.resolve(ROOT_DIR, relPath);
-  if (!fullPath.startsWith(ROOT_DIR) || fullPath.endsWith('.db') || fullPath.includes(`${path.sep}backend${path.sep}`)) {
+  const rootPrefix = ROOT_DIR.endsWith(path.sep) ? ROOT_DIR : ROOT_DIR + path.sep;
+  if ((fullPath !== ROOT_DIR && !fullPath.startsWith(rootPrefix)) || fullPath.endsWith('.db') || fullPath.includes(`${path.sep}backend${path.sep}`)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;

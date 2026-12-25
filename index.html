@@ -2506,7 +2506,7 @@
         const baseUrl = getBackendBaseUrl();
         fetch(`${baseUrl}/api/audit`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-API-Key': getBackendApiKey() },
           body: JSON.stringify({ timestamp: ts, role: roleLabel, category, detail }),
         }).catch(() => {});
       }
