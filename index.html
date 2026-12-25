@@ -270,6 +270,23 @@
       }
     }
 
+    /* Compositor-only subtle card elevation & accessible reduced-motion safety net */
+    .motion-card-hover {
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .motion-card-hover:hover {
+      transform: translateY(-2px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .motion-card-hover:hover { transform: none !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
     @media print {
       html.dark, html.dark body { background: #FFFFFF !important; color: #111827 !important; }
       html.dark .bg-white, html.dark .bg-\[\#F8F8FD\] { background: #FFFFFF !important; }
@@ -382,6 +399,23 @@
       #auth-scale-stage {
         transform-origin: top center;
         will-change: transform;
+      }
+    }
+
+    /* Compositor-only subtle card elevation & accessible reduced-motion safety net */
+    .motion-card-hover {
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .motion-card-hover:hover {
+      transform: translateY(-2px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .motion-card-hover:hover { transform: none !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
       }
     }
 
@@ -668,12 +702,12 @@
                     <span>Risk Severity Timeline</span>
                     <span class="text-rose-500 font-bold">34 Anomali</span>
                   </div>
-                  <svg class="w-full h-20" viewBox="0 0 260 64" fill="none">
-                    <path d="M4 52 Q 30 48, 52 50 T 98 46 T 132 14 T 165 48 T 208 22 T 256 44" stroke="#6C5CE7" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                  <svg id="auth-showcase-svg" class="w-full h-20" viewBox="0 0 260 64" fill="none">
+                    <path id="auth-showcase-line" d="M4 52 Q 30 48, 52 50 T 98 46 T 132 14 T 165 48 T 208 22 T 256 44" stroke="#6C5CE7" stroke-width="2.5" stroke-linecap="round" fill="none"/>
                     <path d="M4 52 Q 30 48, 52 50 T 98 46 T 132 14 T 165 48 T 208 22 T 256 44 L 256 60 L 4 60 Z" fill="url(#miniGrad)" opacity="0.22"/>
                     <line x1="4" y1="30" x2="256" y2="30" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4 3"/>
-                    <circle cx="132" cy="14" r="3.5" fill="#EF4444"/>
-                    <circle cx="208" cy="22" r="3.5" fill="#EF4444"/>
+                    <circle class="auth-pulse-dot" cx="132" cy="14" r="3.5" fill="#EF4444"/>
+                    <circle class="auth-pulse-dot" cx="208" cy="22" r="3.5" fill="#EF4444"/>
                     <defs>
                       <linearGradient id="miniGrad" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
                         <stop stop-color="#6C5CE7"/>
@@ -2488,17 +2522,22 @@
       const container = document.getElementById('toast-container');
       const colors = { info: 'bg-ink text-white border-violetBrand-700', success: 'bg-emerald-600 text-white border-emerald-500', warn: 'bg-amber-500 text-white border-amber-400' };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs font-semibold ${colors[type] || colors.info}`;
       el.textContent = message;
       container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+      ArtivigilMotion.animateToastIn(el);
+      setTimeout(() => {
+        ArtivigilMotion.animateToastOut(el, () => el.remove());
+      }, 3000);
     }
 
     function setAuthMode(mode) {
       state.authMode = mode;
       const isLogin = mode === 'login';
-      document.getElementById('auth-login-view').classList.toggle('hidden', !isLogin);
-      document.getElementById('auth-signup-view').classList.toggle('hidden', isLogin);
+      const loginEl = document.getElementById('auth-login-view');
+      const signupEl = document.getElementById('auth-signup-view');
+      loginEl.classList.toggle('hidden', !isLogin);
+      signupEl.classList.toggle('hidden', isLogin);
       document.getElementById('auth-tab-login').className = isLogin
         ? 'py-2 rounded-xl bg-white text-violetBrand-700 shadow-card transition whitespace-nowrap'
         : 'py-2 rounded-xl text-slate-500 hover:text-ink transition whitespace-nowrap';
@@ -2507,6 +2546,7 @@
         : 'py-2 rounded-xl text-slate-500 hover:text-ink transition whitespace-nowrap';
       document.getElementById('auth-switch-text').textContent = isLogin ? L('Belum memiliki akun?', "Don't have an account yet?") : L('Sudah memiliki akun?', 'Already have an account?');
       document.getElementById('auth-switch-btn').textContent = isLogin ? L('Daftar sekarang', 'Sign up now') : L('Masuk di sini', 'Sign in here');
+      ArtivigilMotion.animateFadeSlide(isLogin ? loginEl : signupEl, 8, 220);
       requestAnimationFrame(applyAutoViewportFit);
     }
     function toggleAuthMode() { setAuthMode(state.authMode === 'login' ? 'signup' : 'login'); }
@@ -2943,6 +2983,7 @@
       toggleMobileSidebar(false);
       window.scrollTo({ top: 0, behavior: 'instant' });
       renderAll();
+      if (target) ArtivigilMotion.animateViewEntrance(target);
     }
 
     function toggleMobileSidebar(open) {
@@ -3049,17 +3090,17 @@
       document.getElementById('ov-threshold-pill').textContent = L(`Batas Peringatan ${state.calibration.threshold}`, `Alert Threshold ${state.calibration.threshold}`);
 
       const mult = rule.Recall > 0 ? (artivigil.Recall / rule.Recall) : 1;
-      document.getElementById('kpi-recall-val').textContent = fmtPct(artivigil.Recall);
+      ArtivigilMotion.animateCounter(document.getElementById('kpi-recall-val'), artivigil.Recall, fmtPct, 520);
       document.getElementById('kpi-recall-badge').textContent = `${fmtDec(mult, 1)}x`;
       document.getElementById('kpi-recall-sub').textContent = L(`vs ${fmtPct(rule.Recall)} cara manual`, `vs ${fmtPct(rule.Recall)} manual rules`);
 
       const f1Gain = rule.F1 > 0 ? ((artivigil.F1 - rule.F1) / rule.F1) * 100 : 0;
-      document.getElementById('kpi-f1-val').textContent = fmtPct(artivigil.F1);
+      ArtivigilMotion.animateCounter(document.getElementById('kpi-f1-val'), artivigil.F1, fmtPct, 520);
       document.getElementById('kpi-f1-badge').textContent = `${f1Gain >= 0 ? '+' : ''}${fmtDec(f1Gain, 1)}%`;
       document.getElementById('kpi-f1-sub').textContent = `Prec ${fmtPct(artivigil.Precision)} • FPR ${fmtPct(artivigil.FPR)}`;
 
-      document.getElementById('kpi-critical-val').textContent = fmtInt(severityDist.Critical);
-      document.getElementById('kpi-medium-val').textContent = fmtInt(severityDist.Medium);
+      ArtivigilMotion.animateCounter(document.getElementById('kpi-critical-val'), severityDist.Critical, fmtInt, 480);
+      ArtivigilMotion.animateCounter(document.getElementById('kpi-medium-val'), severityDist.Medium, fmtInt, 480);
       document.getElementById('kpi-alerts-sub').textContent = L(`${fmtInt(severityDist.Low)} kondisi normal`, `${fmtInt(severityDist.Low)} normal points`);
       const riskLabelEn = ds.key === 'AI4I_2020_PUBLIC' ? 'Machine Failures' : ds.key === 'CUSTOM_CSV' ? 'CSV Anomalies' : 'Risk Exposure';
       const riskSubEn = ds.key === 'PLN_SIMULASI'
@@ -3476,11 +3517,12 @@
               <span class="font-bold shrink-0 ${isTop ? 'text-violetBrand-700' : 'text-slate-500'}">${fmtDec(c.pct, 1)}%</span>
             </div>
             <div class="w-full h-2 rounded-full bg-white border border-[#ECEEF6] overflow-hidden">
-              <div class="h-full rounded-full ${barColor} transition-all" style="width:${Math.max(4, Math.min(100, c.pct))}%"></div>
+              <div class="xai-bar-fill h-full rounded-full ${barColor}" style="width:${Math.max(4, Math.min(100, c.pct))}%"></div>
             </div>
           </div>
         `;
       }).join('');
+      ArtivigilMotion.animateXaiBars(barsEl);
 
       const top = contribs[0];
       takeawayEl.textContent = top
@@ -5971,6 +6013,7 @@
       if (dlg && !dlg.open) {
         if (typeof dlg.showModal === 'function') dlg.showModal();
         else dlg.setAttribute('open', 'open');
+        ArtivigilMotion.animateDialogOpen(dlg);
       }
     }
 
@@ -6490,6 +6533,199 @@ print(res.json())`;
     }
 
     // =========================================================================
+    // 60FPS JAVASCRIPT MOTION ENGINE (WAAPI + rAF + REDUCED-MOTION TIERED)
+    // =========================================================================
+    const ArtivigilMotion = (() => {
+      const counterRafMap = new WeakMap();
+      const EASE_OUT_EXPO = 'cubic-bezier(0.16, 1, 0.3, 1)';
+      const prefersReduced = () =>
+        typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function canAnimate(el) {
+        return Boolean(el && typeof el.animate === 'function');
+      }
+
+      function animateFadeSlide(el, offsetY = 12, duration = 300, delay = 0) {
+        if (!canAnimate(el)) return;
+        const reduced = prefersReduced();
+        const keyframes = reduced
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, transform: `translateY(${offsetY}px)` }, { opacity: 1, transform: 'translateY(0)' }];
+        el.animate(keyframes, {
+          duration: reduced ? Math.min(150, duration) : duration,
+          delay: reduced ? 0 : delay,
+          easing: EASE_OUT_EXPO,
+          fill: 'backwards',
+        });
+      }
+
+      function animateViewEntrance(viewEl) {
+        if (!viewEl) return;
+        const targets = [];
+        const directCards = viewEl.querySelectorAll(':scope > div, :scope > .grid > div, :scope > #compliance-view-root > div');
+        directCards.forEach((el) => {
+          if (targets.length < 10 && !el.classList.contains('hidden')) targets.push(el);
+        });
+        const list = targets.length ? targets : [viewEl];
+        list.forEach((el, idx) => {
+          animateFadeSlide(el, 14, 360, idx * 42);
+        });
+      }
+
+      function animateCounter(el, targetVal, formatter, duration = 520) {
+        if (!el) return;
+        const nextNum = Number(targetVal);
+        if (!Number.isFinite(nextNum)) {
+          el.textContent = formatter(targetVal);
+          return;
+        }
+        const prevRaw = el.dataset.animVal;
+        const prevNum = prevRaw !== undefined ? Number(prevRaw) : null;
+        el.dataset.animVal = String(nextNum);
+
+        if (counterRafMap.has(el)) {
+          cancelAnimationFrame(counterRafMap.get(el));
+          counterRafMap.delete(el);
+        }
+
+        // Skip animation when reduced motion is active or value is unchanged
+        if (prefersReduced() || (prevNum !== null && Math.abs(prevNum - nextNum) < 1e-6)) {
+          el.textContent = formatter(nextNum);
+          return;
+        }
+
+        const startVal = prevNum !== null && Number.isFinite(prevNum) ? prevNum : 0;
+        const startTime = performance.now();
+        const step = (now) => {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = startVal + (nextNum - startVal) * eased;
+          el.textContent = formatter(current);
+          if (progress < 1) {
+            counterRafMap.set(el, requestAnimationFrame(step));
+          } else {
+            el.textContent = formatter(nextNum);
+            counterRafMap.delete(el);
+          }
+        };
+        counterRafMap.set(el, requestAnimationFrame(step));
+      }
+
+      function animateXaiBars(container) {
+        if (!container) return;
+        const bars = container.querySelectorAll('.xai-bar-fill');
+        const reduced = prefersReduced();
+        bars.forEach((bar, idx) => {
+          if (!canAnimate(bar)) return;
+          if (reduced) {
+            bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out', fill: 'backwards' });
+            return;
+          }
+          bar.animate(
+            [
+              { transformOrigin: 'left center', transform: 'scaleX(0)' },
+              { transformOrigin: 'left center', transform: 'scaleX(1)' },
+            ],
+            { duration: 420, delay: idx * 55, easing: EASE_OUT_EXPO, fill: 'backwards' }
+          );
+        });
+      }
+
+      function animateDialogOpen(dlg) {
+        if (!canAnimate(dlg)) return;
+        const reduced = prefersReduced();
+        dlg.animate(
+          reduced
+            ? [{ opacity: 0 }, { opacity: 1 }]
+            : [{ opacity: 0, transform: 'translateY(10px) scale(0.985)' }, { opacity: 1, transform: 'none' }],
+          { duration: reduced ? 140 : 240, easing: EASE_OUT_EXPO }
+        );
+      }
+
+      function animateToastIn(el) {
+        if (!canAnimate(el)) return;
+        const reduced = prefersReduced();
+        el.animate(
+          reduced
+            ? [{ opacity: 0 }, { opacity: 1 }]
+            : [{ opacity: 0, transform: 'translateY(12px) scale(0.97)' }, { opacity: 1, transform: 'none' }],
+          { duration: reduced ? 140 : 230, easing: EASE_OUT_EXPO }
+        );
+      }
+
+      function animateToastOut(el, onDone) {
+        if (!canAnimate(el)) {
+          if (onDone) onDone();
+          return;
+        }
+        const reduced = prefersReduced();
+        const anim = el.animate(
+          reduced
+            ? [{ opacity: 1 }, { opacity: 0 }]
+            : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(0.98)' }],
+          { duration: 180, easing: 'ease-in', fill: 'forwards' }
+        );
+        anim.onfinish = () => { if (onDone) onDone(); };
+      }
+
+      function animateAuthShowcase() {
+        if (prefersReduced()) return;
+        const line = document.getElementById('auth-showcase-line');
+        if (line && typeof line.getTotalLength === 'function' && canAnimate(line)) {
+          const len = line.getTotalLength();
+          line.style.strokeDasharray = `${len}`;
+          line.animate(
+            [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+            { duration: 1100, easing: EASE_OUT_EXPO, fill: 'forwards' }
+          );
+        }
+        document.querySelectorAll('.auth-pulse-dot').forEach((dot, idx) => {
+          if (!canAnimate(dot)) return;
+          dot.animate(
+            [
+              { opacity: 1, transformBox: 'fill-box', transformOrigin: 'center', transform: 'scale(1)' },
+              { opacity: 0.45, transformBox: 'fill-box', transformOrigin: 'center', transform: 'scale(1.45)' },
+              { opacity: 1, transformBox: 'fill-box', transformOrigin: 'center', transform: 'scale(1)' },
+            ],
+            { duration: 1800, delay: idx * 350, iterations: Infinity, easing: 'ease-in-out' }
+          );
+        });
+      }
+
+      function initMicroInteractions() {
+        // Tactile WAAPI press feedback on buttons (compositor-only scale)
+        document.addEventListener('pointerdown', (e) => {
+          if (prefersReduced()) return;
+          const btn = e.target && e.target.closest ? e.target.closest('button:not(:disabled)') : null;
+          if (!btn || !canAnimate(btn)) return;
+          btn.animate(
+            [{ transform: 'scale(1)' }, { transform: 'scale(0.97)' }, { transform: 'scale(1)' }],
+            { duration: 170, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+          );
+        }, { passive: true });
+
+        // Add subtle compositor hover lift to main cards
+        document.querySelectorAll('#view-overview .shadow-card, #view-plans .shadow-card').forEach((card) => {
+          card.classList.add('motion-card-hover');
+        });
+      }
+
+      return {
+        animateFadeSlide,
+        animateViewEntrance,
+        animateCounter,
+        animateXaiBars,
+        animateDialogOpen,
+        animateToastIn,
+        animateToastOut,
+        animateAuthShowcase,
+        initMicroInteractions,
+      };
+    })();
+
+    // =========================================================================
     // AUTOMATIC VIEWPORT ADAPTATION (AUTO-FIT VIEW FOR LAPTOPS & ALL SCREENS)
     // =========================================================================
     function applyAutoViewportFit() {
@@ -6573,7 +6809,9 @@ print(res.json())`;
         setAuthMode('login');
         document.documentElement.classList.add('auth-active');
         document.getElementById('auth-screen').classList.remove('hidden');
+        ArtivigilMotion.animateAuthShowcase();
       }
+      ArtivigilMotion.initMicroInteractions();
       requestAnimationFrame(applyAutoViewportFit);
       setTimeout(applyAutoViewportFit, 250);
     });
