@@ -1650,6 +1650,23 @@
             </div>
           </div>
         </div>
+
+        <!-- KEPATUHAN HUKUM & REGULASI DATA INDONESIA -->
+        <div id="compliance-card" class="bg-white rounded-3xl border border-[#ECEEF6] p-5 sm:p-6 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 id="compliance-card-title" class="font-display font-bold text-ink text-base">Kepatuhan Hukum &amp; Regulasi Data Indonesia</h2>
+              <p id="compliance-card-subtitle" class="text-xs text-slate-500 mt-0.5">Arsitektur on-premise, kontrol akses RBAC, dan jejak audit permanen ARTIVIGIL dirancang selaras dengan peraturan perundang-undangan RI</p>
+            </div>
+            <button type="button" onclick="openTutorialModal('compliance')" class="self-start sm:self-center px-3.5 py-1.5 rounded-full border border-[#ECEEF6] bg-[#F8F8FD] hover:border-violetBrand-300 text-xs font-semibold text-ink transition whitespace-nowrap">
+              Detail Kepatuhan
+            </button>
+          </div>
+          <div id="compliance-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <p id="compliance-footnote" class="text-[11px] text-slate-500 leading-relaxed border-t border-[#ECEEF6] pt-3">
+            Seluruh pemrosesan data operasional &amp; penyimpanan database berjalan di server internal BUMN (<em>on-premise</em> / <em>private cloud</em> dalam negeri) sehingga data strategis perusahaan tidak pernah keluar ke pihak ketiga.
+          </p>
+        </div>
       </section>
 
       <!-- VIEW 5: AUDIT -->
@@ -2129,6 +2146,7 @@
       <button type="button" data-tut-tab="database" onclick="setTutorialTab('database')" class="tut-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition">2. Hubungkan Database ERP</button>
       <button type="button" data-tut-tab="csv" onclick="setTutorialTab('csv')" class="tut-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition">3. Unggah CSV (Excel)</button>
       <button type="button" data-tut-tab="rbac" onclick="setTutorialTab('rbac')" class="tut-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition">4. Peran Tim &amp; Kalibrasi</button>
+      <button type="button" data-tut-tab="compliance" onclick="setTutorialTab('compliance')" class="tut-tab-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition">5. Regulasi Data RI</button>
     </div>
 
     <div id="tutorial-body" class="flex-1 overflow-y-auto p-6 space-y-5 text-xs text-slate-600"></div>
@@ -4876,7 +4894,7 @@
             <td style="background:#F3F4F6; font-weight:700; border:1px solid #D1D5DB; padding:5px 7px;">${L('Cakupan Data', 'Data Scope')}</td>
             <td style="border:1px solid #D1D5DB; padding:5px 7px;">${fmtInt(ds.totalRows)} ${L('titik observasi', 'observations')} (${escapeHtml(adv.source_mode)})</td>
             <td style="background:#F3F4F6; font-weight:700; border:1px solid #D1D5DB; padding:5px 7px;">${L('Dasar Kepatuhan', 'Compliance Basis')}</td>
-            <td style="border:1px solid #D1D5DB; padding:5px 7px;">Permen BUMN PER-2/MBU/03/2023</td>
+            <td style="border:1px solid #D1D5DB; padding:5px 7px;">Permen BUMN PER-2/MBU/03/2023; UU PDP No. 27/2022; PP PSTE No. 71/2019; UU ITE No. 1/2024</td>
           </tr>
         </table>
 
@@ -5093,7 +5111,7 @@
             </tr>
           </table>
           <div style="margin-top:14px; border-top:1px solid #9CA3AF; padding-top:5px; font-size:7.5pt; color:#4B5563; display:flex; justify-content:space-between;">
-            <span>${L('Dokumen ini dihasilkan secara otomatis oleh sistem ARTIVIGIL sesuai Permen BUMN PER-2/MBU/03/2023.', 'Generated automatically by ARTIVIGIL in compliance with SOE Regulation PER-2/MBU/03/2023.')}</span>
+            <span>${L('Dokumen ini dihasilkan secara otomatis oleh sistem ARTIVIGIL selaras dengan Permen BUMN PER-2/MBU/03/2023, UU PDP No. 27/2022, PP PSTE No. 71/2019, dan UU ITE No. 1/2024.', 'Generated automatically by ARTIVIGIL in alignment with SOE Reg. PER-2/MBU/03/2023, PDP Law No. 27/2022, Gov. Reg. 71/2019 (PSTE), and ITE Law No. 1/2024.')}</span>
             <span>${escapeHtml(docNo)}</span>
           </div>
         </div>
@@ -5584,6 +5602,7 @@
       'Simpan Catatan Audit': 'Save Audit Note',
       'Panduan BUMN': 'SOE Guide',
       'Panduan Cara Pakai': 'How to Use Guide',
+      'Detail Kepatuhan': 'Compliance Details',
       'Mengerti, Tutup Panduan': 'Got It, Close Guide',
       'Koneksi Database & API Real-Time (Full-Stack)': 'Real-Time Database & API Connection (Full-Stack)',
       'Hubungkan ERP, SIEM, atau SCADA perusahaan ke backend SQLite ARTIVIGIL melalui REST API & Server-Sent Events (SSE)': 'Connect company ERP, SIEM, or SCADA to the ARTIVIGIL SQLite backend via REST API & Server-Sent Events (SSE)',
@@ -5607,7 +5626,7 @@
 
     const _origTextMap = new WeakMap();
     const _origPlaceholderMap = new WeakMap();
-    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'btn-inject-anomaly', 'cm-threshold-tag', 'db-status-badge', 'db-metric-rows', 'db-metric-sse', 'btn-db-connect', 'db-entity-label', 'tutorial-modal-title', 'tutorial-modal-subtitle', 'tutorial-body', 'tutorial-tabs', 'tutorial-footer-hint']);
+    const DYNAMIC_I18N_SKIP_IDS = new Set(['kpi-risk-label', 'drawer-status-pill', 'modellab-mode-badge', 'auth-switch-text', 'auth-switch-btn', 'sidebar-theme-label', 'settings-theme-btn-label', 'settings-role-badge', 'live-stream-label', 'btn-inject-anomaly', 'cm-threshold-tag', 'db-status-badge', 'db-metric-rows', 'db-metric-sse', 'btn-db-connect', 'db-entity-label', 'tutorial-modal-title', 'tutorial-modal-subtitle', 'tutorial-body', 'tutorial-tabs', 'tutorial-footer-hint', 'compliance-card-title', 'compliance-card-subtitle', 'compliance-grid', 'compliance-footnote']);
 
     function applyStaticI18n() {
       const toEn = state.lang === 'en';
@@ -5661,6 +5680,7 @@
       updateLangButtons();
       updateLiveStreamButton();
       updateDbConnectorUI();
+      renderComplianceCard();
       const tutDlg = document.getElementById('tutorial-modal');
       if (tutDlg && tutDlg.open) renderTutorialModal();
       applyStaticI18n();
@@ -6005,6 +6025,7 @@ print(res.json())`;
         database: L('2. Hubungkan Database ERP', '2. Connect ERP Database'),
         csv: L('3. Unggah CSV (Excel)', '3. Upload CSV (Excel)'),
         rbac: L('4. Peran Tim & Kalibrasi', '4. Team Roles & Calibration'),
+        compliance: L('5. Regulasi Data RI', '5. Indonesian Data Laws'),
       };
       document.querySelectorAll('.tut-tab-btn').forEach((btn) => {
         const key = btn.dataset.tutTab;
@@ -6166,6 +6187,40 @@ print(res.json())`;
         return;
       }
 
+      if (activeTutorialTab === 'compliance') {
+        const items = getIndonesianRegulations();
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-violetBrand-50/70 border border-violetBrand-200">
+            <div class="font-bold text-sm text-violetBrand-700 mb-1">${L('Komitmen Kedaulatan & Kepatuhan Hukum Data Indonesia', 'Indonesian Data Sovereignty & Legal Compliance Commitment')}</div>
+            <p class="leading-relaxed text-slate-600">
+              ${L(
+                'ARTIVIGIL dirancang khusus untuk lingkungan <strong>BUMN strategis</strong> dengan prinsip <em>privacy-by-design</em> dan <em>on-premise first</em>: seluruh pemrosesan data keuangan, log IT, dan sensor tetap berada di infrastruktur internal perusahaan sesuai peraturan perundang-undangan Republik Indonesia.',
+                'ARTIVIGIL is engineered for <strong>strategic Indonesian SOEs</strong> with privacy-by-design and on-premise-first architecture: all financial, IT log, and sensor telemetry remains inside corporate infrastructure in alignment with Indonesian statutory law.'
+              )}
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${items.map((reg) => `
+              <div class="p-4 rounded-2xl border border-[#ECEEF6] bg-[#F8F8FD] space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="font-bold text-ink text-[13px]">${escapeHtml(reg.law)}</h4>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-violetBrand-600">${escapeHtml(reg.domain)}</span>
+                </div>
+                <p class="text-[11px] font-semibold text-slate-500">${escapeHtml(reg.title)}</p>
+                <p class="text-xs text-slate-600 leading-relaxed"><strong>${L('Penerapan di ARTIVIGIL:', 'ARTIVIGIL Control:')}</strong> ${escapeHtml(reg.control)}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="jumpFromTutorial('audit')" class="px-3.5 py-2 rounded-full bg-violetBrand-600 hover:bg-violetBrand-700 text-white font-bold transition">${L('Lihat Log Audit & Laporan SPI →', 'View Audit Log & SPI Reports →')}</button>
+            <button type="button" onclick="jumpFromTutorial('csv')" class="px-3.5 py-2 rounded-full border border-[#ECEEF6] bg-white hover:border-violetBrand-300 text-ink font-semibold transition">${L('Ke Sumber & Integrasi Data →', 'Go to Data Sources →')}</button>
+          </div>
+        `;
+        return;
+      }
+
       // Tab 4: RBAC & Calibration
       bodyEl.innerHTML = `
         <div class="space-y-3">
@@ -6216,6 +6271,95 @@ print(res.json())`;
       `;
     }
 
+    function getIndonesianRegulations() {
+      return [
+        {
+          law: 'UU No. 27 Tahun 2022 (UU PDP)',
+          domain: L('Pelindungan Data Pribadi', 'Personal Data Protection'),
+          title: L('Pelindungan Data Pribadi & Prinsip Minimisasi Data', 'Personal Data Protection & Data Minimization'),
+          control: L(
+            'Pemrosesan data terbatas untuk tujuan pengawasan risiko (minimisasi data), akses dibatasi per peran (RBAC), dan tidak ada pengiriman data ke pihak ketiga di luar jaringan BUMN.',
+            'Processing restricted strictly to risk monitoring (data minimization), role-based access control (RBAC), and zero third-party data transfer.'
+          ),
+        },
+        {
+          law: 'PP No. 71 Tahun 2019 (PP PSTE)',
+          domain: L('Kedaulatan Data', 'Data Localization'),
+          title: L('Penyelenggaraan Sistem & Transaksi Elektronik', 'Electronic Systems & Transactions Governance'),
+          control: L(
+            'Mendukung instalasi on-premise & private cloud di wilayah hukum Indonesia dengan penyimpanan SQLite lokal serta pencatatan rekam jejak sistem yang andal.',
+            'Supports on-premise & domestic private cloud hosting within Indonesia with local SQLite persistence and verifiable system trails.'
+          ),
+        },
+        {
+          law: 'UU No. 1 Tahun 2024 (UU ITE)',
+          domain: L('Keabsahan Bukti Elektronik', 'Electronic Evidence'),
+          title: L('Perubahan Kedua atas UU No. 11/2008 tentang ITE', 'Second Amendment to Electronic Information & Transactions Law'),
+          control: L(
+            'Log Audit SPI bersifat kronologis (append-only) dengan stempel waktu & identitas peran sehingga rekam peringatan AI dapat dipertanggungjawabkan sebagai bukti audit elektronik.',
+            'Chronological append-only SPI Audit Logs with timestamps and role attribution ensure electronic alert records remain legally defensible.'
+          ),
+        },
+        {
+          law: 'Permen BUMN PER-2/MBU/03/2023',
+          domain: L('Tata Kelola Risiko BUMN', 'SOE Risk Governance'),
+          title: L('Pedoman Tata Kelola & Kegiatan Korporasi Signifikan BUMN', 'SOE Good Corporate Governance & Risk Management'),
+          control: L(
+            'Menyediakan deteksi dini anomali lintas sumber, klasifikasi prioritas SLA (Normal/Waspada/Kritis), serta Laporan Audit resmi Word/PDF untuk SPI, Direksi, dan BPK RI.',
+            'Delivers cross-source early warning, tiered SLA classification, and formal Word/PDF Audit Reports for SPI, Board, and BPK RI.'
+          ),
+        },
+        {
+          law: 'UU No. 1 Tahun 2025 (UU BUMN)',
+          domain: L('Akuntabilitas Korporasi', 'SOE Accountability'),
+          title: L('Perubahan Ketiga atas UU No. 19/2003 tentang BUMN', 'Third Amendment to the State-Owned Enterprises Law'),
+          control: L(
+            'Mendukung penguatan pengawasan internal berbasis teknologi, transparansi realisasi anggaran terhadap pagu RKAP, dan pencegahan kerugian keuangan perusahaan.',
+            'Strengthens technology-driven internal oversight, RKAP budget variance transparency, and early prevention of corporate financial losses.'
+          ),
+        },
+        {
+          law: 'Peraturan BSSN No. 4/2021 & ISO 27001',
+          domain: L('Keamanan Informasi', 'Information Security'),
+          title: L('Manajemen Keamanan Informasi SPBE & Infrastruktur Vital', 'SPBE Information Security & Critical Infrastructure'),
+          control: L(
+            'Endpoint ingest API dilindungi autentikasi kunci API (X-API-Key), pemisahan hak akses least-privilege (Komisaris read-only), dan siap uji pentest internal BUMN.',
+            'API ingest endpoints enforced with X-API-Key authentication, least-privilege RBAC (read-only Commissioner), and enterprise pentest readiness.'
+          ),
+        },
+      ];
+    }
+
+    function renderComplianceCard() {
+      const titleEl = document.getElementById('compliance-card-title');
+      const subEl = document.getElementById('compliance-card-subtitle');
+      const gridEl = document.getElementById('compliance-grid');
+      const footEl = document.getElementById('compliance-footnote');
+      if (!gridEl) return;
+
+      if (titleEl) titleEl.textContent = L('Kepatuhan Hukum & Regulasi Data Indonesia', 'Indonesian Data Law & Regulatory Compliance');
+      if (subEl) subEl.textContent = L(
+        'Arsitektur on-premise, kontrol akses RBAC, dan jejak audit permanen ARTIVIGIL dirancang selaras dengan peraturan perundang-undangan RI',
+        'On-premise architecture, RBAC access controls, and permanent audit trails engineered in alignment with Indonesian statutory regulations'
+      );
+      if (footEl) footEl.innerHTML = L(
+        'Seluruh pemrosesan data operasional &amp; penyimpanan database berjalan di server internal BUMN (<em>on-premise</em> / <em>private cloud</em> dalam negeri) sehingga data strategis perusahaan tidak pernah keluar ke pihak ketiga.',
+        'All operational telemetry processing &amp; database storage run on internal SOE servers (domestic <em>on-premise</em> / <em>private cloud</em>) so strategic corporate data never leaves company control.'
+      );
+
+      const regs = getIndonesianRegulations();
+      gridEl.innerHTML = regs.map((r) => `
+        <div class="p-4 rounded-2xl bg-[#F8F8FD] border border-[#ECEEF6] flex flex-col justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-violetBrand-600">${escapeHtml(r.domain)}</div>
+            <div class="font-display font-bold text-ink text-xs sm:text-[13px] mt-0.5">${escapeHtml(r.law)}</div>
+            <div class="text-[11px] font-medium text-slate-500 mt-0.5">${escapeHtml(r.title)}</div>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed pt-2 border-t border-[#ECEEF6]">${escapeHtml(r.control)}</p>
+        </div>
+      `).join('');
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const savedTheme = (() => { try { return localStorage.getItem(THEME_STORAGE_KEY); } catch { return null; } })();
       applyTheme(savedTheme === 'dark' ? 'dark' : 'light', true);
@@ -6236,6 +6380,7 @@ print(res.json())`;
       switchTab('overview');
       setLanguage(state.lang, true);
       updateDbConnectorUI();
+      renderComplianceCard();
       if (isLocalHost) {
         connectBackendStream(true);
       }
