@@ -2871,8 +2871,6 @@
 
       state.liveRows.push(newRow);
       if (state.liveRows.length > 36) state.liveRows.shift();
-      state.selectedDateStr = null;
-      if (state.timelineWindow === 'all') state.timelineWindow = '7d';
       updateLiveStreamButton();
       renderAll();
 
@@ -2897,6 +2895,8 @@
         return;
       }
       state.liveActive = true;
+      state.selectedDateStr = null;
+      if (state.timelineWindow === 'all') state.timelineWindow = '7d';
       updateLiveStreamButton();
       addAudit('Live Monitoring', `Memulai simulasi real-time streaming pada ${getActiveDataset().name}`);
       showToast(L('Live Stream aktif (rasio alami ~5%, tiap 3 detik). Gunakan tombol "Uji Suntik Anomali" untuk tes instan.', 'Live Stream active (~5% natural rate, every 3s). Use "Inject Test Anomaly" for instant demo.'), 'success');
@@ -5891,8 +5891,6 @@
       state.liveRows.push(rec);
       if (state.liveRows.length > 48) state.liveRows.shift();
       if (fromStream) {
-        state.selectedDateStr = null;
-        if (state.timelineWindow === 'all') state.timelineWindow = '7d';
         updateLiveStreamButton();
         renderAll();
         if (rec.severity === 'Critical') {
