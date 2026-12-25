@@ -208,6 +208,25 @@
       padding: 0;
     }
 
+    /* Confusion Matrix 2x2 High-Contrast Surface Classes (Light & Dark Mode) */
+    .cm-cell-tp { background-color: #F4F2FF; border: 1px solid #D9D2FF; }
+    .cm-cell-fn { background-color: #FFF1F2; border: 1px solid #FECDD3; }
+    .cm-cell-fp { background-color: #FFFBEB; border: 1px solid #FDE68A; }
+    .cm-cell-tn { background-color: #FFFFFF; border: 1px solid #ECEEF6; }
+    .cm-val-tp { color: #5842D6; }
+    .cm-val-fn { color: #E11D48; }
+    .cm-val-fp { color: #B45309; }
+    .cm-val-tn { color: #1E1B4B; }
+
+    html.dark .cm-cell-tp { background-color: rgba(108, 92, 231, 0.18) !important; border-color: rgba(139, 123, 255, 0.45) !important; }
+    html.dark .cm-cell-fn { background-color: rgba(244, 63, 94, 0.15) !important; border-color: rgba(251, 113, 133, 0.42) !important; }
+    html.dark .cm-cell-fp { background-color: rgba(245, 158, 11, 0.15) !important; border-color: rgba(251, 191, 36, 0.42) !important; }
+    html.dark .cm-cell-tn { background-color: #131726 !important; border-color: #2A3250 !important; }
+    html.dark .cm-val-tp { color: #C4B5FD !important; }
+    html.dark .cm-val-fn { color: #FDA4AF !important; }
+    html.dark .cm-val-fp { color: #FCD34D !important; }
+    html.dark .cm-val-tn { color: #F8FAFC !important; }
+
     /* Mobile bottom nav shadow in dark mode */
     html.dark #mobile-bottom-nav {
       background-color: rgba(19, 23, 38, 0.96) !important;
@@ -3342,39 +3361,39 @@
             <div class="text-center text-[10px] font-bold uppercase tracking-wider text-slate-500 pb-1">${L('Prediksi Normal (−)', 'Predicted Normal (−)')}</div>
 
             <div class="flex items-center justify-end pr-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 text-right leading-tight">${L('Aktual Anomali', 'Actual Anomaly')}</div>
-            <div class="p-3.5 rounded-xl bg-violetBrand-50 border border-violetBrand-200 flex flex-col justify-between">
+            <div class="cm-cell-tp p-3.5 rounded-xl flex flex-col justify-between">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] font-bold uppercase text-violetBrand-700">True Positive (TP)</span>
-                <span class="text-[10px] font-semibold text-violetBrand-600">${fmtPct1(tp / denom)}</span>
+                <span class="cm-val-tp text-[10px] font-bold uppercase">True Positive (TP)</span>
+                <span class="cm-val-tp text-[10px] font-semibold">${fmtPct1(tp / denom)}</span>
               </div>
-              <div class="font-display text-2xl font-extrabold text-violetBrand-700 mt-1">${fmtInt(tp)}</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">${L('Anomali terdeteksi tepat', 'Correctly detected')}</div>
+              <div class="cm-val-tp font-display text-2xl font-extrabold mt-1">${fmtInt(tp)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${L('Anomali terdeteksi tepat', 'Correctly detected')}</div>
             </div>
-            <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80 flex flex-col justify-between">
+            <div class="cm-cell-fn p-3.5 rounded-xl flex flex-col justify-between">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] font-bold uppercase text-rose-600">False Negative (FN)</span>
-                <span class="text-[10px] font-semibold text-rose-500">${fmtPct1(fn / denom)}</span>
+                <span class="cm-val-fn text-[10px] font-bold uppercase">False Negative (FN)</span>
+                <span class="cm-val-fn text-[10px] font-semibold">${fmtPct1(fn / denom)}</span>
               </div>
-              <div class="font-display text-2xl font-extrabold text-rose-600 mt-1">${fmtInt(fn)}</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">${L('Anomali terlewat', 'Missed anomalies')}</div>
+              <div class="cm-val-fn font-display text-2xl font-extrabold mt-1">${fmtInt(fn)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${L('Anomali terlewat', 'Missed anomalies')}</div>
             </div>
 
             <div class="flex items-center justify-end pr-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 text-right leading-tight">${L('Aktual Normal', 'Actual Normal')}</div>
-            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 flex flex-col justify-between">
+            <div class="cm-cell-fp p-3.5 rounded-xl flex flex-col justify-between">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] font-bold uppercase text-amber-700">False Positive (FP)</span>
-                <span class="text-[10px] font-semibold text-amber-600">${fmtPct1(fp / denom)}</span>
+                <span class="cm-val-fp text-[10px] font-bold uppercase">False Positive (FP)</span>
+                <span class="cm-val-fp text-[10px] font-semibold">${fmtPct1(fp / denom)}</span>
               </div>
-              <div class="font-display text-2xl font-extrabold text-ink mt-1">${fmtInt(fp)}</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">${L('Normal terdeteksi anomali', 'Normal flagged as anomaly')}</div>
+              <div class="cm-val-fp font-display text-2xl font-extrabold mt-1">${fmtInt(fp)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${L('Normal terdeteksi anomali', 'Normal flagged as anomaly')}</div>
             </div>
-            <div class="p-3.5 rounded-xl bg-white border border-[#ECEEF6] flex flex-col justify-between">
+            <div class="cm-cell-tn p-3.5 rounded-xl flex flex-col justify-between">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-[10px] font-bold uppercase text-slate-500">True Negative (TN)</span>
                 <span class="text-[10px] font-semibold text-slate-400">${fmtPct1(tn / denom)}</span>
               </div>
-              <div class="font-display text-2xl font-extrabold text-ink mt-1">${fmtInt(tn)}</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">${L('Normal teridentifikasi tepat', 'Correctly cleared')}</div>
+              <div class="cm-val-tn font-display text-2xl font-extrabold mt-1">${fmtInt(tn)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${L('Normal teridentifikasi tepat', 'Correctly cleared')}</div>
             </div>
           </div>
         </div>
