@@ -683,9 +683,9 @@
 
         <button type="button" onclick="switchTab('csv')" data-tab="csv" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
           <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75" />
           </svg>
-          <span>Unggah CSV</span>
+          <span>Sumber Data</span>
         </button>
 
         <button type="button" onclick="switchTab('audit')" data-tab="audit" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium transition">
@@ -1969,9 +1969,9 @@
 
       <button type="button" onclick="switchTab('csv')" data-mobile-tab="csv" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium transition text-slate-400">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75" />
         </svg>
-        <span>CSV</span>
+        <span>Data</span>
       </button>
 
       <button type="button" onclick="toggleMobileSidebar(true)" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium transition text-slate-400 hover:text-violetBrand-600">
@@ -2758,10 +2758,10 @@
         ),
       },
       csv: {
-        title: () => L('Unggah & Olah CSV', 'Upload & Process CSV'),
+        title: () => L('Sumber & Integrasi Data', 'Data Sources & Integration'),
         sub: () => L(
-          'Unggah data CSV, sesuaikan kolom, dan lihat hasil deteksi AI secara langsung.',
-          'Upload CSV data, map columns, and run real-time AI anomaly scoring.'
+          'Hubungkan database ERP/SCADA secara real-time atau unggah berkas CSV untuk deteksi anomali AI.',
+          'Connect company ERP/SCADA databases in real time or upload CSV files for AI anomaly detection.'
         ),
       },
       audit: {
@@ -5131,7 +5131,7 @@
         { label: L('Pantau Dashboard, KPI & Grafik Risiko', 'Monitor Dashboard, KPIs & Risk Charts'), allowed: true },
         { label: L('Unduh Laporan Audit (Word .doc, PDF, CSV, JSON)', 'Export Audit Reports (Word .doc, PDF, CSV, JSON)'), allowed: true },
         { label: L('Triage Peringatan & Catatan Investigasi SPI', 'Alert Triage & SPI Investigation Notes'), allowed: !isViewer },
-        { label: L('Unggah & Olah Data CSV Multi-BUMN', 'Upload & Process Multi-SOE CSV Data'), allowed: !isViewer },
+        { label: L('Integrasi Database, API & Unggah CSV Multi-BUMN', 'Database/API Integration & Multi-SOE CSV Upload'), allowed: !isViewer },
         { label: L('Kalibrasi Bobot & Batas Peringatan Model AI', 'Calibrate AI Model Weights & Alert Threshold'), allowed: isDirector },
       ];
       const listEl = document.getElementById('settings-rbac-list');
@@ -5286,7 +5286,7 @@
       'Peringatan': 'Alerts',
       'Evaluasi AI': 'AI Evaluation',
       'Data & Audit': 'Data & Audit',
-      'Unggah CSV': 'Upload CSV',
+      'Sumber Data': 'Data Sources',
       'Log Audit SPI': 'SPI Audit Log',
       'Implementasi': 'Deployment',
       'Skema BUMN': 'SOE Plans',
